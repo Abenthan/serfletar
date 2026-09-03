@@ -1,0 +1,131 @@
+.coverage {
+  padding: var(--section-padding);
+  background-color: var(--bg-secondary);
+  overflow: hidden;
+}
+
+.coverage__content {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.coverage__title {
+  font-size: var(--font-size-3xl);
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+
+.coverage__desc {
+  color: var(--text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-relaxed);
+  margin-bottom: 32px;
+}
+
+.coverage__stats {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.coverage__stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.coverage__stat-value {
+  font-size: var(--font-size-3xl);
+  font-weight: 800;
+  color: var(--color-primary);
+  line-height: 1.1;
+}
+
+.coverage__stat-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.coverage__cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.coverage__city-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--color-white);
+  border: 1px solid var(--border-color);
+  border-radius: 100px;
+}
+
+.coverage__city-tag svg {
+  color: var(--color-primary);
+}
+
+.coverage__visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.coverage__map {
+  width: 280px;
+  color: var(--color-gray-corporate);
+}
+
+.coverage__map-outline {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+}
+
+.coverage__map-label {
+  text-align: center;
+  margin-top: 16px;
+  color: var(--color-gray-corporate);
+}
+
+.coverage__map-label strong {
+  display: block;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+@media (max-width: 1024px) {
+  .coverage__content {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .coverage__visual {
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .coverage__title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .coverage__desc {
+    font-size: var(--font-size-base);
+  }
+
+  .coverage__stats {
+    gap: 24px;
+  }
+
+  .coverage__map {
+    width: 200px;
+  }
+}
