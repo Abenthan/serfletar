@@ -1,75 +1,45 @@
-# React + TypeScript + Vite
+# Serfletar — Sitio Web (Rediseño)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Landing page corporativa para **Serfletar S.A.S.**, empresa colombiana de transporte de carga terrestre y logística. Este proyecto es la propuesta de rediseño del sitio actual (`serfletar.com`), construido con React + TypeScript + Vite.
 
-Currently, two official plugins are available:
+## Contenido
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+El sitio está alimentado con los datos reales extraídos del sitio corporativo actual:
 
-## React Compiler
+- **Empresa**: Serfletar S.A.S., más de 15 años de experiencia, flota propia y fidelizada de toda denominación.
+- **Servicios**: 9 servicios reales (carga masiva, distribución corporativa, desembalaje de contenedores ITR, modalidades DTA y OTM, contenedores vacíos, suministro de vehículo con conductor, servicios integrales y póliza de amparo).
+- **Contacto**: teléfono `(604) 322 53 44`, celular/WhatsApp `300 966 66 19`, dirección Carrera 46 #32-90 Medellín.
+- **Legal**: enlaces a SARLAFT, código de ética, política de tratamiento de datos y formulario de denuncias.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Toda la información editable está centralizada en `src/data/siteData.ts`.
 
-## Expanding the ESLint configuration
+## Secciones
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Header / menú
+2. Hero
+3. Servicios (9)
+4. Por qué elegirnos
+5. Cobertura nacional
+6. Seguimiento de carga (integración Satrack futura)
+7. Nosotros (historia, misión y visión)
+8. CTA
+9. Contacto (formulario + teléfono + WhatsApp)
+10. Footer (enlaces, servicios, legal y contacto)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Scripts
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install      # instalar dependencias
+npm run dev      # servidor de desarrollo
+npm run build    # compilación de producción (tsc + vite)
+npm run lint     # eslint
+npm run preview  # previsualizar build
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Pendientes por confirmar con el cliente
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+- Correo electrónico (el sitio actual no lo publica; se usa placeholder).
+- Cifras exactas de vehículos, ciudades y clientes.
+- Activar envío del formulario de contacto.
+- Integración del sistema de seguimiento (Satrack).
+- Redes sociales reales del footer.

@@ -60,6 +60,24 @@ export default function Footer() {
           </div>
 
           <div className="footer__col">
+            <h4 className="footer__heading">Legal</h4>
+            <ul className="footer__links">
+              {FOOTER.legal.map((item) => (
+                <li key={item.label}>
+                  <a
+                    href={item.href}
+                    className="footer__link"
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noopener noreferrer' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="footer__col">
             <h4 className="footer__heading">Contacto</h4>
             <ul className="footer__contact">
               <li>
@@ -68,11 +86,11 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href={`mailto:${COMPANY.email}`} className="footer__link">
-                  {COMPANY.email}
+                <a href={`https://wa.me/${COMPANY.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="footer__link">
+                  {COMPANY.whatsapp}
                 </a>
               </li>
-              <li className="footer__contact-item">{COMPANY.address}</li>
+              <li className="footer__contact-item">{COMPANY.addressFull}</li>
             </ul>
           </div>
         </div>

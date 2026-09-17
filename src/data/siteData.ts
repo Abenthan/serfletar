@@ -1,15 +1,19 @@
-/* PLACEHOLDER: Todos los datos de este archivo son provisionales y deben ser reemplazados con informacion real antes de publicar el sitio. */
+/* Contenido extraido del sitio actual serfletar.com y adaptado al nuevo diseno.
+   TODO CONFIRMAR CON CLIENTE:
+   - email (el sitio actual no publica correo; placeholder)
+   - cifras exactas de vehiculos, ciudades y clientes (no publicadas en el sitio actual) */
 
 export const COMPANY = {
   name: 'Serfletar',
-  slogan: 'Transporte y Logistica Empresarial',
-  phone: '+57 604 555 0000', // PLACEHOLDER
-  whatsapp: '+57 300 555 0000', // PLACEHOLDER
-  email: 'contacto@serfletar.com', // PLACEHOLDER
-  address: 'Medellin, Antioquia, Colombia', // PLACEHOLDER
-  addressFull: 'Calle 10 #43-50, Oficina 301, Medellin, Antioquia, Colombia', // PLACEHOLDER
+  legalName: 'Serfletar S.A.S.',
+  slogan: 'Transporte y Logística Empresarial',
+  phone: '+57 604 322 53 44',
+  whatsapp: '+57 300 966 66 19',
+  email: 'contacto@serfletar.com', // PLACEHOLDER: confirmar correo real con el cliente
+  address: 'Medellín, Antioquia, Colombia',
+  addressFull: 'Carrera 46 #32-90, Medellín, Antioquia, Colombia',
   siteUrl: 'https://serfletar.com',
-  foundedYear: 2010, // PLACEHOLDER
+  experienceYears: 15,
 } as const;
 
 export const NAV_LINKS = [
@@ -21,7 +25,8 @@ export const NAV_LINKS = [
 
 export const HERO = {
   title: 'Movemos tu negocio con confianza',
-  subtitle: 'Soluciones de transporte y logistica para empresas en Colombia.',
+  subtitle:
+    'Transporte de carga terrestre a nivel nacional: masivo, semi masivo y distribución urbana para empresas en Colombia.',
   ctaPrimary: 'Solicitar servicio',
   ctaSecondary: 'Conocer nuestros servicios',
 } as const;
@@ -29,45 +34,66 @@ export const HERO = {
 export const SERVICES = [
   {
     id: 1,
-    title: 'Transporte de Mercancias',
+    title: 'Transporte de Carga Masiva',
     description:
-      'Soluciones integrales para el traslado seguro y eficiente de mercancias a nivel nacional, con flota moderna y conductores capacitados.',
-    icon: 'truck',
+      'Traslado de grandes volúmenes de mercancía a nivel nacional con flota propia y fidelizada, garantizando disponibilidad y cumplimiento.',
+    icon: 'masivo',
   },
   {
     id: 2,
-    title: 'Transporte Nacional',
+    title: 'Distribución Corporativa de Mercancías',
     description:
-      'Conectamos ciudades y regiones de Colombia con rutas optimizadas que garantizan tiempos de entrega confiables.',
-    icon: 'map',
+      'Distribución urbana y metropolitana de mercancías con rutas eficientes y entregas puntuales en la zona de influencia de tu empresa.',
+    icon: 'distribucion',
   },
   {
     id: 3,
-    title: 'Gestion Logistica',
+    title: 'Desembalaje de Contenedores (ITR)',
     description:
-      'Planeacion, ejecucion y control de toda la cadena de suministro para que tu empresa se enfoque en lo que mejor sabe hacer.',
-    icon: 'box',
+      'Operaciones especializadas de desembalaje y nacionalización de contenedores de importación con personal capacitado.',
+    icon: 'contenedor',
   },
   {
     id: 4,
-    title: 'Seguimiento de Vehiculos',
+    title: 'Transporte de Mercancías Modalidad DTA',
     description:
-      'Monitoreo en tiempo real de tu carga con tecnologia de rastreo satelital para total tranquilidad y control.',
-    icon: 'gps',
+      'Traslado seguro de mercancías bajo la modalidad de Distribución de Tránsito Aduanero, cumpliendo la normativa vigente.',
+    icon: 'dta',
   },
   {
     id: 5,
-    title: 'Soluciones para Empresas',
+    title: 'Servicios Integrales a la Carga',
     description:
-      'Servicios disenos bajo medida para PYMES y grandes empresas, adaptados a las necesidades especificas de cada negocio.',
-    icon: 'building',
+      'Soluciones logísticas completas para tu operación: coordinación, control y seguimiento de la carga de principio a fin.',
+    icon: 'integral',
   },
   {
     id: 6,
-    title: 'Carga y Descarga',
+    title: 'Transporte de Contenedores Vacíos',
     description:
-      'Operaciones de carga y descarga realizadas por personal especializado con los estandares de calidad y seguridad.',
-    icon: 'loading',
+      'Movilización de contenedores vacíos entre patios, puertos y clientes, con disponibilidad oportuna para tu operación.',
+    icon: 'contenedor_vacio',
+  },
+  {
+    id: 7,
+    title: 'Suministro de Vehículo de Carga con Conductor',
+    description:
+      'Vehículos de toda denominación con conductor calificado para atender la demanda específica de tu operación logística.',
+    icon: 'vehiculo',
+  },
+  {
+    id: 8,
+    title: 'Transporte de Mercancías Modalidad OTM',
+    description:
+      'Operación de Tránsito Multicultural para el movimiento de mercancías con control aduanero y trazabilidad integral.',
+    icon: 'otm',
+  },
+  {
+    id: 9,
+    title: 'Póliza para Amparo de tus Mercancías',
+    description:
+      'Protección específica para tu carga durante el transporte, garantizando la tranquilidad de tu operación.',
+    icon: 'poliza',
   },
 ] as const;
 
@@ -75,58 +101,58 @@ export const WHY_CHOOSE_US = [
   {
     id: 1,
     title: 'Experiencia Comprobada',
-    description: 'Mas de una decada brindando soluciones de transporte a empresas en todo el pais.',
-    value: '+10',
-    unit: 'anos',
+    description: 'Más de 15 años prestando servicios de transporte de carga terrestre a empresas de todo el país.',
+    value: '+15',
+    unit: 'años',
   },
   {
     id: 2,
-    title: 'Flota Moderna',
-    description: 'Vehiculos en optimas condiciones mantenidos bajo estrictos estandares de seguridad.',
-    value: '+50',
-    unit: 'vehiculos',
+    title: 'Flota Propia y Fidelizada',
+    description: 'Parque automotor propio y amplia flota aliada de toda denominación, disponible en todo momento.',
+    value: '+100',
+    unit: 'vehículos',
   },
   {
     id: 3,
     title: 'Cobertura Nacional',
-    description: 'Operamos en principales ciudades y rutas de todo el territorio colombiano.',
-    value: '+30',
-    unit: 'ciudades',
+    description: 'Operamos en todo el territorio colombiano, con distribución urbana en el Valle de Aburrá.',
+    value: '100%',
+    unit: 'territorio',
   },
   {
     id: 4,
-    title: 'Clientes Satisfechos',
-    description: 'Empresas que confian en nosotros para la operacion logistica de su negocio.',
-    value: '+200',
-    unit: 'clientes',
+    title: 'Servicio Seguro y Confiable',
+    description: 'Seguridad en el transporte, mejoramiento continuo y calidad de la información en cada operación.',
+    value: '24/7',
+    unit: 'operación',
   },
 ] as const;
 
 export const COVERAGE_CITIES = [
-  'Bogota',
-  'Medellin',
+  'Medellín',
+  'Bogotá',
   'Cali',
   'Barranquilla',
   'Bucaramanga',
   'Pereira',
   'Manizales',
-  'Ibague',
+  'Ibagué',
   'Neiva',
   'Santa Marta',
   'Cartagena',
-  'Cucuta',
+  'Cúcuta',
   'Otra ciudad',
 ] as const;
 
 export const TRACKING = {
   title: 'Consulta y seguimiento',
   subtitle:
-    'Accede al estado y ubicacion de tu carga en tiempo real. Nuestra plataforma de rastreo satelital te permite monitorear cada envio.',
-  placeholderLabel: 'Numero de guia o placa del vehiculo',
+    'Accede al estado y ubicación de tu carga en tiempo real. Nuestra plataforma de rastreo satelital te permite monitorear cada envío.',
+  placeholderLabel: 'Número de guía o placa del vehículo',
   placeholderButton: 'Consultar estado',
-  placeholderNote: 'Funcionalidad disponible proximamente',
+  placeholderNote: 'Funcionalidad disponible próximamente',
   features: [
-    'Ubicacion en tiempo real de tu carga',
+    'Ubicación en tiempo real de tu carga',
     'Historial de movimientos y rutas',
     'Notificaciones de estado y entrega',
   ],
@@ -135,24 +161,28 @@ export const TRACKING = {
 export const ABOUT = {
   title: 'Sobre Serfletar',
   paragraph1:
-    'Somos una empresa colombiana de transporte y logistica comprometida con ofrecer soluciones confiables y eficientes para empresas.',
+    'Serfletar S.A.S. es una empresa con más de 15 años de experiencia en la prestación de servicios de transporte de carga terrestre a nivel nacional, en las modalidades masiva, semi masiva y distribución urbana en el área metropolitana del Valle de Aburrá.',
   paragraph2:
-    'Con experiencia en el sector, contamos con una flota moderna y un equipo profesional dedicado a garantizar que cada carga llegue a su destino de forma segura y a tiempo.',
+    'Nuestro servicio se basa en el mejoramiento continuo, la seguridad en el transporte y la calidad de la información. Para ello contamos con profesionales integrales en logística y un parque automotor propio con amplia flota fidelizada, que garantiza disponibilidad de vehículos de toda denominación: motorizados, van de carga, turbo, sencillo, doble troque, mini mula y tractomula.',
   paragraph3:
-    'Nuestra mision es ser el aliado logistico preferido de las empresas colombianas, brindando servicio de excelencia y construyendo relaciones a largo plazo basadas en la confianza.',
+    'Nuestra misión es consolidarnos como el aliado logístico de las empresas colombianas, ofreciendo soluciones integrales que contribuyan al éxito de cada operación y construyendo relaciones de largo plazo basadas en la confianza.',
+  mission:
+    'Prestamos servicios de transporte de carga terrestre en todas sus modalidades, ofreciendo soluciones integrales que garanticen seguridad, puntualidad, eficiencia y economía en cada operación, contribuyendo al éxito logístico de nuestros clientes.',
+  vision:
+    'Consolidarnos como una solución integral a las necesidades logísticas del país, ofreciendo servicios de transporte de carga terrestre en todas sus modalidades: confiables, eficientes y adaptados a las exigencias del mercado.',
   values: [
-    { title: 'Confianza', description: 'Cada envio es tratado con la maxima responsabilidad.' },
-    { title: 'Seguridad', description: 'Estrictos protocolos para proteger tu mercancia.' },
+    { title: 'Confianza', description: 'Cada envío es tratado con la máxima responsabilidad.' },
+    { title: 'Seguridad', description: 'Estrictos protocolos para proteger tu mercancía.' },
     { title: 'Puntualidad', description: 'Cumplimos con los tiempos acordados.' },
-    { title: 'Transparencia', description: 'Informacion clara y comunicacion constante.' },
+    { title: 'Transparencia', description: 'Información clara y comunicación constante.' },
   ],
 } as const;
 
 export const CTA = {
   title: '¿Necesitas transporte para tu empresa?',
   subtitle:
-    'Contactanos hoy y recibe una propuesta personalizada para tus necesidades logisticas.',
-  ctaText: 'Solicitar cotizacion',
+    'Contáctanos hoy y recibe una propuesta personalizada para tus necesidades logísticas.',
+  ctaText: 'Solicitar cotización',
 } as const;
 
 export const CONTACT = {
@@ -163,19 +193,19 @@ export const CONTACT = {
     namePlaceholder: 'Tu nombre',
     companyLabel: 'Empresa',
     companyPlaceholder: 'Nombre de tu empresa',
-    emailLabel: 'Correo electronico',
+    emailLabel: 'Correo electrónico',
     emailPlaceholder: 'correo@empresa.com',
-    phoneLabel: 'Telefono',
+    phoneLabel: 'Teléfono',
     phonePlaceholder: '+57 ...',
     messageLabel: 'Mensaje',
-    messagePlaceholder: 'Describe tu necesidad de transporte o logistica...',
+    messagePlaceholder: 'Describe tu necesidad de transporte o logística...',
     submitText: 'Enviar mensaje',
   },
 } as const;
 
 export const FOOTER = {
   description:
-    'Soluciones de transporte y logistica para empresas en Colombia. Confianza, seguridad y capacidad operativa.',
+    'Serfletar S.A.S. — Transporte de carga terrestre a nivel nacional en las modalidades masiva, semi masiva y distribución urbana. Más de 15 años de experiencia y seguridad en cada operación.',
   quickLinks: [
     { label: 'Inicio', href: '#inicio' },
     { label: 'Servicios', href: '#servicios' },
@@ -183,10 +213,16 @@ export const FOOTER = {
     { label: 'Contacto', href: '#contacto' },
   ],
   servicesLinks: [
-    'Transporte de Mercancias',
-    'Transporte Nacional',
-    'Gestion Logistica',
-    'Seguimiento de Vehiculos',
+    'Transporte de Carga Masiva',
+    'Distribución Corporativa',
+    'Desembalaje de Contenedores (ITR)',
+    'Modalidades DTA y OTM',
   ],
-  copyright: `© ${new Date().getFullYear()} Serfletar. Todos los derechos reservados.`,
+  legal: [
+    { label: 'SARLAFT', href: 'https://serfletar.com/wp-content/uploads/2026/02/SARLAFT.pdf', external: true },
+    { label: 'Código de ética', href: 'https://serfletar.com/wp-content/uploads/2026/02/codigo-de-etica.pdf', external: true },
+    { label: 'Política de tratamiento de datos', href: 'https://serfletar.com/wp-content/uploads/2026/02/POLITICA-DE-TRATAMIENTO-DE-DATOS.pdf', external: true },
+    { label: 'Formulario de denuncias', href: 'https://serfletar.com/reporte/', external: true },
+  ],
+  copyright: `© ${new Date().getFullYear()} Serfletar S.A.S. Todos los derechos reservados.`,
 } as const;

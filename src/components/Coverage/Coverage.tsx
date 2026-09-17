@@ -14,16 +14,16 @@ export default function Coverage() {
 
           <div className="coverage__stats">
             <div className="coverage__stat">
-              <span className="coverage__stat-value">32</span>
-              <span className="coverage__stat-label">Departamentos</span>
+              <span className="coverage__stat-value">Nacional</span>
+              <span className="coverage__stat-label">Cobertura en todo el país</span>
             </div>
             <div className="coverage__stat">
-              <span className="coverage__stat-value">+50</span>
-              <span className="coverage__stat-label">Vehiculos en flota</span>
+              <span className="coverage__stat-value">Propia</span>
+              <span className="coverage__stat-label">Flota propia y fidelizada</span>
             </div>
             <div className="coverage__stat">
               <span className="coverage__stat-value">24/7</span>
-              <span className="coverage__stat-label">Operacion continua</span>
+              <span className="coverage__stat-label">Disponibilidad de flota</span>
             </div>
           </div>
 

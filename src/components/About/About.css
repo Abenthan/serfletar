@@ -129,7 +129,28 @@
     gap: 40px;
   }
 
-  .about__visual {
+.about__mission {
+  margin-top: 32px;
+}
+
+.about__mission-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+}
+
+.about__mission-title:not(:first-child) {
+  margin-top: 20px;
+}
+
+.about__mission-text {
+  color: var(--text-secondary);
+  line-height: var(--leading-relaxed);
+  font-size: var(--font-size-sm);
+}
+
+.about__visual {
     order: -1;
   }
 }

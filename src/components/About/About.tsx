@@ -24,6 +24,13 @@ export default function About() {
                 </div>
               ))}
             </div>
+
+            <div className="about__mission">
+              <h3 className="about__mission-title">Misión</h3>
+              <p className="about__mission-text">{ABOUT.mission}</p>
+              <h3 className="about__mission-title">Visión</h3>
+              <p className="about__mission-text">{ABOUT.vision}</p>
+            </div>
           </div>
 
           <div className="about__visual">
