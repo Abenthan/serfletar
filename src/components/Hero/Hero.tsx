@@ -5,7 +5,13 @@ export default function Hero() {
   return (
     <section className="hero" id="inicio">
       <div className="hero__bg">
-        <img src="/images/fotoHero.png" alt="Transporte y logistica empresarial" className="hero__img" />
+        <img
+          src="/images/transporte-carga-terrestre-colombia.webp"
+          alt="Transporte y logística empresarial"
+          className="hero__img"
+          fetchPriority="high"
+          decoding="async"
+        />
         <div className="hero__overlay" />
         <div className="hero__topbar" />
       </div>

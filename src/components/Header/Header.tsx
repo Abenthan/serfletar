@@ -2,9 +2,18 @@ import { useState, useEffect } from 'react';
 import { NAV_LINKS, COMPANY } from '../../data/siteData';
 import './Header.css';
 
+const PREFERS_REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showNewLogo, setShowNewLogo] = useState(PREFERS_REDUCED_MOTION);
+
+  useEffect(() => {
+    if (PREFERS_REDUCED_MOTION) return;
+    const interval = setInterval(() => setShowNewLogo((current) => !current), 3000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -26,8 +35,15 @@ export default function Header() {
   return (
     <header className={`header ${scrolled ? 'header--scrolled' : ''}`}>
       <div className="header__container container">
-        <a href="#inicio" className="header__logo">
-          <img src="/images/logo1.svg" alt={`${COMPANY.name} logo`} className="header__logo-img" />
+        <a href="#inicio" className="header__logo" aria-label={COMPANY.name}>
+          <span className={`header__logo-flip ${showNewLogo ? 'header__logo-flip--new' : ''}`}>
+            <span className="header__logo-face header__logo-face--old" aria-hidden="true">
+              <img src="/images/logo1.svg" alt="" className="header__logo-img" />
+            </span>
+            <span className="header__logo-face header__logo-face--new" aria-hidden="true">
+              <img src="/images/logo2.svg" alt="" className="header__logo-img header__logo-img--new" />
+            </span>
+          </span>
         </a>
 
         <nav className={`header__nav ${mobileOpen ? 'header__nav--open' : ''}`}>
