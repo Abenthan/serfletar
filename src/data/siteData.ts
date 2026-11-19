@@ -144,6 +144,21 @@ export const COVERAGE_CITIES = [
   'Otra ciudad',
 ] as const;
 
+export const COVERAGE_MAP_POINTS = [
+  { city: 'Medellín', lat: 6.2442, lon: -75.5812, hub: true },
+  { city: 'Bogotá', lat: 4.711, lon: -74.0721, hub: false },
+  { city: 'Cali', lat: 3.4516, lon: -76.532, hub: false },
+  { city: 'Barranquilla', lat: 10.9685, lon: -74.7813, hub: false },
+  { city: 'Bucaramanga', lat: 7.1193, lon: -73.1228, hub: false },
+  { city: 'Pereira', lat: 4.8143, lon: -75.6946, hub: false },
+  { city: 'Manizales', lat: 5.0689, lon: -75.5174, hub: false },
+  { city: 'Ibagué', lat: 4.4389, lon: -75.2322, hub: false },
+  { city: 'Neiva', lat: 2.9273, lon: -75.2889, hub: false },
+  { city: 'Santa Marta', lat: 11.2408, lon: -74.199, hub: false },
+  { city: 'Cartagena', lat: 10.391, lon: -75.4794, hub: false },
+  { city: 'Cúcuta', lat: 7.8939, lon: -72.5039, hub: false },
+] as const;
+
 export const TRACKING = {
   title: 'Consulta y seguimiento',
   subtitle:

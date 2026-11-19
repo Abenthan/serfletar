@@ -58,7 +58,7 @@ No hay `nginx.conf` propio: se usa la configuración por defecto de nginx (solo 
 - Componentes funcionales con **default export** por carpeta. Ojo: `CTA/CTA.tsx` exporta `Cta` (nombre distinto al archivo) y `App.tsx` lo importa con ese nombre.
 - Nombres de código en inglés; texto visible en español.
 - CSS con nomenclatura BEM-ish (`bloque__elemento`, p. ej. `services__card`, `footer__social-link`) + utilidades globales. Cada `.tsx` importa su propio `.css`.
-- Usar los tokens de `variables.css`, no colores hardcodeados (marca: `#EF7B21`). Excepciones ya presentes: `Coverage.tsx` usa `fill="#EF7B21"` en el SVG del mapa y `global.css` usa `rgba(255,255,255,...)`.
+- Usar los tokens de `variables.css`, no colores hardcodeados (marca: `#EF7B21`). Excepciones ya presentes: `global.css` usa `rgba(255,255,255,...)` y `Coverage.css` un `drop-shadow` con `rgba(0,0,0,0.1)`.
 - Iconos SVG inline por componente. En `Services.tsx` el `Record` `icons` está claveado por `service.icon`: **al añadir un servicio hay que añadir su entrada** o el icono no se renderiza.
 - Enlaces externos siempre con `target="_blank"` + `rel="noopener noreferrer"`. El footer usa `FOOTER.legal[]` con `external: true` para los documentos del sitio actual.
 - `FOOTER.copyright` calcula el año con `new Date().getFullYear()`; no fijar el año a mano.
@@ -76,6 +76,15 @@ No hay `nginx.conf` propio: se usa la configuración por defecto de nginx (solo 
 - `PREFERS_REDUCED_MOTION` (constante de módulo) detiene el intervalo y deja el logo nuevo fijo; el CSS también anula la transición. El `setInterval` se limpia en el cleanup por `StrictMode`.
 - Accesibilidad: `aria-label` en el `<a>` y `alt=""` + `aria-hidden="true"` en ambas caras (un solo nombre anunciado al girar).
 - **Para cerrar el rebranding**: fijar `showNewLogo = true` y quitar el `setInterval` en `Header.tsx`; después migrar Footer y About a una variante del logo nuevo apta para fondos oscuros y eliminar el flip.
+
+### Mapa de cobertura
+
+`Coverage.tsx` dibuja una **silueta real de Colombia** (contorno continental de Natural Earth, 100 vértices) y **12 puntos de ciudad** sobre ella, en `viewBox="0 0 200 280"`. Sustituye al "radar/gota" abstracto anterior.
+
+- `COVERAGE_MAP_POINTS` (`siteData.ts`) guarda **lat/lon reales** y `hub: true` solo en Medellín (sede, con pulso). `COVERAGE_CITIES` sigue siendo la lista de 13 chips e incluye `'Otra ciudad'`, que **no** tiene punto: es una etiqueta de UI, no una ciudad.
+- `COLOMBIA_OUTLINE` (path `d`) y `project()` usan **la misma proyección equirectangular** (`MAP_BOUNDS`, `MAP_SCALE`, `MAP_OFFSET_X/Y`). Si se regenera el path, hay que actualizar esas constantes o los puntos quedarán desalineados. Los 12 puntos están verificados dentro del polígono.
+- El SVG mantiene `aria-hidden="true"`: la información la aportan el `<ul>` semántico de ciudades, el `h2` y los stats.
+- El pulso del hub usa `@keyframes coverage-pulse` en `Coverage.css` y respeta `prefers-reduced-motion` (se eliminó el `<animate>` SMIL). Colores desde tokens: `--color-primary`, `--color-primary-light`, `--color-white`.
 
 ## Contenido y datos del cliente
 
