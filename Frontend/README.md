@@ -26,20 +26,72 @@ Toda la información editable está centralizada en `src/data/siteData.ts`.
 9. Contacto (formulario + teléfono + WhatsApp)
 10. Footer (enlaces, servicios, legal y contacto)
 
+## Arquitectura
+
+Este directorio es el **frontend** de un monorepo ubicado en la raíz del workspace:
+
+| Directorio | Contenido |
+|---|---|
+| `Frontend/` | React 19 + TypeScript + Vite (este proyecto) |
+| `Backend/` | API Node.js 22 + Express + TypeScript |
+| `DB/` | Solo SQL: migraciones, seeds del blog y scripts de backup |
+
+Los dos archivos Compose (`docker-compose.dev.yml` y `docker-compose.prod.yml`), el `.gitignore` y el `.env.example` están en la **raíz**. PostgreSQL guarda sus datos en un volumen Docker (`pgdata_dev` / `pgdata`); `DB/` nunca contiene datos en vivo.
+
 ## Scripts
 
+Frontend, desde `Frontend/`:
+
 ```bash
-npm install      # instalar dependencias
+npm ci           # instalar dependencias
 npm run dev      # servidor de desarrollo
 npm run build    # compilación de producción (tsc + vite)
 npm run lint     # eslint
 npm run preview  # previsualizar build
 ```
 
+Backend, desde `Backend/`:
+
+```bash
+npm ci
+npm run dev           # API en :3000
+npm run build
+npm run migrate       # aplica las migraciones SQL
+npm run create:admin
+npm run seed:blog
+npm test
+```
+
+## Despliegue
+
+Hay dos stacks Compose independientes en la **raíz del workspace** (siempre con `-f`):
+
+```bash
+# Desarrollo: Vite con hot reload en http://localhost:5173
+cp .env.example .env
+docker compose -f docker-compose.dev.yml up --build
+
+# Producción: nginx sirviendo dist/ en http://localhost:8086
+cp .env.example .env.prod    # sustituir TODOS los CHANGE_ME
+docker compose -f docker-compose.prod.yml up --build -d
+```
+
+| | Desarrollo | Producción |
+|---|---|---|
+| Frontend | Vite `:5173` | nginx `:8086` |
+| API | `tsx watch` `:3000` | `node dist/server.js` (interno) |
+| Postgres | `:5432` publicado | solo red interna |
+| Volumen | `pgdata_dev` | `pgdata` |
+| Variables | `.env` | `.env.prod` |
+
+`.env.example` es la plantilla; `.env` y `.env.prod` están en el `.gitignore`. En producción activar HTTPS (`COOKIE_SECURE=true`). `nginx.conf` proxía `/api/` y `/sitemap.xml` y hace de fallback para las rutas del SPA.
+
 ## Pendientes por confirmar con el cliente
 
-- Correo electrónico (el sitio actual no lo publica; se usa placeholder).
+- Correo electrónico real (el sitio actual no lo publica; hoy es placeholder).
+- Credenciales SMTP y proveedor de envío.
 - Cifras exactas de vehículos, ciudades y clientes.
-- Activar envío del formulario de contacto.
+- Aval legal y responsable del canal de denuncias, y política de retención de datos.
+- Textos de las 9 landings de servicio y artículos iniciales del blog.
 - Integración del sistema de seguimiento (Satrack).
 - Redes sociales reales del footer.

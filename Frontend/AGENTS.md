@@ -2,16 +2,19 @@
 
 ## Proyecto
 
-Landing page corporativa de una sola página para **Serfletar S.A.S.** (transporte de carga terrestre y logística en Colombia). Rediseño del sitio WordPress actual (`serfletar.com`). Audiencia B2B.
+Sitio corporativo multipágina para **Serfletar S.A.S.** (transporte de carga terrestre y logística en Colombia). Rediseño del sitio WordPress actual (`serfletar.com`). Audiencia B2B. La home sigue siendo la landing de una sola página; el resto de rutas se añaden por fases.
 
-- **Framework**: React 19 + TypeScript 6 + Vite 8 (ESM, `"type": "module"`).
-- **Repo git**: está en `Frontend/` (no en la carpeta padre).
+- **Frontend**: React 19 + TypeScript 6 + Vite 8 (ESM, `"type": "module"`).
+- **Backend**: Node.js 22 + Express + TypeScript; **PostgreSQL 16**.
+- **Repo git**: **monorepo en la raíz** del workspace (`Backend/`, `DB/` y `Frontend/` son hermanos). El `.git` se movió desde `Frontend/` conservando el historial.
 - **Idioma**: español (Colombia). `index.html` declara `lang="es"` y todo el texto visible debe llevar acentos y ortografía correcta.
-- **Estado**: sitio estático sin backend. `npm run lint` y `npm run build` pasan sin errores.
+- **Estado**: F1 (cimiento), compose dev/prod y F4 (router SPA) implementadas. `npm run lint` y `npm run build` pasan sin errores. Ver `PROGRESO.md` en la raíz para el acta de estado y los próximos pasos.
 
 > ⚠️ **Deuda ortográfica conocida**: `siteData.ts` ya está corregido, pero varios componentes tienen texto hardcodeado **sin acentos** (`logistica`, `disenos`, `informacion`, `Telefono`, `Correo electronico`, `Ubicacion`, `Por que elegirnos`, `Menu de navegacion`, `Anos`, `Tecnologia`, `Atencion`, ...). Al editar un componente, corrige esos textos y no introduzcas otros sin acentos.
 
 ## Comandos
+
+Frontend, **desde `Frontend/`**:
 
 ```bash
 npm ci            # instalar dependencias (package-lock.json)
@@ -21,22 +24,53 @@ npm run lint      # eslint . (flat config, ignora dist/)
 npm run preview   # previsualizar el build
 ```
 
-Siempre ejecutar `npm run lint` y `npm run build` después de modificar código.
+Backend, **desde `Backend/`**:
+
+```bash
+npm ci
+npm run dev           # tsx watch src/server.ts
+npm run build         # tsc -> dist/
+npm run migrate       # aplica DB/migrations/*.sql
+npm run create:admin  # crea/actualiza el admin desde .env
+npm run seed:blog     # importa DB/seeds/blog/*.md a posts
+npm test
+```
+
+Siempre ejecutar `npm run lint` y `npm run build` tras tocar el frontend, y `npm run build` + `npm test` tras tocar el backend.
 
 ### Docker / despliegue
 
-`Dockerfile` es multi-stage (`node:22-alpine` compila -> `nginx:1.27-alpine` sirve `dist/`). `docker-compose.yml` expone el sitio en el puerto **8086** del host (`8086:80`), contenedor `serfletar-frontend`.
+Hay **dos compose independientes** en la raíz del workspace; se ejecutan desde ahí y siempre con `-f`:
 
 ```bash
-docker compose up --build -d
+docker compose -f docker-compose.dev.yml up --build          # desarrollo
+docker compose -f docker-compose.prod.yml up --build -d     # produccion
 ```
 
-No hay `nginx.conf` propio: se usa la configuración por defecto de nginx (solo archivos estáticos).
+| | `docker-compose.dev.yml` | `docker-compose.prod.yml` |
+|---|---|---|
+| Proyecto | `serfletar-dev` | `serfletar-prod` |
+| Frontend | Vite dev server `:5173` (`Dockerfile.dev` + bind mount) | nginx sirviendo `dist/` en `:8086` |
+| API | `tsx watch` `:3000` (`Dockerfile.dev` + bind mount) | `node dist/server.js` `:3000` (interno) |
+| Postgres | `:5432` publicado para herramientas locales | solo red interna |
+| Volumen BD | `pgdata_dev` | `pgdata` |
+| Restart | no | `unless-stopped` |
+| Env | `.env` | `.env.prod` |
+| `NODE_ENV` | `development` | `production` |
+
+En desarrollo, `VITE_API_PROXY=http://api:3000` hace que Vite proxie `/api` y `/sitemap.xml` al contenedor de la API; fuera de Docker, `vite.config.ts` usa `http://localhost:3000`. Los bind mounts usan volúmenes anónimos para `/app/node_modules` y `CHOKIDAR_USEPOLLING=true` (necesario con mounts de Windows).
+
+`.env.example` es la plantilla (tracked); `.env` y `.env.prod` están excluidos en el `.gitignore` raíz. **Sustituir todos los `CHANGE_ME` de `.env.prod` y servir HTTPS antes de desplegar** (`COOKIE_SECURE=true`).
+
+Los scripts `DB/backup/*.sh` aceptan `COMPOSE_FILE` (por defecto `docker-compose.prod.yml`).
 
 ## Estructura
 
 - `src/main.tsx` — punto de entrada (`createRoot` + `StrictMode`); importa `index.css`.
-- `src/App.tsx` — componente raíz que ensambla todas las secciones en orden: `Header` -> `<main>` (Hero, Services, WhyChooseUs, Coverage, Tracking, About, CTA, Contact) -> `Footer`.
+- `src/App.tsx` — `<BrowserRouter>` + `<Routes>` + `ScrollManager` (scroll a anclas y al tope en cada navegación). Rutas: `/`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`.
+- `src/pages/` — `Home` (la landing: `Header` -> `<main>` con Hero, Services, WhyChooseUs, Coverage, Tracking, About, CTA, Contact -> `Footer`), `AdminLogin`, `NotFound`, `PlaceholderPage` y los **stubs** de F5/F6/F7 (`ServiceLanding`, `BlogIndex`, `BlogPost`, `Denuncias`, `AdminBlog`). Estilos compartidos en `pages.css`.
+- `src/lib/anchors.ts` — `homeAnchor()`: `#servicios` -> `/#servicios`, deja intactas las rutas absolutas.
+- `src/lib/seo.ts` — `useSeo()` (title, description, OG, canonical, robots, JSON-LD) y `organizationJsonLd`. El `<script id="seo-jsonld">` de `index.html` se reutiliza/actualiza por ruta.
 - `src/index.css` — **solo** `@import './styles/global.css';`. No añadir reglas aquí.
 - `src/data/siteData.ts` — **fuente principal de contenido** (empresa, navegación, hero, 9 servicios, diferenciales, ciudades, tracking, about, CTA, formulario, footer). El objetivo es editar textos aquí sin tocar componentes; ver *Estado actual* más abajo, hoy no es la única fuente.
 - `src/components/<Sección>/` — cada sección tiene su `.tsx` y `.css` propio (10 secciones: Header, Hero, Services, WhyChooseUs, Coverage, Tracking, About, CTA, Contact, Footer).
@@ -45,12 +79,22 @@ No hay `nginx.conf` propio: se usa la configuración por defecto de nginx (solo 
 - `src/assets/` — `hero.png`, `react.svg`, `vite.svg`: restos de la plantilla Vite, **sin usar**.
 - `public/images/` — `logo1.svg` (**logo viejo**: cara `old` del header, Footer y About), `logo2.svg` (**logo nuevo**: cara `new` del header), `transporte-carga-terrestre-colombia.webp` (Hero; WebP lossy 1535x1024, sin metadatos ICC/XMP). Ver *Rotación temporal de logo*.
 - `public/favicon.svg` — ícono del sitio. `public/icons.svg` — sprite de la plantilla Vite, **sin usar**.
-- `public/robots.txt` / `public/sitemap.xml` — rastreo e índice de URLs. Dominio canónico `https://serfletar.com/`; actualizar si se publica en otra URL.
-- `index.html` — meta tags SEO (título, descripción, keywords, Open Graph, `theme-color`, `lang="es"`), `<link rel="canonical">` y JSON-LD `Organization`. No incluir el correo placeholder ni las redes sociales (`href="#"`) en el JSON-LD.
+- `public/robots.txt` — permite `/`, bloquea `/api/` y `/admin/` y apunta al sitemap. **`sitemap.xml` ya no es estático**: lo sirve Express (`GET /sitemap.xml`) mediante `proxy_pass`. Dominio canónico `https://serfletar.com/`; actualizar si se publica en otra URL.
+- `index.html` — meta tags SEO estáticos de fallback (título, descripción, keywords, Open Graph, `theme-color`, `lang="es"`), `<link rel="canonical">` y JSON-LD `Organization` con `id="seo-jsonld"` (lo actualiza `useSeo`). No incluir el correo placeholder ni las redes sociales (`href="#"`) en el JSON-LD.
 - `eslint.config.js` — flat config (`@eslint/js`, `typescript-eslint`, `react-hooks`, `react-refresh`), `globalIgnores(['dist'])`.
 - `tsconfig.json` — referencias a `tsconfig.app.json` (`src`) y `tsconfig.node.json` (`vite.config.ts`); `tsc -b` valida ambos. Activos `noUnusedLocals`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `jsx: react-jsx` => usar `import type` para los tipos.
 - `skills-lock.json` / `.agents/skills/` — 10 skills locales del proyecto (accessibility, seo, react-best-practices, vite, frontend-design, etc.). Consultarlas antes de cambios de UI/SEO.
 - `README.md` — resumen comercial y lista de pendientes. `dist/` y `node_modules/` están ignorados por git.
+- `nginx.conf` — `try_files` (SPA), `proxy_pass /api/` y `/sitemap.xml`, `client_max_body_size`, headers de seguridad y gzip. Lo copia el `Dockerfile` a `/etc/nginx/conf.d/default.conf`.
+
+## Backend, DB y blog (F1)
+
+- `Backend/` — Express + TypeScript por capas (`routes/ · controllers/ · services/ · repositories/`), Zod en las fronteras, `pino`, `helmet`, `cors`, `cookie-parser` y error handler centralizado. `src/server.ts` aplica las migraciones al arrancar y escucha en `:3000`.
+- **Auth compartida**: `admin_users` + JWT en cookie `httpOnly` (`admin_token`), `requireAdmin` en `src/middleware/auth.ts` y `POST /api/admin/login` con rate-limit. La reusan el blog (F6) y denuncias (F7).
+- `DB/` — **solo SQL**: `migrations/001_init.sql` (`contactos`, `denuncias`, `denuncia_eventos` **inmutable por trigger**, `denuncia_adjuntos`, `posts`, `admin_users`, `schema_migrations`), `seeds/blog/*.md` y scripts de backup. Los datos en vivo van al volumen Docker `pgdata`, **nunca** a `DB/`.
+- Endpoints públicos de F1: `GET /api/health` y `GET /sitemap.xml`. El resto (`/api/contactos`, `/api/denuncias`, `/api/blog`, `/api/admin/posts`) llega en F2/F6/F7.
+- **Blog (opción C)**: el administrador publica desde `/admin/blog` subiendo un `.md`; `gray-matter` parsea el frontmatter y el cuerpo va a `posts.body_md`. Los 5 artículos iniciales se entregan como `.md` en `DB/seeds/blog/` (formato documentado en su `README.md`). **No crear artículos de ejemplo**: aplica la regla de no inventar datos.
+- `.env.example` en la raíz documenta todas las variables; hay una copia `.env` (dev) y otra `.env.prod` (prod), ambas gitignoradas. `Backend/src/config/env.ts` las valida al arranque (estricto en producción). Plan completo en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
 ## Convenciones
 
@@ -65,7 +109,16 @@ No hay `nginx.conf` propio: se usa la configuración por defecto de nginx (solo 
 
 ### Anclas de navegación
 
-`NAV_LINKS` apunta a `#inicio`, `#nosotros`, `#servicios`, `#contacto`. Anclas definidas: `#inicio` (Hero), `#servicios` (Services), `#por-que` (WhyChooseUs), `#seguimiento` (Tracking), `#nosotros` (About), `#contacto` (Contact). **Coverage y CTA no tienen `id`**; créalo antes de enlazarlas. El scroll suave lo da `global.css` (`scroll-behavior: smooth`).
+`NAV_LINKS` y `FOOTER.quickLinks` guardan anclas (`#inicio`, `#nosotros`, `#servicios`, `#contacto`). **Nunca enlazar con `<a href="#...">`**: usar `<Link to={homeAnchor(href)}>`, que las convierte en `/#...` para que funcionen desde cualquier subpágina. Anclas definidas: `#inicio` (Hero), `#servicios` (Services), `#por-que` (WhyChooseUs), `#seguimiento` (Tracking), `#nosotros` (About), `#contacto` (Contact). **Coverage y CTA no tienen `id`**; créalo antes de enlazarlas. El scroll suave lo da `global.css` y `ScrollManager` (`useLocation` + `scrollIntoView`).
+
+### Router y SEO por ruta (F4)
+
+- Todo enlace interno va con `<Link>` de `react-router-dom`; los externos siguen siendo `<a target="_blank" rel="noopener noreferrer">`.
+- Cada página llama a `useSeo()` con `title`, `description`, `path` y opcionalmente `image`, `type`, `noindex` y `jsonLd`. Las páginas de administración y el 404 llevan `noindex`.
+- `index.html` mantiene meta estáticos como fallback para crawlers que no ejecutan JS; `useSeo` los sobrescribe en cliente. Si se exige HTML prerenderizado, evaluarlo en F8.
+- `FOOTER.servicesLinks` son objetos `{label, href}` con las 9 rutas `/servicios/<slug>`; `SERVICES[].slug` es la fuente de esos slugs. `FOOTER.legal[3]` (`/denuncias`) ya es interno (`external: false`).
+- El `nginx.conf` con `try_files` es lo que permite recargar directamente `/blog/mi-articulo` sin 404.
+- Los stubs de F5/F6/F7 usan `PlaceholderPage` con datos reales de `siteData.ts` cuando existen; **no añadir contenido inventado**.
 
 ### Rotación temporal de logo (rebranding)
 
@@ -95,11 +148,12 @@ No hay `nginx.conf` propio: se usa la configuración por defecto de nginx (solo 
 
 - **Correo**: `contacto@serfletar.com` es placeholder; el sitio actual no publica correo.
 - **Cifras exactas** de vehículos, ciudades y clientes: sin confirmar.
-- **Formulario de contacto**: `Contact.tsx` solo hace `onSubmit={(e) => e.preventDefault()}`. No envía nada; falta backend o servicio de email.
+- **Formulario de contacto**: `Contact.tsx` solo hace `onSubmit={(e) => e.preventDefault()}`. El backend ya existe (F1), pero faltan `POST /api/contactos` (F2) y el componente funcional (F3).
 - **Seguimiento**: `Tracking.tsx` es únicamente UI (input y botón inertes), pendiente de integrar Satrack.
 - **Redes sociales del footer**: los 4 enlaces son `href="#"`; sustituir por URLs reales.
 - **Texto hardcodeado**: labels, títulos, subtítulos, textos de features, `alt` y crédito del footer viven en los componentes, no en `siteData.ts`. Al tocarlos, muévelos a `siteData.ts`.
 - **Rotación de logo en el header**: estado transitorio del rebranding; ver *Rotación temporal de logo*.
+- **Stubs de F5/F6/F7**: `ServiceLanding`, `BlogIndex`, `BlogPost`, `Denuncias` y `AdminBlog` usan `PlaceholderPage`. Son navegables (no dan 404) pero **no son las páginas definitivas**; F5/F6/F7 sustituyen su contenido. `AdminLogin` sí es funcional contra `/api/admin/login` (requiere Postgres para el caso de éxito).
 - **Limpieza opcional**: `src/assets/*` y `public/icons.svg` no están referenciados.
-- **SEO ya implementado**: canonical, `robots.txt`, `sitemap.xml`, JSON-LD `Organization`, nombre de archivo descriptivo y WebP sin metadatos.
+- **SEO ya implementado**: canonical y meta por ruta con `useSeo`, `noindex` en admin/404, `robots.txt`, `sitemap.xml` dinámico vía Express, JSON-LD `Organization`, nombre de archivo descriptivo y WebP sin metadatos. El sitemap de F1 solo lista `/`; F5/F6 añadirán servicios y posts.
 - **SEO pendiente (opcional)**: conectar Analytics / Search Console, ampliar el JSON-LD a `LocalBusiness` y mantener el dominio/`lastmod` del sitemap al publicar. No añadir `loading="lazy"` al hero: es el LCP.

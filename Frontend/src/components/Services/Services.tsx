@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
+import { Link } from 'react-router-dom';
 import { SERVICES } from '../../data/siteData';
+import { homeAnchor } from '../../lib/anchors';
 import './Services.css';
 
 const icons: Record<string, ReactElement> = {
@@ -83,14 +85,23 @@ export default function Services() {
               <div className="services__icon">
                 {icons[service.icon]}
               </div>
-              <h3 className="services__card-title">{service.title}</h3>
+              <h3 className="services__card-title">
+                <Link to={`/servicios/${service.slug}`} className="services__card-title-link">
+                  {service.title}
+                </Link>
+              </h3>
               <p className="services__card-desc">{service.description}</p>
-              <a href="#contacto" className="services__card-link">
-                Solicitar informacion
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </a>
+              <div className="services__card-actions">
+                <Link to={`/servicios/${service.slug}`} className="services__card-link">
+                  Conocer el servicio
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </Link>
+                <Link to={homeAnchor('#contacto')} className="services__card-cta">
+                  Solicitar información
+                </Link>
+              </div>
             </div>
           ))}
         </div>

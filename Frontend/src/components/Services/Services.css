@@ -68,6 +68,28 @@
   gap: 10px;
 }
 
+.services__card-title-link:hover {
+  color: var(--color-primary);
+}
+
+.services__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.services__card-cta {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.services__card-cta:hover {
+  color: var(--color-primary);
+}
+
 @media (max-width: 1024px) {
   .services__grid {
     grid-template-columns: repeat(2, 1fr);

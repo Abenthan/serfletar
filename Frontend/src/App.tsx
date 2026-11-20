@@ -1,31 +1,45 @@
-import Header from './components/Header/Header';
-import Hero from './components/Hero/Hero';
-import Services from './components/Services/Services';
-import WhyChooseUs from './components/WhyChooseUs/WhyChooseUs';
-import Coverage from './components/Coverage/Coverage';
-import Tracking from './components/Tracking/Tracking';
-import About from './components/About/About';
-import Cta from './components/CTA/CTA';
-import Contact from './components/Contact/Contact';
-import Footer from './components/Footer/Footer';
+import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import Home from './pages/Home';
+import ServiceLanding from './pages/ServiceLanding';
+import BlogIndex from './pages/BlogIndex';
+import BlogPost from './pages/BlogPost';
+import Denuncias from './pages/Denuncias';
+import AdminLogin from './pages/AdminLogin';
+import AdminBlog from './pages/AdminBlog';
+import NotFound from './pages/NotFound';
 
-function App() {
-  return (
-    <>
-      <Header />
-      <main>
-        <Hero />
-        <Services />
-        <WhyChooseUs />
-        <Coverage />
-        <Tracking />
-        <About />
-        <Cta />
-        <Contact />
-      </main>
-      <Footer />
-    </>
-  );
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const target = decodeURIComponent(hash.slice(1));
+    requestAnimationFrame(() => {
+      document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }, [pathname, hash]);
+
+  return null;
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollManager />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/servicios/:slug" element={<ServiceLanding />} />
+        <Route path="/blog" element={<BlogIndex />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
+        <Route path="/denuncias" element={<Denuncias />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/blog" element={<AdminBlog />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

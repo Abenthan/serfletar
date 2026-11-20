@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { NAV_LINKS, COMPANY } from '../../data/siteData';
+import { homeAnchor } from '../../lib/anchors';
 import './Header.css';
 
 const PREFERS_REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,7 +37,7 @@ export default function Header() {
   return (
     <header className={`header ${scrolled ? 'header--scrolled' : ''}`}>
       <div className="header__container container">
-        <a href="#inicio" className="header__logo" aria-label={COMPANY.name}>
+        <Link to={homeAnchor('#inicio')} className="header__logo" aria-label={COMPANY.name}>
           <span className={`header__logo-flip ${showNewLogo ? 'header__logo-flip--new' : ''}`}>
             <span className="header__logo-face header__logo-face--old" aria-hidden="true">
               <img src="/images/logo1.svg" alt="" className="header__logo-img" />
@@ -44,21 +46,21 @@ export default function Header() {
               <img src="/images/logo2.svg" alt="" className="header__logo-img header__logo-img--new" />
             </span>
           </span>
-        </a>
+        </Link>
 
         <nav className={`header__nav ${mobileOpen ? 'header__nav--open' : ''}`}>
           <ul className="header__nav-list">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="header__nav-link" onClick={handleNavClick}>
+                <Link to={homeAnchor(link.href)} className="header__nav-link" onClick={handleNavClick}>
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
-          <a href="#contacto" className="btn btn-primary header__cta" onClick={handleNavClick}>
+          <Link to={homeAnchor('#contacto')} className="btn btn-primary header__cta" onClick={handleNavClick}>
             Solicitar servicio
-          </a>
+          </Link>
         </nav>
 
         <button

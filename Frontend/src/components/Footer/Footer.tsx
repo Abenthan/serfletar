@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom';
 import { COMPANY, FOOTER } from '../../data/siteData';
+import { homeAnchor } from '../../lib/anchors';
 import './Footer.css';
 
 export default function Footer() {
@@ -42,7 +44,7 @@ export default function Footer() {
             <ul className="footer__links">
               {FOOTER.quickLinks.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="footer__link">{link.label}</a>
+                  <Link to={homeAnchor(link.href)} className="footer__link">{link.label}</Link>
                 </li>
               ))}
             </ul>
@@ -52,8 +54,8 @@ export default function Footer() {
             <h4 className="footer__heading">Servicios</h4>
             <ul className="footer__links">
               {FOOTER.servicesLinks.map((service) => (
-                <li key={service}>
-                  <a href="#servicios" className="footer__link">{service}</a>
+                <li key={service.href}>
+                  <Link to={service.href} className="footer__link">{service.label}</Link>
                 </li>
               ))}
             </ul>
@@ -64,14 +66,18 @@ export default function Footer() {
             <ul className="footer__links">
               {FOOTER.legal.map((item) => (
                 <li key={item.label}>
-                  <a
-                    href={item.href}
-                    className="footer__link"
-                    target={item.external ? '_blank' : undefined}
-                    rel={item.external ? 'noopener noreferrer' : undefined}
-                  >
-                    {item.label}
-                  </a>
+                  {item.external ? (
+                    <a
+                      href={item.href}
+                      className="footer__link"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link to={item.href} className="footer__link">{item.label}</Link>
+                  )}
                 </li>
               ))}
             </ul>

@@ -1,0 +1,30 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { env } from './config/env.js';
+import { healthRouter } from './routes/health.js';
+import { sitemapRouter } from './routes/sitemap.js';
+import { authRouter } from './routes/auth.js';
+import { errorHandler } from './middleware/errorHandler.js';
+
+export function createApp() {
+  const app = express();
+
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(cors({ origin: env.SITE_URL, credentials: true }));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+
+  app.use('/api/health', healthRouter);
+  app.use('/sitemap.xml', sitemapRouter);
+  app.use('/api/admin', authRouter);
+
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'not_found', message: 'Ruta no encontrada' });
+  });
+  app.use(errorHandler);
+
+  return app;
+}

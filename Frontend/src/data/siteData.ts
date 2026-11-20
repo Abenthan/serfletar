@@ -34,6 +34,7 @@ export const HERO = {
 export const SERVICES = [
   {
     id: 1,
+    slug: 'transporte-carga-masiva',
     title: 'Transporte de Carga Masiva',
     description:
       'Traslado de grandes volúmenes de mercancía a nivel nacional con flota propia y fidelizada, garantizando disponibilidad y cumplimiento.',
@@ -41,6 +42,7 @@ export const SERVICES = [
   },
   {
     id: 2,
+    slug: 'distribucion-corporativa',
     title: 'Distribución Corporativa de Mercancías',
     description:
       'Distribución urbana y metropolitana de mercancías con rutas eficientes y entregas puntuales en la zona de influencia de tu empresa.',
@@ -48,6 +50,7 @@ export const SERVICES = [
   },
   {
     id: 3,
+    slug: 'desembalaje-contenedores-itr',
     title: 'Desembalaje de Contenedores (ITR)',
     description:
       'Operaciones especializadas de desembalaje y nacionalización de contenedores de importación con personal capacitado.',
@@ -55,6 +58,7 @@ export const SERVICES = [
   },
   {
     id: 4,
+    slug: 'modalidad-dta',
     title: 'Transporte de Mercancías Modalidad DTA',
     description:
       'Traslado seguro de mercancías bajo la modalidad de Distribución de Tránsito Aduanero, cumpliendo la normativa vigente.',
@@ -62,6 +66,7 @@ export const SERVICES = [
   },
   {
     id: 5,
+    slug: 'servicios-integrales-carga',
     title: 'Servicios Integrales a la Carga',
     description:
       'Soluciones logísticas completas para tu operación: coordinación, control y seguimiento de la carga de principio a fin.',
@@ -69,6 +74,7 @@ export const SERVICES = [
   },
   {
     id: 6,
+    slug: 'contenedores-vacios',
     title: 'Transporte de Contenedores Vacíos',
     description:
       'Movilización de contenedores vacíos entre patios, puertos y clientes, con disponibilidad oportuna para tu operación.',
@@ -76,6 +82,7 @@ export const SERVICES = [
   },
   {
     id: 7,
+    slug: 'vehiculo-con-conductor',
     title: 'Suministro de Vehículo de Carga con Conductor',
     description:
       'Vehículos de toda denominación con conductor calificado para atender la demanda específica de tu operación logística.',
@@ -83,6 +90,7 @@ export const SERVICES = [
   },
   {
     id: 8,
+    slug: 'modalidad-otm',
     title: 'Transporte de Mercancías Modalidad OTM',
     description:
       'Operación de Tránsito Multicultural para el movimiento de mercancías con control aduanero y trazabilidad integral.',
@@ -90,6 +98,7 @@ export const SERVICES = [
   },
   {
     id: 9,
+    slug: 'poliza-amparo-mercancias',
     title: 'Póliza para Amparo de tus Mercancías',
     description:
       'Protección específica para tu carga durante el transporte, garantizando la tranquilidad de tu operación.',
@@ -225,19 +234,25 @@ export const FOOTER = {
     { label: 'Inicio', href: '#inicio' },
     { label: 'Servicios', href: '#servicios' },
     { label: 'Nosotros', href: '#nosotros' },
+    { label: 'Blog', href: '/blog' },
     { label: 'Contacto', href: '#contacto' },
   ],
   servicesLinks: [
-    'Transporte de Carga Masiva',
-    'Distribución Corporativa',
-    'Desembalaje de Contenedores (ITR)',
-    'Modalidades DTA y OTM',
+    { label: 'Transporte de Carga Masiva', href: '/servicios/transporte-carga-masiva' },
+    { label: 'Distribución Corporativa', href: '/servicios/distribucion-corporativa' },
+    { label: 'Desembalaje de Contenedores (ITR)', href: '/servicios/desembalaje-contenedores-itr' },
+    { label: 'Modalidad DTA', href: '/servicios/modalidad-dta' },
+    { label: 'Servicios Integrales a la Carga', href: '/servicios/servicios-integrales-carga' },
+    { label: 'Contenedores Vacíos', href: '/servicios/contenedores-vacios' },
+    { label: 'Vehículo con Conductor', href: '/servicios/vehiculo-con-conductor' },
+    { label: 'Modalidad OTM', href: '/servicios/modalidad-otm' },
+    { label: 'Póliza de Amparo', href: '/servicios/poliza-amparo-mercancias' },
   ],
   legal: [
     { label: 'SARLAFT', href: 'https://serfletar.com/wp-content/uploads/2026/02/SARLAFT.pdf', external: true },
     { label: 'Código de ética', href: 'https://serfletar.com/wp-content/uploads/2026/02/codigo-de-etica.pdf', external: true },
     { label: 'Política de tratamiento de datos', href: 'https://serfletar.com/wp-content/uploads/2026/02/POLITICA-DE-TRATAMIENTO-DE-DATOS.pdf', external: true },
-    { label: 'Formulario de denuncias', href: 'https://serfletar.com/reporte/', external: true },
+    { label: 'Formulario de denuncias', href: '/denuncias', external: false },
   ],
   copyright: `© ${new Date().getFullYear()} Serfletar S.A.S. Todos los derechos reservados.`,
 } as const;
