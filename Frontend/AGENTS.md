@@ -8,7 +8,9 @@ Sitio corporativo multipágina para **Serfletar S.A.S.** (transporte de carga te
 - **Backend**: Node.js 22 + Express + TypeScript; **PostgreSQL 16**.
 - **Repo git**: **monorepo en la raíz** del workspace (`Backend/`, `DB/` y `Frontend/` son hermanos). El `.git` se movió desde `Frontend/` conservando el historial.
 - **Idioma**: español (Colombia). `index.html` declara `lang="es"` y todo el texto visible debe llevar acentos y ortografía correcta.
-- **Estado**: F1 (cimiento), compose dev/prod y F4 (router SPA) implementadas. `npm run lint` y `npm run build` pasan sin errores. Ver `PROGRESO.md` en la raíz para el acta de estado y los próximos pasos.
+- **Diseño**: **`diseño.md`** (raíz del repo) es la **norma obligatoria** para landings de servicio, `/nosotros` y el blog: navbar y footer compartidos, tokens de `variables.css`, estructura y `useSeo()` por ruta. Léelo antes de crear o modificar cualquier página; `agents.md` también lo exige.
+- **Estado**: F1 (cimiento, con smoke test en Docker dev + prod), compose dev/prod y F4 (router SPA) implementadas. `npm run lint` y `npm run build` pasan sin errores. Ver `PROGRESO.md` (acta, confirmaciones F0 y ajustes acordados) y `agents.md` (guía del monorepo). Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+- **Decisiones aprobadas pendientes de aplicar** (2026-11-20): correo `comercial@serfletar.com`, WhatsApp `+57 301 385 06 85`, retirar el teléfono fijo, crear `/nosotros` y quitar `Tracking` del home. Los datos de esta guía describen **el código actual**, no esas decisiones; ver `diseño.md` §8 y `PROGRESO.md`.
 
 > ⚠️ **Deuda ortográfica conocida**: `siteData.ts` ya está corregido, pero varios componentes tienen texto hardcodeado **sin acentos** (`logistica`, `disenos`, `informacion`, `Telefono`, `Correo electronico`, `Ubicacion`, `Por que elegirnos`, `Menu de navegacion`, `Anos`, `Tecnologia`, `Atencion`, ...). Al editar un componente, corrige esos textos y no introduzcas otros sin acentos.
 

@@ -86,12 +86,24 @@ docker compose -f docker-compose.prod.yml up --build -d
 
 `.env.example` es la plantilla; `.env` y `.env.prod` están en el `.gitignore`. En producción activar HTTPS (`COOKIE_SECURE=true`). `nginx.conf` proxía `/api/` y `/sitemap.xml` y hace de fallback para las rutas del SPA.
 
+## Diseño
+
+**`diseño.md`** (raíz del repo) es la norma obligatoria para las landings de servicio, `/nosotros` y el blog: navbar y footer compartidos, tokens de `variables.css`, `useSeo()` por ruta y la estructura acordada. `agents.md` y `Frontend/AGENTS.md` remiten a él.
+
+## Confirmaciones recibidas (2026-11-20)
+
+- Correo de contacto: `comercial@serfletar.com`; correo de denuncias: `victor.vasquez@serfletar.com`.
+- Dominio: `serfletar.com` (canónico `https://serfletar.com`).
+- WhatsApp: `3013850685`; **se retira el teléfono fijo** `+57 604 322 53 44`.
+- Decisiones de diseño: landings con la misma estructura del home (navbar, footer y diseño), `/nosotros` como página propia y retirar `Tracking` por ahora.
+
+> Estos datos están **aprobados pero pendientes de aplicar** en `siteData.ts`, `Contact.tsx`, `Footer.tsx` y `src/lib/seo.ts`. Ver `PROGRESO.md` y `diseño.md`.
+
 ## Pendientes por confirmar con el cliente
 
-- Correo electrónico real (el sitio actual no lo publica; hoy es placeholder).
-- Credenciales SMTP y proveedor de envío.
+- Credenciales SMTP y proveedor de envío (+ SPF/DKIM/DMARC).
 - Cifras exactas de vehículos, ciudades y clientes.
 - Aval legal y responsable del canal de denuncias, y política de retención de datos.
-- Textos de las 9 landings de servicio y artículos iniciales del blog.
+- Textos de las 9 landings de servicio y los 5 artículos iniciales del blog.
 - Integración del sistema de seguimiento (Satrack).
 - Redes sociales reales del footer.

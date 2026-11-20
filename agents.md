@@ -2,15 +2,17 @@
 
 > Punto de entrada para agentes que trabajan desde la **raíz** del repositorio.
 > **Complementa, no sustituye**, a `Frontend/AGENTS.md` (guía canónica del frontend) y al plan completo.
+> **`diseño.md` es la norma obligatoria de diseño** para landings de servicio, `/nosotros` y blog: este archivo exige seguirla (§1, §3 y §7).
 
 ## 1. Lee esto antes de tocar código
 
-1. `PROGRESO.md` (raíz) — acta de estado, bloqueos F0, smoke test de F1 y siguiente paso recomendado.
-2. `Frontend/AGENTS.md` — convenciones del frontend (componentes, CSS, anclas, SEO, logo, mapa). **Obligatorio antes de editar `Frontend/`**.
-3. `C:\Users\Usuario\.opencode\plan\plan.md` — plan completo: F0–F8, arquitectura, modelo de datos, API, riesgos y decisiones cerradas.
-4. `Frontend/README.md` y `DB/README.md` — resumen de cada raíz.
+1. `PROGRESO.md` (raíz) — acta de estado, confirmaciones F0, smoke test de F1 y backlog.
+2. **`diseño.md` (raíz) — OBLIGATORIO antes de crear o modificar cualquier página** (landings de servicio, `/nosotros`, blog y nuevas rutas): navbar/footer compartidos, tokens, estructura y SEO por ruta.
+3. `Frontend/AGENTS.md` — convenciones del frontend (componentes, CSS, anclas, SEO, logo, mapa). **Obligatorio antes de editar `Frontend/`**.
+4. `C:\Users\Usuario\.opencode\plan\plan.md` — plan completo: F0–F8, arquitectura, modelo de datos, API, riesgos y decisiones cerradas. **Única copia canónica** (se eliminó el `plan.md` duplicado de la raíz).
+5. `Frontend/README.md` y `DB/README.md` — resumen de cada raíz.
 
-**Jerarquía ante contradicciones**: el plan manda en alcance/fases; `Frontend/AGENTS.md` manda en frontend; `PROGRESO.md` es la foto más reciente del estado. Este archivo es el índice del monorepo.
+**Jerarquía ante contradicciones**: el plan manda en alcance/fases; `Frontend/AGENTS.md` manda en frontend; **`diseño.md` manda en diseño de páginas**; `PROGRESO.md` es la foto más reciente del estado. Este archivo es el índice del monorepo.
 
 > No crees `Frontend/agents.md`: en Windows (FS insensible a mayúsculas) colisionaría con `Frontend/AGENTS.md` y podrías sobrescribir la guía existente.
 
@@ -23,7 +25,7 @@ Rediseño del sitio corporativo de **Serfletar S.A.S.** (transporte de carga ter
 | `Frontend/` | React 19 + TypeScript 6 + Vite 8 (ESM) | SPA con `react-router-dom` 7; nginx en prod, Vite en dev |
 | `Backend/` | Node 22 + Express 4 + TypeScript 5.7 (`NodeNext`/ESM) | API `/api/*`, sitemap dinámico, auth compartida, migrador |
 | `DB/` | Solo SQL + scripts `.sh` | `migrations/`, `seeds/blog/`, `backup/` |
-| *(raíz)* | Docker CLI 29 / Compose v5 / PostgreSQL 16 | 2 compose, `.gitignore`, `.env.example`, `PROGRESO.md`, este archivo |
+| *(raíz)* | Docker CLI 29 / Compose v5 / PostgreSQL 16 | 2 compose, `.gitignore`, `.env.example`, `PROGRESO.md`, `agents.md`, `diseño.md` |
 
 - **El repo git está en la raíz** (se movió desde `Frontend/` conservando el historial; `git log --follow` funciona). No busques ni inicialices otro `.git`.
 - **Idioma**: español (Colombia), acentos y ortografía correctos en todo texto visible. `index.html` declara `lang="es"`.
@@ -31,11 +33,12 @@ Rediseño del sitio corporativo de **Serfletar S.A.S.** (transporte de carga ter
 
 ## 3. Reglas inviolables
 
-- **No inventar datos.** Nada de correos, cifras, textos de landings, artículos, URLs de redes ni ejemplos «de relleno». `contacto@serfletar.com` es placeholder; `+100 vehículos`, `100% territorio` y `24/7` son cifras referenciales **sin confirmar**. `Frontend/src/data/siteData.ts` es la fuente del contenido real.
+- **Seguir `diseño.md`** en toda página nueva o rediseñada: layout `Header / main / Footer`, tokens de `variables.css`, `useSeo()` por ruta y las estructuras aprobadas para landings, `/nosotros` y blog.
+- **No inventar datos.** Nada de correos, cifras, textos de landings, artículos, URLs de redes ni ejemplos «de relleno». `siteData.ts` es la fuente del contenido real; los datos confirmados están en `PROGRESO.md`.
 - **No añadir comentarios al código** salvo que se pida. Conservar los marcadores `TODO` / `PLACEHOLDER` existentes en `siteData.ts`, `Tracking.tsx` y `Contact.tsx`.
 - **Secrets**: `.env.example` es la única plantilla versionada; `.env` (dev) y `.env.prod` (prod) están gitignorados. Nunca commitear secretos ni escribir valores reales en archivos tracked.
 - **Nombres de código en inglés; texto visible en español.**
-- **F0 es bloqueante**: no publicar textos/artículos ni avanzar F2/F3/F5/F6/F7 sin las confirmaciones del cliente. **F7 (denuncias) siempre al final y detrás del aval legal.**
+- **F0 es bloqueante** (parcialmente confirmado): no publicar textos/artículos ni avanzar F2/F3/F5/F6/F7 sin las confirmaciones que faltan. **F7 (denuncias) siempre al final y detrás del aval legal.**
 - Antes de dar por terminado un cambio: `lint` + `build` en frontend; `build` + `test` en backend; `docker compose config` si se toca un compose.
 - **No ejecutar `npm audit fix --force`**: hay 2 high en `nodemailer` y `zod` cuyo arreglo son saltos de major con breaking changes (ver §9). Planificarlo como tarea propia.
 
@@ -102,33 +105,46 @@ Seguridad específica al implementarlos: rate-limit + honeypot en los POST públ
 
 ## 7. Frontend (`Frontend/`)
 
-**Guía canónica: `Frontend/AGENTS.md`.** Resumen mínimo para no perder el hilo desde la raíz:
+> **`diseño.md` (raíz) es la norma obligatoria de diseño** para landings de servicio, `/nosotros` y blog. Léelo antes de crear o modificar cualquier página; este resumen no lo sustituye.
 
-- `App.tsx` = `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`.
+**Guía canónica de convenciones: `Frontend/AGENTS.md`.** Resumen mínimo:
+
+- `App.tsx` = `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`. **Pendiente añadir `/nosotros`**.
 - Enlaces internos con `<Link to={homeAnchor(href)}>` (`#x` → `/#x`); externos con `target="_blank" rel="noopener noreferrer"`. **Nunca** `<a href="#...">`.
 - Cada página llama a `useSeo()` (title, description, canonical, OG, JSON-LD; `noindex` en admin y 404). `index.html` conserva meta estáticos de fallback.
 - `src/data/siteData.ts` es la fuente de contenido; `src/styles/variables.css` los tokens (marca `#EF7B21`); CSS BEM-ish por componente; componentes funcionales con default export.
 - `nginx.conf` (`try_files … /index.html`, `proxy_pass` de `/api/` y `/sitemap.xml`, `client_max_body_size`, headers de seguridad, gzip) es lo que permite recargar rutas profundas sin 404.
-- 10 skills locales en `Frontend/.agents/skills/` (react-best-practices, vite, seo, accessibility, etc.): consultarlas antes de cambios de UI/SEO.
+- 10 skills locales en `Frontend/.agents/skills/` (react-best-practices, vite, seo, accessibility, frontend-design, etc.): consultarlas antes de cambios de UI/SEO.
 
 ## 8. Estado y fases (según `PROGRESO.md`, 2026-11-20)
 
 | Fase | Estado | Nota |
 |---|---|---|
-| **F0** Confirmaciones del cliente | ⛔ **Bloqueante** | Sin esto no se cierran F2/F3/F5/F6/F7 |
+| **F0** Confirmaciones del cliente | ⛔ **Parcialmente confirmado** | Correos y dominio confirmados; falta SMTP, textos, aval legal, cifras, redes, Satrack |
 | **F1** Monorepo + cimiento backend/DB | ✅ | **Smoke test con Docker OK en dev + prod (2026-11-20)** |
 | **F4** Router SPA + SEO por ruta | ✅ | `lint`/`build` OK; rutas profundas sirven `index.html` |
 | Compose dev/prod | ✅ | Ambos levantan los 3 servicios (dev con `--wait`, `db` healthy) |
 | **F2** API de contacto | ⚪ | Requiere SMTP (F0) para «llega el correo» |
 | **F3** Frontend de contacto | ⚪ | Depende de F2 |
-| **F5** 9 landings de servicio | ⚪ | Stubs en F4; requiere textos (F0) |
-| **F6** Blog opción C | ⚪ | Stubs; requiere 5 artículos (F0) |
+| **F5** 9 landings de servicio | ⚪ | Stubs en F4; requiere textos (F0) y `diseño.md` |
+| **F6** Blog opción C | ⚪ | Stubs; requiere 5 artículos (F0) y `diseño.md` |
 | **F7** Denuncias | ⚪ | Stub; requiere aval legal (F0) |
 | **F8** Cierre/auditoría | ⚪ | — |
 
-**Orden recomendado**: resolver **F0** → planificar la actualización de `nodemailer`/`zod` antes de F2 → **F2→F3** (o **F5/F6** en cuanto lleguen los textos) → **F7 al final**, tras el aval legal → **F8** (SEO, backups probados, documentación, smoke test final). El smoke test de F1 ya está hecho; no repetirlo salvo que cambie la infraestructura.
+### Confirmaciones F0 y ajustes de diseño (2026-11-20)
 
-**Bloqueos F0 (pedir al cliente, no improvisar)**: correo destino real; proveedor/credenciales SMTP + SPF/DKIM/DMARC; textos de las 9 landings y los 5 artículos; aval legal + responsable del canal de denuncias y política de retención (Ley 1581/2012); dominio definitivo (hay 7 URLs hardcodeadas con `https://serfletar.com/`); cifras exactas, redes sociales reales del footer e integración Satrack.
+**Datos confirmados**: correo de contacto `comercial@serfletar.com`; correo de denuncias `victor.vasquez@serfletar.com` (F7, tras aval legal); dominio `serfletar.com` (`https://serfletar.com`); WhatsApp `+57 301 385 06 85`; **retirar** el teléfono fijo `+57 604 322 53 44`. Están **pendientes de aplicar** en `siteData.ts`, `src/lib/seo.ts`, `Contact.tsx` y `Footer.tsx` (ver `diseño.md` §8).
+
+**Ajustes de frontend aprobados, pendientes de implementar** (norma completa en `diseño.md`):
+
+1. Las 9 landings de servicio comparten con el home **navbar, footer y diseño**.
+2. `diseño.md` creado como guía de diseño. ✅
+3. `agents.md` remite a `diseño.md`. ✅
+4. Quitar `Nosotros` del home → landing propia `/nosotros` (`NAV_LINKS[1]` y `FOOTER.quickLinks[2]`: `#nosotros` → `/nosotros`).
+5. Quitar `Tracking` del home (se desarrollará próximamente); retirar `TRACKING` y el ancla `#seguimiento`.
+6. Contacto: sin teléfono fijo, correo `comercial@serfletar.com`, WhatsApp `3013850685`. Limpiar también los dos teléfonos hardcodeados en `src/lib/seo.ts`.
+
+**Orden recomendado**: implementar los ajustes 1/4/5/6 con `diseño.md` → cerrar el F0 restante → planificar la actualización de `nodemailer`/`zod` antes de F2 → **F2→F3** (o **F5/F6** en cuanto lleguen los textos) → **F7 al final**, tras el aval legal → **F8**. El smoke test de F1 ya está hecho; no repetirlo salvo que cambie la infraestructura.
 
 ## 9. Trampas conocidas (no asumir que funcionan)
 
@@ -139,19 +155,21 @@ Seguridad específica al implementarlos: rate-limit + honeypot en los POST públ
 - **En la imagen de producción no hay `tsx`** (`npm ci --omit=dev`): ejecutar `node dist/db/createAdmin.js` / `node dist/db/seedBlog.js` dentro del contenedor, no `npm run create:admin` / `npm run seed:blog`.
 - **En dev `:3000` está expuesto al host**: con `trust proxy: 1`, un `X-Forwarded-For` falsificado puede evadir el rate-limit. Es un entorno de desarrollo; en prod `:3000` no se publica y todo llega por nginx.
 - **SPA**: el `<title>` del HTML estático es el de la home hasta que JS ejecuta `useSeo` (riesgo §9 del plan; prerender se evalúa en F8).
-- `GET /sitemap.xml` es dinámico desde Express y **hoy solo lista `/`** (`publishedPaths = ['/']`); F5/F6 añadirán servicios y posts. `Frontend/public/robots.txt` es estático y apunta a `https://serfletar.com/sitemap.xml`, mientras el sitemap usa `SITE_URL` (`http://localhost:5173/` en dev): es el dominio canónico hardcodeado, no un fallo de infraestructura.
+- `GET /sitemap.xml` es dinámico desde Express y **hoy solo lista `/`** (`publishedPaths = ['/']`); F5/F6 añadirán servicios y posts. `Frontend/public/robots.txt` es estático y apunta a `https://serfletar.com/sitemap.xml` (dominio ya confirmado), mientras el sitemap usa `SITE_URL` (`http://localhost:5173/` en dev).
 - **Stubs**: `ServiceLanding`, `BlogIndex`, `BlogPost`, `Denuncias` y `AdminBlog` usan `PlaceholderPage` (navegables, sin contenido definitivo). `posts` está vacía y **no se crearon artículos de ejemplo**. `AdminLogin` sí es funcional.
+- **Home**: sigue incluyendo `About` y `Tracking` (retirada pendiente) y **no existe `/nosotros`**. Los datos de contacto siguen siendo los antiguos en `siteData.ts` y `src/lib/seo.ts`. Ver `diseño.md` y `PROGRESO.md`.
 - `Frontend/src/components/Contact/Contact.tsx` sigue con `onSubmit={(e) => e.preventDefault()}`; **no existe** `Frontend/src/lib/api.ts`.
-- `Tracking.tsx` es UI inerte (Satrack pendiente); los 4 enlaces de redes del footer son `href="#"`.
+- Los 4 enlaces de redes del footer son `href="#"`; Satrack sigue pendiente de F0.
 - **Logo**: flip 3D transitorio en el header (`logo1` viejo / `logo2` nuevo) mientras se aprueba el rebranding. Ver `Frontend/AGENTS.md` antes de tocarlo.
 - **Deuda ortográfica**: varios componentes tienen texto hardcodeado sin acentos (`Telefono`, `Correo electronico`, `Por que elegirnos`, …). Al editarlos, corrígelo y muévelo a `siteData.ts`.
 - `Frontend/src/assets/*` y `public/icons.svg` son restos de la plantilla Vite, sin usar.
 
 ## 10. Checklist antes de cerrar un cambio
 
-1. ¿Leí `PROGRESO.md`, `Frontend/AGENTS.md` (si toco frontend) y el plan?
+1. ¿Leí `PROGRESO.md`, **`diseño.md`** (si toco páginas), `Frontend/AGENTS.md` (si toco frontend) y el plan?
 2. ¿Depende de F0? → **parar y pedir confirmación al cliente**; no inventar datos.
-3. `npm run lint` + `npm run build` en `Frontend/`; `npm run build` + `npm test` en `Backend/`.
-4. `docker compose -f <archivo> config` si toqué un compose; verificar `schema_migrations` con `psql` y `:8086/api/health` / `:5173/api/health` según el stack.
-5. Sin secretos, sin datos inventados, sin comentarios nuevos; texto en español con acentos.
-6. Actualizar `PROGRESO.md` si cambió el estado de una fase o apareció un hallazgo.
+3. ¿Sigue `diseño.md` (layout compartido, tokens, `useSeo()`, enlaces con `homeAnchor()`)?
+4. `npm run lint` + `npm run build` en `Frontend/`; `npm run build` + `npm test` en `Backend/`.
+5. `docker compose -f <archivo> config` si toqué un compose; verificar `schema_migrations` con `psql` y `:8086/api/health` / `:5173/api/health` según el stack.
+6. Sin secretos, sin datos inventados, sin comentarios nuevos; texto en español con acentos.
+7. Actualizar `PROGRESO.md` si cambió el estado de una fase o apareció un hallazgo.
