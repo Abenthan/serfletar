@@ -5,7 +5,7 @@
 
 ## 1. Lee esto antes de tocar código
 
-1. `PROGRESO.md` — acta, estado de fases y backlog.
+1. `PROGRESO.md` — **empezar por la sección «Reanudación»**; después acta, estado de fases y backlog.
 2. **`diseño.md` — OBLIGATORIO antes de crear/modificar cualquier página**.
 3. `Frontend/AGENTS.md` — convenciones del frontend.
 4. `borradores/README.md` — contenido aprobado y su destino.

@@ -3,6 +3,29 @@
 > Acta de estado · 2026-11-20 (revisión: smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e **implementación de F2/F3/F5/F6 público**)
 > Antes de tocar código: `agents.md`, **`diseño.md` (norma obligatoria)**, `Frontend/AGENTS.md`, `borradores/README.md` y `C:\Users\Usuario\.opencode\plan\plan.md` (plan canónico único).
 
+## Reanudación — primera comprobación de la próxima sesión
+
+**Estado guardado**: working tree limpio, rama `main`, último commit `c49a049`. Documentación al día (`PROGRESO.md`, `agents.md`, `diseño.md`, `Frontend/AGENTS.md`, `Frontend/README.md`, `borradores/README.md`). Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+
+**Entorno vivo**: stack **dev** (`serfletar-dev`) con 3 contenedores `Up` (`db` healthy). Vite `:5173`, API `:3000`, Postgres `:5432`. Volumen `pgdata_dev` con **5 artículos publicados, 1 admin y 0 contactos** (se borraron los 2 registros de prueba del smoke test). El stack prod está **bajado**; su volumen `pgdata` se conserva.
+
+**Claves externas: AÚN NO CONFIGURADAS.** `.env` y `.env.prod` ya tienen `CONTACT_TO_EMAIL=comercial@serfletar.com` y `REPORT_TO_EMAIL=victor.vasquez@serfletar.com`, pero `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` están vacías. En **dev** el backend omite envío/verificación con warning (modo degradado); en **prod falla cerrado** → **no desplegar**. El widget de Turnstile no se renderiza hasta que exista la site key.
+
+**Orden de arranque:**
+
+1. `docker info` y `docker compose -f docker-compose.dev.yml ps`.
+2. `curl.exe -s http://localhost:5173/api/health` → `{"ok":true,"db":"up"}`.
+3. **Si el cliente ya dejó las claves en `.env` / `.env.prod`, recrear el contenedor** (el `env_file` se lee al crearlo; un `restart` NO basta):
+   ```bash
+   docker compose -f docker-compose.dev.yml up -d --force-recreate api
+   ```
+4. Comprobar `GET /api/config` → debe devolver la site key, y hacer un `POST /api/contactos` real para verificar que **llega el correo** a `comercial@serfletar.com` (criterio F2 pendiente de cerrar). Borrar después el registro de prueba.
+5. Si las claves siguen sin estar, seguir en modo degradado y avanzar con código que no dependa de ellas.
+
+> **No repetir** el smoke test de F1 ni la validación de F2/F3/F5/F6: están hechos y registrados más abajo. Solo revalidar si cambia la infraestructura o llegan las claves.
+
+**Siguiente trabajo**: `/admin/blog` (cierra F6) → `zod` v4 → F7 → F8. Ver *Pendientes*.
+
 ## Resumen
 
 Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Frontend/` (React 19 + Vite 8 + TS), `Backend/` (Node 22 + Express + TS), `DB/` (solo SQL). PostgreSQL 16 en Docker, repo git en la raíz.
