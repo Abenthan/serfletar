@@ -1,6 +1,5 @@
 /* Contenido extraido del sitio actual serfletar.com y adaptado al nuevo diseno.
-   TODO CONFIRMAR CON CLIENTE:
-   - cifras exactas de vehiculos, ciudades y clientes (no publicadas en el sitio actual) */
+   Cifras de flota, cobertura y experiencia confirmadas por el cliente el 2026-11-20. */
 
 export const COMPANY = {
   name: 'Serfletar',

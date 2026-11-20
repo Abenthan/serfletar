@@ -8,10 +8,11 @@ Sitio corporativo multipágina para **Serfletar S.A.S.** (transporte de carga te
 - **Backend**: Node.js 22 + Express + TypeScript; **PostgreSQL 16**.
 - **Repo git**: **monorepo en la raíz** del workspace (`Backend/`, `DB/` y `Frontend/` son hermanos). El `.git` se movió desde `Frontend/` conservando el historial.
 - **Idioma**: español (Colombia). `index.html` declara `lang="es"` y todo el texto visible debe llevar acentos y ortografía correcta.
-- **Diseño**: **`diseño.md`** (raíz del repo) es la **norma obligatoria** para landings de servicio, `/nosotros` y el blog: navbar y footer compartidos, tokens de `variables.css`, estructura y `useSeo()` por ruta. Léelo antes de crear o modificar cualquier página; `agents.md` también lo exige.
-- **Estado**: F1 (cimiento, con smoke test en Docker dev + prod), compose dev/prod, F4 (router SPA) y los **ajustes de diseño aprobados el 2026-11-20** implementados. `npm run lint` y `npm run build` pasan sin errores. Ver `PROGRESO.md` (acta, confirmaciones F0 y backlog) y `agents.md` (guía del monorepo). Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+- **Diseño**: **`diseño.md`** (raíz del repo) es la **norma obligatoria** para landings de servicio, `/nosotros` y el blog: navbar y footer compartidos, tokens de `variables.css`, estructura y `useSeo()` por ruta. `agents.md` también lo exige.
+- **Contenido propuesto**: **`borradores/`** (raíz) tiene 9 landings, 5 artículos y el aviso de confidencialidad como **propuestas pendientes de aprobación**. No son datos reales publicados; ver `borradores/README.md` antes de usarlos.
+- **Estado**: F1 (smoke test en Docker dev + prod), compose dev/prod, F4 (router SPA) y los ajustes de diseño del 2026-11-20 implementados. **F0 desbloqueado** el 2026-11-20. `npm run lint` y `npm run build` pasan sin errores. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
-> ⚠️ **Deuda ortográfica conocida**: `siteData.ts` está corregido y `Contact.tsx` ya usa `Correo electrónico` / `Ubicación`, pero quedan textos hardcodeados **sin acentos** en otros componentes (`Hero.tsx`: `Logistica`, `About.tsx`: `Logistica`, `Header.tsx`: `Menu de navegacion`, `WhyChooseUs`, `Coverage`, `Services`, `CTA` y `Footer`). Al editar un componente, corrige esos textos y no introduzcas otros sin acentos.
+> ⚠️ **Deuda ortográfica conocida**: `siteData.ts` está corregido y `Contact.tsx` ya usa `Correo electrónico` / `Ubicación`, pero quedan textos hardcodeados **sin acentos** en otros componentes (`Hero.tsx`: `Logistica`, `About.tsx`: `Logistica`, `Header.tsx`: `Menu de navegacion`, `WhyChooseUs`, `Coverage`, `Services`, `CTA` y `Footer`). Al editar un componente, corrígelos y muévelos a `siteData.ts`.
 
 ## Comandos
 
@@ -61,103 +62,105 @@ docker compose -f docker-compose.prod.yml up --build -d         # produccion
 
 En desarrollo, `VITE_API_PROXY=http://api:3000` hace que Vite proxie `/api` y `/sitemap.xml` al contenedor de la API; fuera de Docker, `vite.config.ts` usa `http://localhost:3000`. Los bind mounts usan volúmenes anónimos para `/app/node_modules` y `CHOKIDAR_USEPOLLING=true` (necesario con mounts de Windows).
 
-`.env.example` es la plantilla (tracked); `.env` y `.env.prod` están excluidos en el `.gitignore` raíz. **Sustituir todos los `CHANGE_ME` de `.env.prod` y servir HTTPS antes de desplegar** (`COOKIE_SECURE=true`). Actualizar además `CONTACT_TO_EMAIL` en ambos `.env*` a `comercial@serfletar.com`.
+`.env.example` es la plantilla (tracked); `.env` y `.env.prod` están excluidos en el `.gitignore` raíz. **Sustituir todos los `CHANGE_ME` de `.env.prod` y servir HTTPS antes de desplegar** (`COOKIE_SECURE=true`). Actualizar además `CONTACT_TO_EMAIL` / `REPORT_TO_EMAIL` en ambos `.env*`.
 
 Los scripts `DB/backup/*.sh` aceptan `COMPOSE_FILE` (por defecto `docker-compose.prod.yml`).
 
 ## Estructura
 
 - `src/main.tsx` — punto de entrada (`createRoot` + `StrictMode`); importa `index.css`.
-- `src/App.tsx` — `<BrowserRouter>` + `<Routes>` + `ScrollManager` (scroll a anclas y al tope en cada navegación). Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`.
+- `src/App.tsx` — `<BrowserRouter>` + `<Routes>` + `ScrollManager`. Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`.
 - `src/pages/Home.tsx` — la landing: `Header` -> `<main>` con `Hero, Services, WhyChooseUs, Coverage, Cta, Contact` -> `Footer`. **Ya no incluye `About` ni `Tracking`**.
 - `src/pages/Nosotros.tsx` — landing real de `/nosotros`: reutiliza `About` + `Cta`, con Header/Footer, `useSeo` y JSON-LD `Organization`.
-- `src/pages/ServiceLanding.tsx` — landing real de las 9 rutas de servicio: `Header`/`Footer`, `useSeo` por ruta, JSON-LD `Service` + `BreadcrumbList`, hero, tarjetas con los otros 8 servicios, `Cta` y `Contact`. Slug inexistente → página «Servicio no encontrado» con `noindex`.
+- `src/pages/ServiceLanding.tsx` — landing real de las 9 rutas: Header/Footer, `useSeo` por ruta, JSON-LD `Service` + `BreadcrumbList`, hero, tarjetas con los otros 8 servicios, `Cta` y `Contact`. Slug inexistente → «Servicio no encontrado» con `noindex`.
 - `src/pages/` — además: `AdminLogin` (funcional), `NotFound`, `PlaceholderPage` y los **stubs** de F6/F7 (`BlogIndex`, `BlogPost`, `Denuncias`, `AdminBlog`). Estilos compartidos en `pages.css` (`.page-shell`, `.page-main`, `.service-hero`, `.service-detail`).
 - `src/lib/anchors.ts` — `homeAnchor()`: `#servicios` -> `/#servicios`, deja intactas las rutas absolutas (`/nosotros`).
-- `src/lib/seo.ts` — `useSeo()` (title, description, OG, canonical, robots, JSON-LD) y `organizationJsonLd`. El `<script id="seo-jsonld">` de `index.html` se reutiliza/actualiza por ruta. El JSON-LD usa `email: comercial@serfletar.com` en lugar de teléfono.
+- `src/lib/seo.ts` — `useSeo()` y `organizationJsonLd`. El `<script id="seo-jsonld">` de `index.html` se reutiliza por ruta. El JSON-LD usa `email: comercial@serfletar.com`, sin teléfono.
 - `src/index.css` — **solo** `@import './styles/global.css';`. No añadir reglas aquí.
-- `src/data/siteData.ts` — **fuente principal de contenido** (empresa, navegación, hero, 9 servicios, diferenciales, ciudades, about, CTA, `SERVICE_LANDING`, `NOSOTROS`, formulario, footer). `COMPANY` ya **no tiene `phone`**; `NAV_LINKS[1]` y `FOOTER.quickLinks[2]` apuntan a `/nosotros`; se eliminó `TRACKING`. El objetivo es editar textos aquí sin tocar componentes; ver *Estado actual* más abajo, hoy no es la única fuente.
+- `src/data/siteData.ts` — **fuente principal de contenido** (empresa, navegación, hero, 9 servicios, diferenciales, ciudades, about, CTA, `SERVICE_LANDING`, `NOSOTROS`, formulario, footer). `COMPANY` ya **no tiene `phone`**; `NAV_LINKS[1]` y `FOOTER.quickLinks[2]` apuntan a `/nosotros`; se eliminó `TRACKING`. Las cifras están **confirmadas por el cliente**.
 - `src/components/<Sección>/` — cada sección tiene su `.tsx` y `.css` propio (**9 secciones**: Header, Hero, Services, WhyChooseUs, Coverage, About, CTA, Contact, Footer). `Tracking/` se eliminó.
-- `src/styles/variables.css` — tokens de diseño (marca `#EF7B21`, grises, tipografía Inter, espaciado, sombras, radios, breakpoints `@media (max-width: 768px)`).
-- `src/styles/global.css` — carga Inter desde Google Fonts, importa `variables.css`, reset y utilidades (`.container`, `.btn` + `.btn-primary` / `.btn-secondary` / `.btn-outline` / `.btn-white`, `.section-label`, `.section-title`, `.section-subtitle`).
+- `src/styles/variables.css` — tokens (marca `#EF7B21`, Inter, espaciado, sombras, radios, breakpoint 768px).
+- `src/styles/global.css` — Inter desde Google Fonts, importa `variables.css`, reset y utilidades (`.container`, `.btn*`, `.section-label/title/subtitle`).
 - `src/assets/` — `hero.png`, `react.svg`, `vite.svg`: restos de la plantilla Vite, **sin usar**.
-- `public/images/` — `logo1.svg` (**logo viejo**: cara `old` del header, Footer y About), `logo2.svg` (**logo nuevo**: cara `new` del header), `transporte-carga-terrestre-colombia.webp` (Hero; WebP lossy 1535x1024, sin metadatos ICC/XMP). Ver *Rotación temporal de logo*.
-- `public/favicon.svg` — ícono del sitio. `public/icons.svg` — sprite de la plantilla Vite, **sin usar**.
-- `public/robots.txt` — permite `/`, bloquea `/api/` y `/admin/` y apunta al sitemap. **`sitemap.xml` ya no es estático**: lo sirve Express (`GET /sitemap.xml`) mediante `proxy_pass`. Dominio canónico confirmado `https://serfletar.com/`.
-- `index.html` — meta tags SEO estáticos de fallback (título, descripción, keywords, Open Graph, `theme-color`, `lang="es"`), `<link rel="canonical">` y JSON-LD `Organization` con `id="seo-jsonld"` (lo actualiza `useSeo`). El JSON-LD usa `email` y **no** incluye teléfono ni las redes sociales (`href="#"`).
-- `eslint.config.js` — flat config (`@eslint/js`, `typescript-eslint`, `react-hooks`, `react-refresh`), `globalIgnores(['dist'])`.
-- `tsconfig.json` — referencias a `tsconfig.app.json` (`src`) y `tsconfig.node.json` (`vite.config.ts`); `tsc -b` valida ambos. Activos `noUnusedLocals`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `jsx: react-jsx` => usar `import type` para los tipos.
-- `skills-lock.json` / `.agents/skills/` — 10 skills locales del proyecto (accessibility, seo, react-best-practices, vite, frontend-design, etc.). Consultarlas antes de cambios de UI/SEO.
-- `README.md` — resumen comercial y lista de pendientes. `dist/` y `node_modules/` están ignorados por git.
-- `nginx.conf` — `try_files` (SPA), `proxy_pass /api/` y `/sitemap.xml`, `client_max_body_size`, headers de seguridad y gzip. Lo copia el `Dockerfile` a `/etc/nginx/conf.d/default.conf`.
+- `public/images/` — `logo1.svg` (logo viejo), `logo2.svg` (logo nuevo), `transporte-carga-terrestre-colombia.webp` (Hero). Ver *Rotación temporal de logo*.
+- `public/favicon.svg`, `public/icons.svg` (sin usar).
+- `public/robots.txt` — bloquea `/api/` y `/admin/`, apunta al sitemap. **`sitemap.xml` lo sirve Express** por `proxy_pass`. Dominio canónico confirmado `https://serfletar.com/`.
+- `index.html` — meta SEO estáticos de fallback, canonical y JSON-LD `Organization` con `id="seo-jsonld"`. Usa `email`, **sin teléfono** ni redes.
+- `eslint.config.js` — flat config con `globalIgnores(['dist'])`.
+- `tsconfig.json` — referencias a `tsconfig.app.json` y `tsconfig.node.json`; activos `noUnusedLocals`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `jsx: react-jsx` → usar `import type`.
+- `skills-lock.json` / `.agents/skills/` — 10 skills locales; consultar antes de cambios de UI/SEO.
+- `README.md` — resumen comercial y pendientes. `dist/` y `node_modules/` ignorados.
+- `nginx.conf` — `try_files` (SPA), `proxy_pass /api/` y `/sitemap.xml`, `client_max_body_size`, headers y gzip.
 
 ## Backend, DB y blog (F1)
 
-- `Backend/` — Express + TypeScript por capas (`routes/ · controllers/ · services/ · repositories/`), Zod en las fronteras, `pino`, `helmet`, `cors`, `cookie-parser` y error handler centralizado. `src/server.ts` aplica las migraciones al arrancar y escucha en `:3000`.
-- **Auth compartida**: `admin_users` + JWT en cookie `httpOnly` (`admin_token`), `requireAdmin` en `src/middleware/auth.ts` y `POST /api/admin/login` con rate-limit. La reusan el blog (F6) y denuncias (F7).
-- `DB/` — **solo SQL**: `migrations/001_init.sql` (`contactos`, `denuncias`, `denuncia_eventos` **inmutable por trigger**, `denuncia_adjuntos`, `posts`, `admin_users`, `schema_migrations`), `seeds/blog/*.md` y scripts de backup. Los datos en vivo van al volumen Docker `pgdata`, **nunca** a `DB/`.
-- Endpoints públicos de F1: `GET /api/health` y `GET /sitemap.xml`. El resto (`/api/contactos`, `/api/denuncias`, `/api/blog`, `/api/admin/posts`) llega en F2/F6/F7. **`GET /sitemap.xml` lista 11 URLs**: `/`, `/nosotros` y las 9 `/servicios/<slug>`; F6/F7 añadirán `/blog` y `/denuncias`.
-- **Blog (opción C)**: el administrador publica desde `/admin/blog` subiendo un `.md`; `gray-matter` parsea el frontmatter y el cuerpo va a `posts.body_md`. Los 5 artículos iniciales se entregan como `.md` en `DB/seeds/blog/` (formato documentado en su `README.md`). **No crear artículos de ejemplo**: aplica la regla de no inventar datos.
-- `.env.example` en la raíz documenta todas las variables; hay una copia `.env` (dev) y otra `.env.prod` (prod), ambas gitignoradas. `Backend/src/config/env.ts` las valida al arranque (estricto en producción). Plan completo en `C:\Users\Usuario\.opencode\plan\plan.md`.
+- `Backend/` — Express + TS por capas, Zod en fronteras, `pino`, `helmet`, `cors`, `cookie-parser`, error handler centralizado. `server.ts` aplica migraciones al arrancar.
+- **Auth compartida**: `admin_users` + JWT en cookie `httpOnly` (`admin_token`), `requireAdmin`, `POST /api/admin/login` con rate-limit. La reusan F6 y F7.
+- `DB/` — **solo SQL**: `001_init.sql`, `seeds/blog/*.md`, scripts de backup. Datos en vivo en el volumen Docker.
+- Endpoints públicos de F1: `GET /api/health`, `GET /sitemap.xml` (**11 URLs**: `/`, `/nosotros`, 9 servicios). Faltan `/api/contactos`, `/api/denuncias`, `/api/blog`, `/api/admin/posts`.
+- **Blog (opción C)**: `.md` → `/admin/blog` → `gray-matter` → `posts.body_md`. Los **5 borradores** están en `borradores/blog/` y **NO** deben copiarse a `DB/seeds/blog/` sin aprobación (`seed:blog` los publicaría). Formato del frontmatter en `DB/seeds/blog/README.md`.
+- `.env.example` en la raíz documenta todas las variables. El **correo transaccional sale por `sfttransportes.com`** (no confundir con `SITE_URL=https://serfletar.com`); `CONTACT_TO_EMAIL=comercial@serfletar.com` y `REPORT_TO_EMAIL=victor.vasquez@serfletar.com`.
+- Plan completo en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
 ## Convenciones
 
-- **No agregar comentarios** al código salvo que se pida. Excepción: conservar el marcador `PLACEHOLDER` de `Contact.tsx` y los `TODO` de `siteData.ts`.
-- Componentes funcionales con **default export** por carpeta. Ojo: `CTA/CTA.tsx` exporta `Cta` (nombre distinto al archivo) y se importa con ese nombre.
+- **No agregar comentarios** al código salvo que se pida. Excepción: conservar el marcador `PLACEHOLDER` de `Contact.tsx`.
+- Componentes funcionales con **default export** por carpeta. Ojo: `CTA/CTA.tsx` exporta `Cta`.
 - Nombres de código en inglés; texto visible en español.
-- CSS con nomenclatura BEM-ish (`bloque__elemento`, p. ej. `services__card`, `service-detail__card`) + utilidades globales. Cada `.tsx` importa su propio `.css`.
-- Usar los tokens de `variables.css`, no colores hardcodeados (marca: `#EF7B21`). Excepciones ya presentes: `global.css` usa `rgba(255,255,255,...)` y `Coverage.css` un `drop-shadow` con `rgba(0,0,0,0.1)`.
-- Iconos SVG inline por componente. En `Services.tsx` el `Record` `icons` está claveado por `service.icon`: **al añadir un servicio hay que añadir su entrada** o el icono no se renderiza.
-- Enlaces externos siempre con `target="_blank"` + `rel="noopener noreferrer"`. El footer usa `FOOTER.legal[]` con `external: true` para los documentos del sitio actual.
-- `FOOTER.copyright` calcula el año con `new Date().getFullYear()`; no fijar el año a mano.
+- CSS BEM-ish (`bloque__elemento`) + utilidades globales. Cada `.tsx` importa su propio `.css`.
+- Usar los tokens de `variables.css`, no colores hardcodeados (marca `#EF7B21`). Excepciones: `global.css` con `rgba(255,255,255,...)`, `Coverage.css` con `rgba(0,0,0,0.1)`.
+- Iconos SVG inline. En `Services.tsx` el `Record` `icons` está claveado por `service.icon`: al añadir un servicio hay que añadir su entrada.
+- Enlaces externos siempre con `target="_blank" rel="noopener noreferrer"`.
+- `FOOTER.copyright` usa `new Date().getFullYear()`; no fijar el año.
 
 ### Anclas de navegación
 
-`NAV_LINKS` y `FOOTER.quickLinks` guardan anclas (`#inicio`, `#servicios`, `#contacto`) y la ruta absoluta `/nosotros`. **Nunca enlazar con `<a href="#...">`**: usar `<Link to={homeAnchor(href)}>`, que convierte las anclas en `/#...` y deja intactas las rutas para que funcionen desde cualquier subpágina. Anclas definidas: `#inicio` (Hero), `#servicios` (Services), `#por-que` (WhyChooseUs), `#contacto` (Contact). **Coverage y CTA no tienen `id`**; créalo antes de enlazarlas. Ya **no existen** `#nosotros` ni `#seguimiento`. El scroll suave lo da `global.css` y `ScrollManager` (`useLocation` + `scrollIntoView`).
+`NAV_LINKS` y `FOOTER.quickLinks` guardan anclas (`#inicio`, `#servicios`, `#contacto`) y la ruta absoluta `/nosotros`. **Nunca `<a href="#...">`**: usar `<Link to={homeAnchor(href)}>`. Anclas definidas: `#inicio`, `#servicios`, `#por-que`, `#contacto`. **Coverage y CTA no tienen `id`**; créalo antes de enlazarlas. Ya **no existen** `#nosotros` ni `#seguimiento`. El scroll suave lo da `global.css` y `ScrollManager`.
 
 ### Router y SEO por ruta (F4)
 
-- Todo enlace interno va con `<Link>` de `react-router-dom`; los externos siguen siendo `<a target="_blank" rel="noopener noreferrer">`.
-- Cada página llama a `useSeo()` con `title`, `description`, `path` y opcionalmente `image`, `type`, `noindex` y `jsonLd`. Las páginas de administración y el 404 llevan `noindex`.
-- `index.html` mantiene meta estáticos como fallback para crawlers que no ejecutan JS; `useSeo` los sobrescribe en cliente. Si se exige HTML prerenderizado, evaluarlo en F8.
-- `FOOTER.servicesLinks` son objetos `{label, href}` con las 9 rutas `/servicios/<slug>`; `SERVICES[].slug` es la fuente de esos slugs. `FOOTER.legal[3]` (`/denuncias`) ya es interno (`external: false`).
-- El `nginx.conf` con `try_files` es lo que permite recargar directamente `/blog/mi-articulo` sin 404.
-- Los stubs de F6/F7 usan `PlaceholderPage` con datos reales de `siteData.ts` cuando existen; **no añadir contenido inventado**. `Nosotros` y `ServiceLanding` ya son páginas definitivas en estructura.
+- Todo enlace interno con `<Link>`; externos con `rel="noopener noreferrer"`.
+- Cada página llama a `useSeo()` con `title`, `description`, `path` y opcionalmente `image`, `type`, `noindex`, `jsonLd`. Admin y 404 llevan `noindex`.
+- `index.html` mantiene meta estáticos de fallback; prerender se evalúa en F8.
+- `FOOTER.servicesLinks` son `{label, href}` con las 9 rutas; `SERVICES[].slug` es la fuente. `FOOTER.legal[3]` (`/denuncias`) es interno.
+- `nginx.conf` con `try_files` permite recargar rutas profundas sin 404.
+- Los stubs de F6/F7 usan `PlaceholderPage` con datos reales; **no añadir contenido inventado**. Los borradores de `borradores/` son propuestas, no contenido publicable.
 
 ### Rotación temporal de logo (rebranding)
 
-`Header.tsx` alterna `logo1.svg` (viejo) y `logo2.svg` (nuevo) cada **3000 ms** con un flip 3D (`Header.css`: `.header__logo-flip`, `rotateY`, `backface-visibility`). Es un estado **transitorio** mientras se aprueba la nueva imagen corporativa; solo rota el header (Footer y About siguen con `logo1.svg`).
+`Header.tsx` alterna `logo1.svg` (viejo) y `logo2.svg` (nuevo) cada **3000 ms** con flip 3D. Estado **transitorio** mientras se aprueba la nueva imagen; solo rota el header.
 
-- El contenedor `.header__logo-flip` tiene **ancho fijo (230px)** para que el header no salte: `logo1` es 5,57:1 y `logo2` 1,64:1 (~3,4x más estrecho a igual altura). No se pueden igualar en un header de 72px.
-- `logo2.svg` lleva la marca gris `#605C5B` sobre fondo transparente: necesita el *pill* blanco de `.header__logo-img--new` para verse sobre el hero oscuro. **No usar `logo2.svg` sin ese respaldo sobre fondos oscuros** (footer `#333`) ni sobre el gradiente naranja de About (su barra naranja se funde).
-- `PREFERS_REDUCED_MOTION` (constante de módulo) detiene el intervalo y deja el logo nuevo fijo; el CSS también anula la transición. El `setInterval` se limpia en el cleanup por `StrictMode`.
-- Accesibilidad: `aria-label` en el `<a>` y `alt=""` + `aria-hidden="true"` en ambas caras (un solo nombre anunciado al girar).
-- **Para cerrar el rebranding**: fijar `showNewLogo = true` y quitar el `setInterval` en `Header.tsx`; después migrar Footer y About a una variante del logo nuevo apta para fondos oscuros y eliminar el flip.
+- `.header__logo-flip` tiene **ancho fijo (230px)** para que el header no salte.
+- `logo2.svg` es gris `#605C5B` sobre fondo transparente: necesita el *pill* blanco de `.header__logo-img--new`. **No usarlo sin ese respaldo sobre fondos oscuros**.
+- `PREFERS_REDUCED_MOTION` detiene el intervalo; el `setInterval` se limpia en cleanup por `StrictMode`.
+- Accesibilidad: `aria-label` en el `<a>`, `alt=""` + `aria-hidden="true"` en ambas caras.
+- **Para cerrar el rebranding**: fijar `showNewLogo = true`, quitar el `setInterval`, migrar Footer y About a una variante apta para fondos oscuros y eliminar el flip.
 
 ### Mapa de cobertura
 
-`Coverage.tsx` dibuja una **silueta real de Colombia** (contorno continental de Natural Earth, 100 vértices) y **12 puntos de ciudad** sobre ella, en `viewBox="0 0 200 280"`. Sustituye al "radar/gota" abstracto anterior.
+`Coverage.tsx` dibuja la silueta real de Colombia (100 vértices) y 12 puntos de ciudad en `viewBox="0 0 200 280"`.
 
-- `COVERAGE_MAP_POINTS` (`siteData.ts`) guarda **lat/lon reales** y `hub: true` solo en Medellín (sede, con pulso). `COVERAGE_CITIES` sigue siendo la lista de 13 chips e incluye `'Otra ciudad'`, que **no** tiene punto: es una etiqueta de UI, no una ciudad.
-- `COLOMBIA_OUTLINE` (path `d`) y `project()` usan **la misma proyección equirectangular** (`MAP_BOUNDS`, `MAP_SCALE`, `MAP_OFFSET_X/Y`). Si se regenera el path, hay que actualizar esas constantes o los puntos quedarán desalineados. Los 12 puntos están verificados dentro del polígono.
-- El SVG mantiene `aria-hidden="true"`: la información la aportan el `<ul>` semántico de ciudades, el `h2` y los stats.
-- El pulso del hub usa `@keyframes coverage-pulse` en `Coverage.css` y respeta `prefers-reduced-motion` (se eliminó el `<animate>` SMIL). Colores desde tokens: `--color-primary`, `--color-primary-light`, `--color-white`.
+- `COVERAGE_MAP_POINTS` guarda lat/lon reales, `hub: true` solo en Medellín. `COVERAGE_CITIES` tiene 13 chips; `'Otra ciudad'` **no** tiene punto.
+- `COLOMBIA_OUTLINE` y `project()` usan la misma proyección equirectangular (`MAP_BOUNDS`, `MAP_SCALE`, `MAP_OFFSET_X/Y`). Si se regenera el path, actualizar esas constantes.
+- El SVG mantiene `aria-hidden="true"`; la información la aportan el `<ul>` semántico, el `h2` y los stats.
+- El pulso del hub usa `@keyframes coverage-pulse` y respeta `prefers-reduced-motion`.
 
 ## Contenido y datos del cliente
 
-- Datos confirmados y aplicados (2026-11-20): `COMPANY.email = 'comercial@serfletar.com'`, `COMPANY.whatsapp = '+57 301 385 06 85'`, `COMPANY.addressFull = 'Carrera 46 #32-90, Medellín, Antioquia, Colombia'`, dominio `https://serfletar.com`, 9 servicios, +15 años. **Ya no existe `COMPANY.phone`**. Mantener el formato `+57 ...`: los enlaces `wa.me` eliminan los caracteres no numéricos.
-- Correo del formulario de denuncias: `victor.vasquez@serfletar.com` (para F7, tras aval legal).
-- **No inventar datos de contacto ni estadísticas de la empresa.** Los valores `+100 vehículos`, `100% territorio` y `24/7` (en `WHY_CHOOSE_US` y en `Coverage.tsx`) son cifras referenciales **sin confirmar**, no datos reales.
+- **Confirmados (2026-11-20)**: `COMPANY.email = 'comercial@serfletar.com'`, `COMPANY.whatsapp = '+57 301 385 06 85'`, `COMPANY.addressFull = 'Carrera 46 #32-90, Medellín, Antioquia, Colombia'`, dominio `https://serfletar.com`, 9 servicios, +15 años. **Ya no existe `COMPANY.phone`**. Mantener `+57 ...`: `wa.me` elimina no numéricos.
+- **Cifras confirmadas por el cliente**: `+15 años`, `+100 vehículos`, `100% territorio`, `24/7`. Pueden usarse en textos; ya no son «referenciales».
+- Correo de denuncias: `victor.vasquez@serfletar.com` (responsable: Víctor Vásquez, coordinador administrativo).
+- **No inventar datos**: nada de clientes, casos de éxito, certificaciones, precios ni cifras nuevas. Los borradores de `borradores/` son propuestas hasta aprobación.
 
 ### Estado actual / pendientes (no asumir que funcionan)
 
-- **Cifras exactas** de vehículos, ciudades y clientes: sin confirmar.
-- **Formulario de contacto**: `Contact.tsx` solo hace `onSubmit={(e) => e.preventDefault()}`. El backend ya existe (F1), pero faltan `POST /api/contactos` (F2) y el componente funcional (F3).
-- **Seguimiento**: la sección `Tracking` se eliminó; Satrack se desarrollará próximamente y sigue pendiente de F0.
-- **Redes sociales del footer**: los 4 enlaces son `href="#"`; sustituir por URLs reales.
-- **Texto hardcodeado**: labels, títulos, subtítulos, textos de features, `alt` y crédito del footer viven en los componentes, no en `siteData.ts`. Al tocarlos, muévelos a `siteData.ts` y corrige los acentos.
-- **Rotación de logo en el header**: estado transitorio del rebranding; ver *Rotación temporal de logo*.
-- **Stubs de F6/F7**: `BlogIndex`, `BlogPost`, `Denuncias` y `AdminBlog` usan `PlaceholderPage`. Son navegables (no dan 404) pero **no son las páginas definitivas**. `Nosotros`, `ServiceLanding` y `AdminLogin` sí son funcionales.
-- **Limpieza opcional**: `src/assets/*` y `public/icons.svg` no están referenciados.
-- **SEO ya implementado**: canonical y meta por ruta con `useSeo`, `noindex` en admin/404, `robots.txt`, `sitemap.xml` dinámico vía Express (11 URLs), JSON-LD `Organization` en home/nosotros, `Service` + `BreadcrumbList` en landings, nombre de archivo descriptivo y WebP sin metadatos.
-- **SEO pendiente (opcional)**: conectar Analytics / Search Console, ampliar el JSON-LD a `LocalBusiness` y mantener el dominio/`lastmod` del sitemap al publicar. No añadir `loading="lazy"` al hero: es el LCP.
+- **Formulario de contacto**: `Contact.tsx` solo hace `onSubmit={(e) => e.preventDefault()}`. Faltan `POST /api/contactos` (F2) y el componente funcional (F3).
+- **Seguimiento**: la sección `Tracking` se eliminó; Satrack queda fuera del alcance actual.
+- **Redes sociales del footer**: los 4 enlaces son `href="#"`; el cliente las deja pendientes.
+- **Texto hardcodeado**: labels, títulos, subtítulos, `alt` y crédito viven en los componentes. Al tocarlos, muévelos a `siteData.ts` y corrige acentos.
+- **Borradores**: 9 landings + 5 artículos + aviso de confidencialidad en `borradores/`, **pendientes de aprobación**. No publicar.
+- **Rotación de logo**: transitoria; ver sección propia.
+- **Stubs de F6/F7**: `BlogIndex`, `BlogPost`, `Denuncias`, `AdminBlog` usan `PlaceholderPage`. `Nosotros`, `ServiceLanding` y `AdminLogin` son funcionales.
+- **Limpieza opcional**: `src/assets/*` y `public/icons.svg` sin usar.
+- **SEO ya implementado**: `useSeo` por ruta, `noindex` en admin/404, `robots.txt`, sitemap dinámico (11 URLs), JSON-LD `Organization` / `Service` + `BreadcrumbList`, WebP sin metadatos.
+- **SEO pendiente (opcional)**: Analytics / Search Console, `LocalBusiness`, `lastmod` del sitemap. No añadir `loading="lazy"` al hero: es el LCP.
