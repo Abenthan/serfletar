@@ -1,8 +1,97 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useParams } from 'react-router-dom';
 import { CONTACT, COMPANY } from '../../data/siteData';
+import { getPublicConfig, submitContact } from '../../lib/api';
 import './Contact.css';
 
+type Status = 'idle' | 'sending' | 'success' | 'error';
+type TurnstileApi = { render: (el: HTMLElement, opts: object) => void };
+
+function getTurnstileApi(): TurnstileApi | undefined {
+  return (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+}
+
 export default function Contact() {
+  const { slug } = useParams();
   const whatsappUrl = `https://wa.me/${COMPANY.whatsapp.replace(/[^0-9]/g, '')}`;
+  const [status, setStatus] = useState<Status>('idle');
+  const [message, setMessage] = useState('');
+  const [siteKey, setSiteKey] = useState<string | null>(null);
+  const widgetRef = useRef<HTMLDivElement>(null);
+  const renderedRef = useRef(false);
+
+  useEffect(() => {
+    getPublicConfig()
+      .then((config) => setSiteKey(config.turnstileSiteKey))
+      .catch(() => setSiteKey(null));
+  }, []);
+
+  useEffect(() => {
+    if (!siteKey) return;
+    const render = () => {
+      const api = getTurnstileApi();
+      if (api && widgetRef.current && !renderedRef.current) {
+        renderedRef.current = true;
+        api.render(widgetRef.current, { sitekey: siteKey });
+      }
+    };
+    if (getTurnstileApi()) {
+      render();
+      return;
+    }
+    const existing = document.getElementById('cf-turnstile-script');
+    if (existing) {
+      existing.addEventListener('load', render);
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = 'cf-turnstile-script';
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.addEventListener('load', render);
+    document.head.appendChild(script);
+  }, [siteKey]);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+
+    if (data.get('consentimiento') !== 'on') {
+      setStatus('error');
+      setMessage(CONTACT.consentRequired);
+      return;
+    }
+
+    const turnstileToken =
+      widgetRef.current?.querySelector<HTMLInputElement>(
+        'input[name="cf-turnstile-response"]',
+      )?.value ?? '';
+
+    setStatus('sending');
+    setMessage(CONTACT.sendingText);
+
+    try {
+      await submitContact({
+        nombre: String(data.get('nombre') ?? ''),
+        empresa: String(data.get('empresa') ?? ''),
+        email: String(data.get('email') ?? ''),
+        telefono: String(data.get('telefono') ?? ''),
+        mensaje: String(data.get('mensaje') ?? ''),
+        servicio_slug: slug ?? '',
+        consentimiento: true,
+        website: String(data.get('website') ?? ''),
+        turnstileToken,
+      });
+      setStatus('success');
+      setMessage(CONTACT.successText);
+      form.reset();
+    } catch (error) {
+      setStatus('error');
+      setMessage(error instanceof Error ? error.message : CONTACT.errorText);
+    }
+  }
 
   return (
     <section className="contact" id="contacto">
@@ -57,51 +146,70 @@ export default function Contact() {
           </div>
 
           <div className="contact__form-wrap">
-            {/* Formulario visual (no funcional aun). PLACEHOLDER. */}
-            <form className="contact__form" onSubmit={(e) => e.preventDefault()}>
+            <form className="contact__form" onSubmit={handleSubmit}>
               <div className="contact__form-row">
                 <div className="contact__field">
-                  <label className="contact__label">{CONTACT.form.nameLabel}</label>
-                  <input
-                    type="text"
-                    className="contact__input"
-                    placeholder={CONTACT.form.namePlaceholder}
-                  />
+                  <label className="contact__label" htmlFor="contact-nombre">{CONTACT.form.nameLabel}</label>
+                  <input id="contact-nombre" name="nombre" type="text" required minLength={2} maxLength={120} className="contact__input" placeholder={CONTACT.form.namePlaceholder} />
                 </div>
                 <div className="contact__field">
-                  <label className="contact__label">{CONTACT.form.companyLabel}</label>
-                  <input
-                    type="text"
-                    className="contact__input"
-                    placeholder={CONTACT.form.companyPlaceholder}
-                  />
+                  <label className="contact__label" htmlFor="contact-empresa">{CONTACT.form.companyLabel}</label>
+                  <input id="contact-empresa" name="empresa" type="text" maxLength={120} className="contact__input" placeholder={CONTACT.form.companyPlaceholder} />
                 </div>
               </div>
               <div className="contact__form-row">
                 <div className="contact__field">
-                  <label className="contact__label">{CONTACT.form.emailLabel}</label>
-                  <input
-                    type="email"
-                    className="contact__input"
-                    placeholder={CONTACT.form.emailPlaceholder}
-                  />
+                  <label className="contact__label" htmlFor="contact-email">{CONTACT.form.emailLabel}</label>
+                  <input id="contact-email" name="email" type="email" required maxLength={160} className="contact__input" placeholder={CONTACT.form.emailPlaceholder} />
                 </div>
                 <div className="contact__field">
-                  <label className="contact__label">{CONTACT.form.phoneLabel}</label>
-                  <input
-                    type="tel"
-                    className="contact__input"
-                    placeholder={CONTACT.form.phonePlaceholder}
-                  />
+                  <label className="contact__label" htmlFor="contact-telefono">{CONTACT.form.phoneLabel}</label>
+                  <input id="contact-telefono" name="telefono" type="tel" maxLength={40} className="contact__input" placeholder={CONTACT.form.phonePlaceholder} />
                 </div>
               </div>
               <div className="contact__field">
-                <label className="contact__label">{CONTACT.form.messageLabel}</label>
-                <textarea className="contact__textarea" placeholder={CONTACT.form.messagePlaceholder} rows={5} />
+                <label className="contact__label" htmlFor="contact-mensaje">{CONTACT.form.messageLabel}</label>
+                <textarea id="contact-mensaje" name="mensaje" required minLength={10} maxLength={4000} className="contact__textarea" placeholder={CONTACT.form.messagePlaceholder} rows={5} />
               </div>
-              <button type="submit" className="btn btn-primary contact__submit">
-                {CONTACT.form.submitText}
+
+              <input
+                type="hidden"
+                name="servicio_slug"
+                value={slug ?? ''}
+                readOnly
+              />
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="contact__honeypot"
+              />
+
+              <label className="contact__consent" htmlFor="contact-consentimiento">
+                <input id="contact-consentimiento" name="consentimiento" type="checkbox" required />
+                <span>
+                  {CONTACT.consentLabel}. Consulta nuestra{' '}
+                  <a href={CONTACT.consentLink} target="_blank" rel="noopener noreferrer">
+                    {CONTACT.consentLinkLabel}
+                  </a>
+                  .
+                </span>
+              </label>
+
+              {siteKey ? <div ref={widgetRef} className="contact__captcha" /> : null}
+
+              <button type="submit" className="btn btn-primary contact__submit" disabled={status === 'sending'}>
+                {status === 'sending' ? CONTACT.sendingText : CONTACT.form.submitText}
               </button>
+
+              {status === 'success' ? (
+                <p className="contact__success-title">{CONTACT.successTitle}</p>
+              ) : null}
+              <p className={`contact__status contact__status--${status}`} aria-live="polite">
+                {status === 'idle' ? '' : message}
+              </p>
             </form>
           </div>
         </div>

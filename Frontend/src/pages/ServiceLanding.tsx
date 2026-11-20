@@ -3,7 +3,7 @@ import Header from '../components/Header/Header';
 import Footer from '../components/Footer/Footer';
 import Cta from '../components/CTA/CTA';
 import Contact from '../components/Contact/Contact';
-import { SERVICE_LANDING, SERVICES } from '../data/siteData';
+import { SERVICE_CONTENT, SERVICE_LANDING, SERVICES } from '../data/siteData';
 import { homeAnchor } from '../lib/anchors';
 import { useSeo } from '../lib/seo';
 import './pages.css';
@@ -14,6 +14,7 @@ const HERO_IMAGE = `${SITE_URL}/images/transporte-carga-terrestre-colombia.webp`
 export default function ServiceLanding() {
   const { slug } = useParams();
   const service = SERVICES.find((item) => item.slug === slug);
+  const content = service ? SERVICE_CONTENT[service.slug] : undefined;
   const path = `/servicios/${slug ?? ''}`;
 
   const jsonLd = service
@@ -45,15 +46,15 @@ export default function ServiceLanding() {
     : null;
 
   useSeo({
-    title: service ? `${service.title} | Serfletar` : `${SERVICE_LANDING.notFoundTitle} | Serfletar`,
-    description: service?.description ?? SERVICE_LANDING.notFoundDescription,
+    title: content?.metaTitle ?? `${SERVICE_LANDING.notFoundTitle} | Serfletar`,
+    description: content?.metaDescription ?? SERVICE_LANDING.notFoundDescription,
     path,
     image: HERO_IMAGE,
     noindex: !service,
     jsonLd,
   });
 
-  if (!service) {
+  if (!service || !content) {
     return (
       <>
         <Header />
@@ -86,8 +87,8 @@ export default function ServiceLanding() {
         <section className="service-hero">
           <div className="container service-hero__inner">
             <span className="section-label">{SERVICE_LANDING.label}</span>
-            <h1 className="service-hero__title">{service.title}</h1>
-            <p className="service-hero__subtitle">{service.description}</p>
+            <h1 className="service-hero__title">{content.h1}</h1>
+            <p className="service-hero__subtitle">{content.subtitle}</p>
             <div className="service-hero__actions">
               <Link to={homeAnchor('#contacto')} className="btn btn-primary">
                 {SERVICE_LANDING.primaryCta}
@@ -96,6 +97,28 @@ export default function ServiceLanding() {
                 {SERVICE_LANDING.secondaryCta}
               </Link>
             </div>
+          </div>
+        </section>
+
+        <section className="service-copy">
+          <div className="container service-copy__grid">
+            <div className="service-copy__text">
+              {content.paragraphs.map((paragraph) => (
+                <p key={paragraph} className="service-copy__paragraph">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+            <aside className="service-copy__aside">
+              <h2 className="service-copy__aside-title">{SERVICE_LANDING.benefitsTitle}</h2>
+              <ul className="service-copy__benefits">
+                {content.benefits.map((benefit) => (
+                  <li key={benefit} className="service-copy__benefit">
+                    {benefit}
+                  </li>
+                ))}
+              </ul>
+            </aside>
           </div>
         </section>
 

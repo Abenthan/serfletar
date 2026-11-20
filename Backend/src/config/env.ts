@@ -22,6 +22,12 @@ const schema = z.object({
   SITE_URL: z.string().url(),
   MIGRATIONS_DIR: z.string().default('/db/migrations'),
   BLOG_SEEDS_DIR: z.string().default('/db/seeds/blog'),
+  CONTACT_TO_EMAIL: z.string().min(1).default('comercial@serfletar.com'),
+  REPORT_TO_EMAIL: z.string().min(1).default('victor.vasquez@serfletar.com'),
+  MAIL_FROM: z.string().min(1).default('Serfletar Web <no-reply@sfttransportes.com>'),
+  RESEND_API_KEY: z.string().default(''),
+  TURNSTILE_SITE_KEY: z.string().default(''),
+  TURNSTILE_SECRET_KEY: z.string().default(''),
 });
 
 export const env = schema.parse({
@@ -33,4 +39,10 @@ export const env = schema.parse({
   SITE_URL: process.env.SITE_URL ?? 'http://localhost:8086',
   MIGRATIONS_DIR: process.env.MIGRATIONS_DIR,
   BLOG_SEEDS_DIR: process.env.BLOG_SEEDS_DIR,
+  CONTACT_TO_EMAIL: process.env.CONTACT_TO_EMAIL || undefined,
+  REPORT_TO_EMAIL: process.env.REPORT_TO_EMAIL || undefined,
+  MAIL_FROM: process.env.MAIL_FROM || undefined,
+  RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
+  TURNSTILE_SITE_KEY: process.env.TURNSTILE_SITE_KEY || undefined,
+  TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY || undefined,
 });

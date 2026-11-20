@@ -1,5 +1,6 @@
 /* Contenido extraido del sitio actual serfletar.com y adaptado al nuevo diseno.
-   Cifras de flota, cobertura y experiencia confirmadas por el cliente el 2026-11-20. */
+   Cifras de flota, cobertura y experiencia confirmadas por el cliente el 2026-11-20.
+   Textos de las 9 landings y los 5 articulos aprobados por el cliente el 2026-11-20. */
 
 export const COMPANY = {
   name: 'Serfletar',
@@ -17,6 +18,7 @@ export const NAV_LINKS = [
   { label: 'Inicio', href: '#inicio' },
   { label: 'Nosotros', href: '/nosotros' },
   { label: 'Servicios', href: '#servicios' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Contacto', href: '#contacto' },
 ] as const;
 
@@ -103,6 +105,162 @@ export const SERVICES = [
   },
 ] as const;
 
+export const SERVICE_CONTENT = {
+  'transporte-carga-masiva': {
+    metaTitle: 'Transporte de Carga Masiva a Nivel Nacional | Serfletar',
+    metaDescription:
+      'Traslado de grandes volúmenes de mercancía a nivel nacional con flota propia y fidelizada, disponibilidad y cumplimiento en cada despacho.',
+    h1: 'Transporte de carga masiva que acompaña el ritmo de tu negocio',
+    subtitle:
+      'Movemos grandes volúmenes de mercancía a nivel nacional con flota propia y fidelizada, garantizando disponibilidad y cumplimiento.',
+    paragraphs: [
+      'Cuando tu operación mueve volúmenes altos, cada despacho cuenta. En Serfletar coordinamos el traslado de carga masiva a nivel nacional con un parque automotor propio y una amplia flota fidelizada, de modo que tu mercancía tenga vehículo disponible cuando lo necesita.',
+      'Trabajamos bajo mejoramiento continuo, seguridad en el transporte y calidad de la información en cada operación. Con más de 15 años de experiencia y cobertura en todo el territorio colombiano, tu carga avanza con un aliado que responde.',
+    ],
+    benefits: [
+      'Flota propia y fidelizada de toda denominación.',
+      'Cobertura nacional con +100 vehículos disponibles.',
+      'Más de 15 años prestando servicio a empresas del país.',
+    ],
+  },
+  'distribucion-corporativa': {
+    metaTitle: 'Distribución Corporativa de Mercancías | Serfletar',
+    metaDescription:
+      'Distribución urbana y metropolitana con rutas eficientes y entregas puntuales en la zona de influencia de tu empresa.',
+    h1: 'Distribución corporativa que llega cuando tu cliente la espera',
+    subtitle:
+      'Distribución urbana y metropolitana de mercancías con rutas eficientes y entregas puntuales en la zona de influencia de tu empresa.',
+    paragraphs: [
+      'La última milla es la cara visible de tu operación. Organizamos la distribución corporativa con rutas eficientes para que tus entregas lleguen puntuales y tu empresa mantenga la promesa que hace a sus clientes.',
+      'Operamos distribución urbana en el área metropolitana del Valle de Aburrá y cobertura nacional en el resto del país, con profesionales integrales en logística y vehículos adaptados a cada necesidad de carga.',
+    ],
+    benefits: [
+      'Rutas eficientes y entregas puntuales.',
+      'Distribución urbana en el Valle de Aburrá y cobertura nacional.',
+      'Mejoramiento continuo y calidad de la información en cada entrega.',
+    ],
+  },
+  'desembalaje-contenedores-itr': {
+    metaTitle: 'Desembalaje de Contenedores (ITR) | Serfletar',
+    metaDescription:
+      'Operaciones especializadas de desembalaje y nacionalización de contenedores de importación con personal capacitado.',
+    h1: 'Desembalaje de contenedores con personal capacitado',
+    subtitle:
+      'Operaciones especializadas de desembalaje y nacionalización de contenedores de importación con personal capacitado.',
+    paragraphs: [
+      'Tu importación no termina cuando el contenedor llega. En Serfletar realizamos el desembalaje y la nacionalización con personal capacitado, cuidando la integridad de la mercancía y el orden de la operación desde el primer momento.',
+      'Es un servicio que se integra con nuestras modalidades de transporte, para que el contenido del contenedor continúe su recorrido sin reprocesos ni pérdida de información.',
+    ],
+    benefits: [
+      'Personal capacitado para operaciones especializadas.',
+      'Coordinación con el transporte de la carga.',
+      'Seguridad y calidad de la información en cada operación.',
+    ],
+  },
+  'modalidad-dta': {
+    metaTitle: 'Transporte Modalidad DTA | Serfletar',
+    metaDescription:
+      'Traslado seguro de mercancías bajo la modalidad de Distribución de Tránsito Aduanero, cumpliendo la normativa vigente.',
+    h1: 'Transporte en modalidad DTA con cumplimiento y seguridad',
+    subtitle:
+      'Traslado seguro de mercancías bajo la modalidad de Distribución de Tránsito Aduanero, cumpliendo la normativa vigente.',
+    paragraphs: [
+      'Las mercancías bajo modalidad DTA demandan un traslado ordenado y apegado a la normativa vigente. En Serfletar atendemos este movimiento con procesos de seguridad en el transporte y trazabilidad de la información que acompaña cada operación.',
+      'Nuestros profesionales integrales en logística coordinan el servicio para que el cumplimiento no se convierta en un cuello de botella para tu cadena de suministro.',
+    ],
+    benefits: [
+      'Cumplimiento de la normativa vigente.',
+      'Seguridad en el transporte y mejoramiento continuo.',
+      'Más de 15 años de experiencia en carga terrestre.',
+    ],
+  },
+  'servicios-integrales-carga': {
+    metaTitle: 'Servicios Integrales a la Carga | Serfletar',
+    metaDescription:
+      'Soluciones logísticas completas: coordinación, control y seguimiento de tu carga de principio a fin.',
+    h1: 'Una sola coordinación para toda tu operación de carga',
+    subtitle:
+      'Soluciones logísticas completas para tu operación: coordinación, control y seguimiento de la carga de principio a fin.',
+    paragraphs: [
+      'Cuando intervienen varios servicios, lo más costoso suele ser la coordinación. Nuestros servicios integrales reúnen la planeación, el control y el seguimiento de tu carga en un solo aliado, de principio a fin.',
+      'Apoyamos la operación con profesionales integrales en logística, flota propia y fidelizada y calidad de la información, para que tengas visibilidad y continuidad en cada tramo del recorrido.',
+    ],
+    benefits: [
+      'Coordinación, control y seguimiento en un solo punto.',
+      'Flota de toda denominación según la necesidad.',
+      'Mejoramiento continuo y seguridad en cada operación.',
+    ],
+  },
+  'contenedores-vacios': {
+    metaTitle: 'Transporte de Contenedores Vacíos | Serfletar',
+    metaDescription:
+      'Movilización de contenedores vacíos entre patios, puertos y clientes con disponibilidad oportuna.',
+    h1: 'Contenedores vacíos en movimiento, sin frenar tu operación',
+    subtitle:
+      'Movilización de contenedores vacíos entre patios, puertos y clientes, con disponibilidad oportuna para tu operación.',
+    paragraphs: [
+      'El retorno y la reposición de contenedores vacíos impactan directamente tus tiempos. Movilizamos unidades entre patios, puertos y clientes con la disponibilidad que tu programación requiere.',
+      'Contamos con vehículos de toda denominación y una flota fidelizada que nos permite responder a ventanas de operación ajustadas, dentro de nuestra cobertura nacional.',
+    ],
+    benefits: [
+      'Disponibilidad oportuna de vehículos.',
+      'Flota propia y fidelizada de toda denominación.',
+      'Cobertura en todo el territorio colombiano.',
+    ],
+  },
+  'vehiculo-con-conductor': {
+    metaTitle: 'Vehículo de Carga con Conductor | Serfletar',
+    metaDescription:
+      'Vehículos de toda denominación con conductor calificado para la demanda específica de tu operación logística.',
+    h1: 'El vehículo y el conductor que tu operación necesita',
+    subtitle:
+      'Vehículos de toda denominación con conductor calificado para atender la demanda específica de tu operación logística.',
+    paragraphs: [
+      'No todas las operaciones requieren el mismo vehículo. Ponemos a tu disposición motorizados, van de carga, turbo, sencillo, doble troque, mini mula y tractomula, con conductor calificado, para ajustarnos a la demanda específica de tu operación.',
+      'Es una alternativa flexible para atender picos de actividad o necesidades puntuales, con el respaldo de más de 15 años de experiencia en transporte de carga terrestre.',
+    ],
+    benefits: [
+      'Vehículos de toda denominación.',
+      'Conductor calificado incluido.',
+      'Flota propia y fidelizada con disponibilidad.',
+    ],
+  },
+  'modalidad-otm': {
+    metaTitle: 'Transporte Modalidad OTM | Serfletar',
+    metaDescription:
+      'Operación de Tránsito Multicultural para el movimiento de mercancías con control aduanero y trazabilidad integral.',
+    h1: 'Modalidad OTM con control y trazabilidad integral',
+    subtitle:
+      'Operación de Tránsito Multicultural para el movimiento de mercancías con control aduanero y trazabilidad integral.',
+    paragraphs: [
+      'Atendemos el movimiento de mercancías en modalidad OTM con control aduanero y trazabilidad integral, para que la información acompañe a la carga durante todo el recorrido.',
+      'La calidad de la información y la seguridad en el transporte son parte de nuestro servicio desde hace más de 15 años, y se reflejan en la forma en que registramos y controlamos cada operación.',
+    ],
+    benefits: [
+      'Control aduanero y trazabilidad integral.',
+      'Calidad de la información en cada tramo.',
+      'Profesionales integrales en logística.',
+    ],
+  },
+  'poliza-amparo-mercancias': {
+    metaTitle: 'Póliza para Amparo de tus Mercancías | Serfletar',
+    metaDescription:
+      'Protección específica para tu carga durante el transporte, para la tranquilidad de tu operación.',
+    h1: 'Tu carga protegida durante todo el transporte',
+    subtitle:
+      'Protección específica para tu carga durante el transporte, garantizando la tranquilidad de tu operación.',
+    paragraphs: [
+      'Además de mover tu mercancía, puedes contar con una protección específica para ella durante el transporte. Es una capa adicional de tranquilidad para tu operación mientras la carga está en camino.',
+      'Se integra con nuestros servicios de transporte para que la cobertura y la logística avancen de la mano, con la seguridad y el mejoramiento continuo que aplicamos a cada servicio.',
+    ],
+    benefits: [
+      'Protección específica para la carga en tránsito.',
+      'Integración con el servicio de transporte.',
+      'Seguridad y calidad de la información en cada operación.',
+    ],
+  },
+} as const;
+
 export const WHY_CHOOSE_US = [
   {
     id: 1,
@@ -135,19 +293,8 @@ export const WHY_CHOOSE_US = [
 ] as const;
 
 export const COVERAGE_CITIES = [
-  'Medellín',
-  'Bogotá',
-  'Cali',
-  'Barranquilla',
-  'Bucaramanga',
-  'Pereira',
-  'Manizales',
-  'Ibagué',
-  'Neiva',
-  'Santa Marta',
-  'Cartagena',
-  'Cúcuta',
-  'Otra ciudad',
+  'Medellín', 'Bogotá', 'Cali', 'Barranquilla', 'Bucaramanga', 'Pereira',
+  'Manizales', 'Ibagué', 'Neiva', 'Santa Marta', 'Cartagena', 'Cúcuta', 'Otra ciudad',
 ] as const;
 
 export const COVERAGE_MAP_POINTS = [
@@ -187,8 +334,7 @@ export const ABOUT = {
 
 export const CTA = {
   title: '¿Necesitas transporte para tu empresa?',
-  subtitle:
-    'Contáctanos hoy y recibe una propuesta personalizada para tus necesidades logísticas.',
+  subtitle: 'Contáctanos hoy y recibe una propuesta personalizada para tus necesidades logísticas.',
   ctaText: 'Solicitar cotización',
 } as const;
 
@@ -196,6 +342,7 @@ export const SERVICE_LANDING = {
   label: 'Servicios',
   primaryCta: 'Solicitar cotización',
   secondaryCta: 'Ver todos los servicios',
+  benefitsTitle: 'Por qué con Serfletar',
   othersTitle: 'Otros servicios',
   notFoundTitle: 'Servicio no encontrado',
   notFoundDescription: 'El servicio que buscas no existe o ha cambiado de ubicación.',
@@ -210,6 +357,14 @@ export const NOSOTROS = {
 export const CONTACT = {
   title: 'Contacto',
   subtitle: 'Estamos listos para atender tu consulta o solicitud de servicio.',
+  consentLabel: 'Autorizo el tratamiento de mis datos personales',
+  consentLinkLabel: 'Política de tratamiento de datos',
+  consentLink: 'https://serfletar.com/wp-content/uploads/2026/02/POLITICA-DE-TRATAMIENTO-DE-DATOS.pdf',
+  consentRequired: 'Debes autorizar el tratamiento de datos para enviar el mensaje.',
+  sendingText: 'Enviando tu mensaje…',
+  successTitle: '¡Mensaje enviado!',
+  successText: 'Gracias por escribirnos. Te responderemos pronto a tu correo.',
+  errorText: 'No pudimos enviar el mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.',
   form: {
     nameLabel: 'Nombre completo',
     namePlaceholder: 'Tu nombre',
@@ -223,6 +378,20 @@ export const CONTACT = {
     messagePlaceholder: 'Describe tu necesidad de transporte o logística...',
     submitText: 'Enviar mensaje',
   },
+} as const;
+
+export const BLOG = {
+  indexTitle: 'Blog',
+  indexSubtitle: 'Contenido práctico sobre transporte de carga, logística y operación en Colombia.',
+  indexDescription:
+    'Artículos de Serfletar sobre transporte de carga terrestre, distribución, modalidades aduaneras y gestión de flota para empresas en Colombia.',
+  readMore: 'Leer artículo',
+  backText: 'Volver al blog',
+  loadingText: 'Cargando contenido…',
+  errorText: 'No se pudo cargar el contenido. Inténtalo de nuevo más tarde.',
+  emptyText: 'Aún no hay artículos publicados.',
+  notFoundTitle: 'Artículo no encontrado',
+  notFoundDescription: 'El artículo que buscas no existe o ha cambiado de ubicación.',
 } as const;
 
 export const FOOTER = {

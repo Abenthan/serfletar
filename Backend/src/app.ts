@@ -5,6 +5,9 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { healthRouter } from './routes/health.js';
 import { sitemapRouter } from './routes/sitemap.js';
+import { configRouter } from './routes/config.js';
+import { contactosRouter } from './routes/contactos.js';
+import { blogRouter } from './routes/blog.js';
 import { authRouter } from './routes/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -20,6 +23,9 @@ export function createApp() {
 
   app.use('/api/health', healthRouter);
   app.use('/sitemap.xml', sitemapRouter);
+  app.use('/api/config', configRouter);
+  app.use('/api/contactos', contactosRouter);
+  app.use('/api/blog', blogRouter);
   app.use('/api/admin', authRouter);
 
   app.use((_req, res) => {
