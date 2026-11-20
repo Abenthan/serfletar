@@ -16,26 +16,12 @@ export default function Contact() {
             <div className="contact__item">
               <div className="contact__item-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.12.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0122 16.92z" />
-                </svg>
-              </div>
-              <div>
-                <h4 className="contact__item-label">Telefono</h4>
-                <a href={`tel:${COMPANY.phone.replace(/[^0-9+]/g, '')}`} className="contact__item-value">
-                  {COMPANY.phone}
-                </a>
-              </div>
-            </div>
-
-            <div className="contact__item">
-              <div className="contact__item-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                   <polyline points="22,6 12,13 2,6" />
                 </svg>
               </div>
               <div>
-                <h4 className="contact__item-label">Correo electronico</h4>
+                <h4 className="contact__item-label">Correo electrónico</h4>
                 <a href={`mailto:${COMPANY.email}`} className="contact__item-value">
                   {COMPANY.email}
                 </a>
@@ -50,7 +36,7 @@ export default function Contact() {
                 </svg>
               </div>
               <div>
-                <h4 className="contact__item-label">Ubicacion</h4>
+                <h4 className="contact__item-label">Ubicación</h4>
                 <span className="contact__item-value">{COMPANY.addressFull}</span>
               </div>
             </div>

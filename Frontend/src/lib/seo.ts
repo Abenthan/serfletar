@@ -13,7 +13,7 @@ export const organizationJsonLd = {
   image: 'https://serfletar.com/images/transporte-carga-terrestre-colombia.webp',
   description:
     'Transporte de carga terrestre a nivel nacional en Colombia: carga masiva, distribución corporativa, modalidades DTA y OTM y desembalaje de contenedores (ITR). Más de 15 años de experiencia.',
-  telephone: '+57 604 322 53 44',
+  email: 'comercial@serfletar.com',
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Carrera 46 #32-90',
@@ -23,7 +23,7 @@ export const organizationJsonLd = {
   },
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: '+57 604 322 53 44',
+    email: 'comercial@serfletar.com',
     contactType: 'customer service',
     areaServed: 'CO',
     availableLanguage: 'Spanish',

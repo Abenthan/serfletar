@@ -87,8 +87,8 @@ export default function Footer() {
             <h4 className="footer__heading">Contacto</h4>
             <ul className="footer__contact">
               <li>
-                <a href={`tel:${COMPANY.phone.replace(/[^0-9+]/g, '')}`} className="footer__link">
-                  {COMPANY.phone}
+                <a href={`mailto:${COMPANY.email}`} className="footer__link">
+                  {COMPANY.email}
                 </a>
               </li>
               <li>
@@ -104,7 +104,7 @@ export default function Footer() {
         <div className="footer__bottom">
           <p className="footer__copyright">{FOOTER.copyright}</p>
           <p className="footer__credit">
-            Transporte y Logistica Empresarial - Colombia
+            Transporte y Logística Empresarial - Colombia
           </p>
         </div>
       </div>

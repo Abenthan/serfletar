@@ -3,7 +3,23 @@ import { env } from '../config/env.js';
 
 export const sitemapRouter = Router();
 
-const publishedPaths = ['/'];
+const serviceSlugs = [
+  'transporte-carga-masiva',
+  'distribucion-corporativa',
+  'desembalaje-contenedores-itr',
+  'modalidad-dta',
+  'servicios-integrales-carga',
+  'contenedores-vacios',
+  'vehiculo-con-conductor',
+  'modalidad-otm',
+  'poliza-amparo-mercancias',
+];
+
+const publishedPaths = [
+  '/',
+  '/nosotros',
+  ...serviceSlugs.map((slug) => `/servicios/${slug}`),
+];
 
 sitemapRouter.get('/', (_req, res) => {
   const base = env.SITE_URL.replace(/\/$/, '');

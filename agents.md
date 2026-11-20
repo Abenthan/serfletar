@@ -35,7 +35,7 @@ Rediseño del sitio corporativo de **Serfletar S.A.S.** (transporte de carga ter
 
 - **Seguir `diseño.md`** en toda página nueva o rediseñada: layout `Header / main / Footer`, tokens de `variables.css`, `useSeo()` por ruta y las estructuras aprobadas para landings, `/nosotros` y blog.
 - **No inventar datos.** Nada de correos, cifras, textos de landings, artículos, URLs de redes ni ejemplos «de relleno». `siteData.ts` es la fuente del contenido real; los datos confirmados están en `PROGRESO.md`.
-- **No añadir comentarios al código** salvo que se pida. Conservar los marcadores `TODO` / `PLACEHOLDER` existentes en `siteData.ts`, `Tracking.tsx` y `Contact.tsx`.
+- **No añadir comentarios al código** salvo que se pida. Conservar el marcador `PLACEHOLDER` de `Contact.tsx` y los `TODO` de `siteData.ts`.
 - **Secrets**: `.env.example` es la única plantilla versionada; `.env` (dev) y `.env.prod` (prod) están gitignorados. Nunca commitear secretos ni escribir valores reales en archivos tracked.
 - **Nombres de código en inglés; texto visible en español.**
 - **F0 es bloqueante** (parcialmente confirmado): no publicar textos/artículos ni avanzar F2/F3/F5/F6/F7 sin las confirmaciones que faltan. **F7 (denuncias) siempre al final y detrás del aval legal.**
@@ -88,6 +88,7 @@ En dev, `VITE_API_PROXY=http://api:3000` hace que Vite proxie `/api` y `/sitemap
 - **Auth compartida** (F1; la reusan el blog F6 y denuncias F7): tabla `admin_users`, `bcryptjs`, JWT de 8 h en cookie `httpOnly` `admin_token` (`sameSite: strict`, `secure` según `COOKIE_SECURE`), `requireAdmin` en `middleware/auth.ts` y `POST /api/admin/login` con rate-limit (20 / 15 min). Proteger con `requireAdmin` **todo** `/api/admin/*` nuevo. Login de éxito verificado contra Postgres en el smoke test.
 - **Migraciones**: `runMigrations()` corre al arrancar; lee `migrations/*.sql` en orden alfabético, aplica cada una **una sola vez** en transacción y la registra en `schema_migrations`. **Nunca** usar `/docker-entrypoint-initdb.d` (la imagen de Postgres solo lo ejecuta con datadir vacío). El compose monta `./DB:/db:ro` y `MIGRATIONS_DIR` se resuelve por candidatos.
 - Tests con el runner nativo de Node (`node --test tests/*.test.js`); `npm test` compila antes (3/3 en verde).
+- `routes/sitemap.ts` mantiene `serviceSlugs` con los 9 slugs y `publishedPaths` = `/`, `/nosotros` y las 9 rutas de servicio (**11 URLs**). F6/F7 añadirán `/blog` y `/denuncias`.
 
 **Endpoints existentes** (F1/F4): `GET /api/health`, `GET /sitemap.xml`, `POST /api/admin/login`.
 **Pendientes**: `POST /api/contactos` (F2), `/api/blog` + `/api/admin/posts` (F6), `/api/denuncias` y resto de `/api/admin/*` (F7). Detalle en §4 del plan.
@@ -109,7 +110,9 @@ Seguridad específica al implementarlos: rate-limit + honeypot en los POST públ
 
 **Guía canónica de convenciones: `Frontend/AGENTS.md`.** Resumen mínimo:
 
-- `App.tsx` = `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`. **Pendiente añadir `/nosotros`**.
+- `App.tsx` = `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`.
+- `Home.tsx` = `Hero → Services → WhyChooseUs → Coverage → Cta → Contact` (**sin** `About` ni `Tracking`).
+- `pages/Nosotros.tsx` reutiliza `About` + `Cta`; `pages/ServiceLanding.tsx` es la landing real de las 9 rutas (Header/Footer, `useSeo`, `Service` + `BreadcrumbList`, otros servicios, `Cta`, `Contact`).
 - Enlaces internos con `<Link to={homeAnchor(href)}>` (`#x` → `/#x`); externos con `target="_blank" rel="noopener noreferrer"`. **Nunca** `<a href="#...">`.
 - Cada página llama a `useSeo()` (title, description, canonical, OG, JSON-LD; `noindex` en admin y 404). `index.html` conserva meta estáticos de fallback.
 - `src/data/siteData.ts` es la fuente de contenido; `src/styles/variables.css` los tokens (marca `#EF7B21`); CSS BEM-ish por componente; componentes funcionales con default export.
@@ -120,31 +123,31 @@ Seguridad específica al implementarlos: rate-limit + honeypot en los POST públ
 
 | Fase | Estado | Nota |
 |---|---|---|
-| **F0** Confirmaciones del cliente | ⛔ **Parcialmente confirmado** | Correos y dominio confirmados; falta SMTP, textos, aval legal, cifras, redes, Satrack |
+| **F0** Confirmaciones del cliente | ⛔ **Parcialmente confirmado** | Correos y dominio aplicados; falta SMTP, textos, aval legal, cifras, redes, Satrack |
 | **F1** Monorepo + cimiento backend/DB | ✅ | **Smoke test con Docker OK en dev + prod (2026-11-20)** |
 | **F4** Router SPA + SEO por ruta | ✅ | `lint`/`build` OK; rutas profundas sirven `index.html` |
 | Compose dev/prod | ✅ | Ambos levantan los 3 servicios (dev con `--wait`, `db` healthy) |
 | **F2** API de contacto | ⚪ | Requiere SMTP (F0) para «llega el correo» |
 | **F3** Frontend de contacto | ⚪ | Depende de F2 |
-| **F5** 9 landings de servicio | ⚪ | Stubs en F4; requiere textos (F0) y `diseño.md` |
+| **F5** 9 landings de servicio | 🟡 Estructura lista | Header/Footer, `useSeo`, `Service`+`BreadcrumbList`, 9 URLs en sitemap; faltan textos (F0) |
 | **F6** Blog opción C | ⚪ | Stubs; requiere 5 artículos (F0) y `diseño.md` |
 | **F7** Denuncias | ⚪ | Stub; requiere aval legal (F0) |
 | **F8** Cierre/auditoría | ⚪ | — |
 
-### Confirmaciones F0 y ajustes de diseño (2026-11-20)
+### Confirmaciones F0 y ajustes de diseño (implementados 2026-11-20)
 
-**Datos confirmados**: correo de contacto `comercial@serfletar.com`; correo de denuncias `victor.vasquez@serfletar.com` (F7, tras aval legal); dominio `serfletar.com` (`https://serfletar.com`); WhatsApp `+57 301 385 06 85`; **retirar** el teléfono fijo `+57 604 322 53 44`. Están **pendientes de aplicar** en `siteData.ts`, `src/lib/seo.ts`, `Contact.tsx` y `Footer.tsx` (ver `diseño.md` §8).
+**Datos aplicados**: correo de contacto `comercial@serfletar.com`; correo de denuncias `victor.vasquez@serfletar.com` (registrado para F7, tras aval legal); dominio `serfletar.com` (`https://serfletar.com`); WhatsApp `+57 301 385 06 85`; retirado el teléfono fijo `+57 604 322 53 44` de `siteData.ts`, `Footer.tsx`, `Contact.tsx`, `seo.ts` e `index.html`. `.env`/`.env.prod` locales pueden seguir con el valor antiguo: actualizar a mano antes de F2.
 
-**Ajustes de frontend aprobados, pendientes de implementar** (norma completa en `diseño.md`):
+**Ajustes de frontend implementados** (norma completa en `diseño.md`):
 
-1. Las 9 landings de servicio comparten con el home **navbar, footer y diseño**.
-2. `diseño.md` creado como guía de diseño. ✅
-3. `agents.md` remite a `diseño.md`. ✅
-4. Quitar `Nosotros` del home → landing propia `/nosotros` (`NAV_LINKS[1]` y `FOOTER.quickLinks[2]`: `#nosotros` → `/nosotros`).
-5. Quitar `Tracking` del home (se desarrollará próximamente); retirar `TRACKING` y el ancla `#seguimiento`.
-6. Contacto: sin teléfono fijo, correo `comercial@serfletar.com`, WhatsApp `3013850685`. Limpiar también los dos teléfonos hardcodeados en `src/lib/seo.ts`.
+1. ✅ `ServiceLanding.tsx` con Header/Footer, tokens, `useSeo()` por ruta y JSON-LD `Service` + `BreadcrumbList`.
+2. ✅ `diseño.md` creado como guía de diseño.
+3. ✅ `agents.md` remite a `diseño.md` (§1, §3, §7 y §10).
+4. ✅ `/nosotros` creada con `About` + `Cta`; `NAV_LINKS[1]` y `FOOTER.quickLinks[2]` → `/nosotros`.
+5. ✅ `Tracking` retirado: eliminados `Tracking.tsx`/`Tracking.css`, `TRACKING` y el ancla `#seguimiento`.
+6. ✅ Contacto sin teléfono fijo, con correo y WhatsApp nuevos; acentos corregidos.
 
-**Orden recomendado**: implementar los ajustes 1/4/5/6 con `diseño.md` → cerrar el F0 restante → planificar la actualización de `nodemailer`/`zod` antes de F2 → **F2→F3** (o **F5/F6** en cuanto lleguen los textos) → **F7 al final**, tras el aval legal → **F8**. El smoke test de F1 ya está hecho; no repetirlo salvo que cambie la infraestructura.
+**Orden recomendado**: cerrar el F0 restante → planificar la actualización de `nodemailer`/`zod` antes de F2 → **F2→F3** (o **F5/F6** en cuanto lleguen los textos) → **F7 al final**, tras el aval legal → **F8**. El smoke test de F1 ya está hecho; no repetirlo salvo que cambie la infraestructura.
 
 ## 9. Trampas conocidas (no asumir que funcionan)
 
@@ -155,13 +158,12 @@ Seguridad específica al implementarlos: rate-limit + honeypot en los POST públ
 - **En la imagen de producción no hay `tsx`** (`npm ci --omit=dev`): ejecutar `node dist/db/createAdmin.js` / `node dist/db/seedBlog.js` dentro del contenedor, no `npm run create:admin` / `npm run seed:blog`.
 - **En dev `:3000` está expuesto al host**: con `trust proxy: 1`, un `X-Forwarded-For` falsificado puede evadir el rate-limit. Es un entorno de desarrollo; en prod `:3000` no se publica y todo llega por nginx.
 - **SPA**: el `<title>` del HTML estático es el de la home hasta que JS ejecuta `useSeo` (riesgo §9 del plan; prerender se evalúa en F8).
-- `GET /sitemap.xml` es dinámico desde Express y **hoy solo lista `/`** (`publishedPaths = ['/']`); F5/F6 añadirán servicios y posts. `Frontend/public/robots.txt` es estático y apunta a `https://serfletar.com/sitemap.xml` (dominio ya confirmado), mientras el sitemap usa `SITE_URL` (`http://localhost:5173/` en dev).
-- **Stubs**: `ServiceLanding`, `BlogIndex`, `BlogPost`, `Denuncias` y `AdminBlog` usan `PlaceholderPage` (navegables, sin contenido definitivo). `posts` está vacía y **no se crearon artículos de ejemplo**. `AdminLogin` sí es funcional.
-- **Home**: sigue incluyendo `About` y `Tracking` (retirada pendiente) y **no existe `/nosotros`**. Los datos de contacto siguen siendo los antiguos en `siteData.ts` y `src/lib/seo.ts`. Ver `diseño.md` y `PROGRESO.md`.
+- `GET /sitemap.xml` es dinámico desde Express y lista **11 URLs** (`/`, `/nosotros` y 9 `/servicios/<slug>`); F6/F7 añadirán `/blog` y `/denuncias`. `Frontend/public/robots.txt` es estático y apunta a `https://serfletar.com/sitemap.xml` (dominio confirmado), mientras el sitemap usa `SITE_URL` (`http://localhost:5173/` en dev).
+- **Stubs**: `BlogIndex`, `BlogPost`, `Denuncias` y `AdminBlog` usan `PlaceholderPage` (navegables, sin contenido definitivo). `posts` está vacía y **no se crearon artículos de ejemplo**. `AdminLogin`, `Nosotros` y `ServiceLanding` sí son páginas reales.
 - `Frontend/src/components/Contact/Contact.tsx` sigue con `onSubmit={(e) => e.preventDefault()}`; **no existe** `Frontend/src/lib/api.ts`.
 - Los 4 enlaces de redes del footer son `href="#"`; Satrack sigue pendiente de F0.
 - **Logo**: flip 3D transitorio en el header (`logo1` viejo / `logo2` nuevo) mientras se aprueba el rebranding. Ver `Frontend/AGENTS.md` antes de tocarlo.
-- **Deuda ortográfica**: varios componentes tienen texto hardcodeado sin acentos (`Telefono`, `Correo electronico`, `Por que elegirnos`, …). Al editarlos, corrígelo y muévelo a `siteData.ts`.
+- **Deuda ortográfica**: quedan textos sin acentos en algunos componentes (`Hero.tsx`, `About.tsx`, `Header.tsx`, …). Al editarlos, corrígelo y muévelo a `siteData.ts`. `Contact.tsx` y el crédito del footer ya están corregidos.
 - `Frontend/src/assets/*` y `public/icons.svg` son restos de la plantilla Vite, sin usar.
 
 ## 10. Checklist antes de cerrar un cambio

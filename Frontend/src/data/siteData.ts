@@ -1,15 +1,13 @@
 /* Contenido extraido del sitio actual serfletar.com y adaptado al nuevo diseno.
    TODO CONFIRMAR CON CLIENTE:
-   - email (el sitio actual no publica correo; placeholder)
    - cifras exactas de vehiculos, ciudades y clientes (no publicadas en el sitio actual) */
 
 export const COMPANY = {
   name: 'Serfletar',
   legalName: 'Serfletar S.A.S.',
   slogan: 'Transporte y Logística Empresarial',
-  phone: '+57 604 322 53 44',
-  whatsapp: '+57 300 966 66 19',
-  email: 'contacto@serfletar.com', // PLACEHOLDER: confirmar correo real con el cliente
+  whatsapp: '+57 301 385 06 85',
+  email: 'comercial@serfletar.com',
   address: 'Medellín, Antioquia, Colombia',
   addressFull: 'Carrera 46 #32-90, Medellín, Antioquia, Colombia',
   siteUrl: 'https://serfletar.com',
@@ -18,7 +16,7 @@ export const COMPANY = {
 
 export const NAV_LINKS = [
   { label: 'Inicio', href: '#inicio' },
-  { label: 'Nosotros', href: '#nosotros' },
+  { label: 'Nosotros', href: '/nosotros' },
   { label: 'Servicios', href: '#servicios' },
   { label: 'Contacto', href: '#contacto' },
 ] as const;
@@ -168,20 +166,6 @@ export const COVERAGE_MAP_POINTS = [
   { city: 'Cúcuta', lat: 7.8939, lon: -72.5039, hub: false },
 ] as const;
 
-export const TRACKING = {
-  title: 'Consulta y seguimiento',
-  subtitle:
-    'Accede al estado y ubicación de tu carga en tiempo real. Nuestra plataforma de rastreo satelital te permite monitorear cada envío.',
-  placeholderLabel: 'Número de guía o placa del vehículo',
-  placeholderButton: 'Consultar estado',
-  placeholderNote: 'Funcionalidad disponible próximamente',
-  features: [
-    'Ubicación en tiempo real de tu carga',
-    'Historial de movimientos y rutas',
-    'Notificaciones de estado y entrega',
-  ],
-} as const;
-
 export const ABOUT = {
   title: 'Sobre Serfletar',
   paragraph1:
@@ -209,6 +193,21 @@ export const CTA = {
   ctaText: 'Solicitar cotización',
 } as const;
 
+export const SERVICE_LANDING = {
+  label: 'Servicios',
+  primaryCta: 'Solicitar cotización',
+  secondaryCta: 'Ver todos los servicios',
+  othersTitle: 'Otros servicios',
+  notFoundTitle: 'Servicio no encontrado',
+  notFoundDescription: 'El servicio que buscas no existe o ha cambiado de ubicación.',
+} as const;
+
+export const NOSOTROS = {
+  title: 'Nosotros | Serfletar S.A.S.',
+  description:
+    'Serfletar S.A.S.: más de 15 años de experiencia en transporte de carga terrestre a nivel nacional. Conoce nuestra historia, misión, visión y valores.',
+} as const;
+
 export const CONTACT = {
   title: 'Contacto',
   subtitle: 'Estamos listos para atender tu consulta o solicitud de servicio.',
@@ -233,7 +232,7 @@ export const FOOTER = {
   quickLinks: [
     { label: 'Inicio', href: '#inicio' },
     { label: 'Servicios', href: '#servicios' },
-    { label: 'Nosotros', href: '#nosotros' },
+    { label: 'Nosotros', href: '/nosotros' },
     { label: 'Blog', href: '/blog' },
     { label: 'Contacto', href: '#contacto' },
   ],
