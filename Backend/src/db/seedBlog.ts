@@ -21,8 +21,11 @@ async function findSeedsDir(): Promise<string> {
 
 async function main(): Promise<void> {
   const dir = await findSeedsDir();
-  const files = (await fs.readdir(dir)).filter((file) => file.endsWith('.md')).sort();
+  const files = (await fs.readdir(dir))
+    .filter((file) => file.endsWith('.md') && file !== 'README.md')
+    .sort();
 
+  let processed = 0;
   for (const file of files) {
     const raw = await fs.readFile(path.join(dir, file), 'utf8');
     const { data, content } = matter(raw);
@@ -45,9 +48,10 @@ async function main(): Promise<void> {
         data.date ?? null,
       ],
     );
+    processed += 1;
   }
 
-  logger.info({ count: files.length }, 'seed de blog completado');
+  logger.info({ count: processed }, 'seed de blog completado');
   await pool.end();
 }
 
