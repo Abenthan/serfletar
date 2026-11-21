@@ -1,7 +1,7 @@
 # diseño.md — Guía de diseño (Serfletar)
 
 > **Norma obligatoria** para toda página nueva: landings de servicio, `/nosotros`, blog y cualquier otra ruta. `agents.md` (§1, §3, §7) exige seguirla.
-> Aprobada e **implementada el 2026-11-20**. Describe el estado actual; lo que sigue pendiente (panel `/admin/blog`, canal de denuncias) se indica expresamente.
+> Aprobada e **implementada el 2026-11-20** (panel `/admin/blog` añadido el 2026-11-21). Describe el estado actual; lo que sigue pendiente (canal de denuncias) se indica expresamente.
 > **Rebranding en curso**: `serfletar.com` y `sfttransportes.com` son la misma empresa; Serfletar → **SFT**. El flip del header (`logo1`/`logo2`) es transitorio. Los textos mantienen «Serfletar» hasta que se cierre el cambio de marca.
 
 ## 1. Principios
@@ -102,7 +102,7 @@ Footer
 - `BlogPost.tsx`: Header/Footer, `useSeo` con `type: 'article'`, JSON-LD **`BlogPosting`**, y cuerpo renderizado con **`marked` + `DOMPurify`** (sanitizado antes de `dangerouslySetInnerHTML`).
 - Estilos en `pages.css` (`.blog__*`, `.blog-post__*`) con tokens y `prefers-reduced-motion`.
 - El sitemap añade `/blog` y los 5 `/blog/<slug>`.
-- **Pendiente (F6)**: `/admin/blog` y `POST/PUT/DELETE /api/admin/posts` para publicar nuevos `.md` sin deploy. Hoy no crear artículos de ejemplo adicionales.
+- **`/admin/blog` (F6, implementado)**: panel propio con login compartido, subida de `.md` (`POST/PUT/DELETE /api/admin/posts`), `draft/published`, vista previa y listado. Publica **sin deploy**; el sitemap dinámico se actualiza solo. El HTML crudo se elimina al guardar y el Markdown se sanitiza al renderizar. Hoy no crear artículos de ejemplo adicionales.
 
 ## 8. Contacto (formulario funcional, 2026-11-20)
 
@@ -125,7 +125,7 @@ Corregidos: `Correo electrónico`, `Ubicación` y el crédito `Logística` del f
 - `Tracking`: eliminado por completo. Satrack pendiente de F0.
 - `About` del home: movido a `/nosotros`.
 - 4 redes sociales y cifras nuevas: pendientes; los enlaces del footer siguen `href="#"`.
-- **Denuncias** (`Denuncias.tsx`) y **`AdminBlog`** siguen siendo stubs `PlaceholderPage`. El aviso de confidencialidad aprobado está en `borradores/aviso-confidencialidad.md`.
+- **Denuncias** (`Denuncias.tsx`) sigue siendo un stub `PlaceholderPage`; `AdminBlog` ya es el panel real. El aviso de confidencialidad aprobado está en `borradores/aviso-confidencialidad.md`.
 - Logo: flip 3D transitorio por el rebranding a SFT.
 
 ## 10. Checklist para una página nueva

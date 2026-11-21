@@ -1,21 +1,21 @@
 # Progreso del proyecto — Serfletar
 
-> Acta de estado · 2026-11-20 (revisión: smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e **implementación de F2/F3/F5/F6 público**)
+> Acta de estado · 2026-11-21 (revisión: **cierre de F6 con `/admin/blog`**; antes smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
 > Antes de tocar código: `agents.md`, **`diseño.md` (norma obligatoria)**, `Frontend/AGENTS.md`, `borradores/README.md` y `C:\Users\Usuario\.opencode\plan\plan.md` (plan canónico único).
 
 ## Reanudación — primera comprobación de la próxima sesión
 
-**Estado guardado**: working tree limpio, rama `main`, último commit `c49a049`. Documentación al día (`PROGRESO.md`, `agents.md`, `diseño.md`, `Frontend/AGENTS.md`, `Frontend/README.md`, `borradores/README.md`). Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+**Estado guardado**: rama `main`, último commit `c745bf6` (el acta anterior citaba `c49a049`). Hay **cambios sin commitear** de F6 (`/admin/blog`) y de esta documentación; aún no se ha creado el commit de la fase. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
-**Entorno vivo**: stack **dev** (`serfletar-dev`) con 3 contenedores `Up` (`db` healthy). Vite `:5173`, API `:3000`, Postgres `:5432`. Volumen `pgdata_dev` con **5 artículos publicados, 1 admin y 0 contactos** (se borraron los 2 registros de prueba del smoke test). El stack prod está **bajado**; su volumen `pgdata` se conserva.
+**Entorno vivo**: stack **dev** (`serfletar-dev`) con 3 contenedores `Up` (`db` healthy). Vite `:5173`, API `:3000`, Postgres `:5432`. Volumen `pgdata_dev` con **5 artículos publicados, 1 admin y 0 contactos**. El stack prod está **bajado**; su volumen `pgdata` se conserva. `docker compose -f … config -q` valida en dev y prod.
 
-**Claves externas: AÚN NO CONFIGURADAS.** `.env` y `.env.prod` ya tienen `CONTACT_TO_EMAIL=comercial@serfletar.com` y `REPORT_TO_EMAIL=victor.vasquez@serfletar.com`, pero `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` están vacías. En **dev** el backend omite envío/verificación con warning (modo degradado); en **prod falla cerrado** → **no desplegar**. El widget de Turnstile no se renderiza hasta que exista la site key.
+**Claves externas: AÚN NO CONFIGURADAS.** `.env` y `.env.prod` están sincronizados con `.env.example` (18 claves, sin BOM, sin las `SMTP_*` legacy): `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` **existen pero están vacías**; `MAIL_FROM` usa el valor de plantilla. En **dev** el backend omite envío/verificación con warning (modo degradado); en **prod falla cerrado** → **no desplegar**. El widget de Turnstile no se renderiza hasta que exista la site key. `.env.prod` conserva 4 `CHANGE_ME` (`POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`).
 
 **Orden de arranque:**
 
 1. `docker info` y `docker compose -f docker-compose.dev.yml ps`.
 2. `curl.exe -s http://localhost:5173/api/health` → `{"ok":true,"db":"up"}`.
-3. **Si el cliente ya dejó las claves en `.env` / `.env.prod`, recrear el contenedor** (el `env_file` se lee al crearlo; un `restart` NO basta):
+3. **Si el cliente ya dejó las claves en `.env` / `.env.prod`, recrear el contenedor** (el `env_file` se lee al crearlo; un `restart` NO basta). Al cambiar `env_file`, Compose recrea también `db`; el volumen nombrado conserva los datos:
    ```bash
    docker compose -f docker-compose.dev.yml up -d --force-recreate api
    ```
@@ -24,7 +24,7 @@
 
 > **No repetir** el smoke test de F1 ni la validación de F2/F3/F5/F6: están hechos y registrados más abajo. Solo revalidar si cambia la infraestructura o llegan las claves.
 
-**Siguiente trabajo**: `/admin/blog` (cierra F6) → `zod` v4 → F7 → F8. Ver *Pendientes*.
+**Siguiente trabajo**: `zod` v4 → F7 → F8. Ver *Pendientes*.
 
 ## Resumen
 
@@ -43,7 +43,7 @@ Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Fronte
 | **F2** API de contacto | ✅ | `POST /api/contactos` con Resend, Zod, rate-limit, honeypot y Turnstile |
 | **F3** Frontend de contacto | ✅ | `lib/api.ts` + `Contact.tsx` funcional con estados, consentimiento y `aria-live` |
 | **F5** 9 landings | ✅ | Estructura + **textos aprobados** aplicados desde `SERVICE_CONTENT` |
-| **F6** Blog opción C | 🟡 **Público listo** | 5 artículos publicados, `GET /api/blog*`, `BlogIndex`/`BlogPost`, `BlogPosting`, sitemap dinámico. **Falta `/admin/blog`** |
+| **F6** Blog opción C | ✅ **Cerrado** | 5 artículos publicados, `GET /api/blog*`, `BlogIndex`/`BlogPost`, `BlogPosting`, sitemap dinámico y **`/admin/blog` + `/api/admin/posts`** (publicación `.md` sin deploy) |
 | **F7** Denuncias | 🟡 Aval concedido | Aviso y retención aprobados; se implementa **al final** |
 | **F8** Cierre/auditoría | ⚪ Pendiente | — |
 
@@ -111,6 +111,39 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 
 > Se actualizaron `.env` y `.env.prod` (gitignorados, sin tocar secretos) con `CONTACT_TO_EMAIL` y `REPORT_TO_EMAIL`, y se recreó el contenedor `api` para que tomara el cambio.
 
+## Implementación F6 — panel de administración (2026-11-21)
+
+### Backend
+
+- `routes/adminPosts.ts` montado en `/api/admin/posts`, con `requireAdmin` en todo el router: `GET /` (listado con `body_md`), `POST /` (`201`, `ON CONFLICT` → `409`), `PUT /:slug` (exige que el `slug` del frontmatter coincida con la ruta; `404` si no existe) y `DELETE /:slug` (borrado definitivo; el sitemap se actualiza solo al consultar `published`).
+- `routes/auth.ts`: `GET /api/admin/session` (protegido, para la guardia del panel) y `POST /api/admin/logout` (limpia la cookie `admin_token`). El JWT es *stateless*: el logout borra la cookie, **no revoca el token** hasta su expiración (8 h).
+- `schemas/post.schema.ts`: Zod para `status` y frontmatter (`title`, `slug` kebab-case, `excerpt`, `author`, `image`, `tags`, `date` como `string` o `Date` de YAML), con normalización de los tipos que devuelve `gray-matter`.
+- `services/markdown.ts`: `stripRawHtml()` elimina HTML crudo y comentarios del cuerpo, preservando bloques de código e inline code. Defensa en profundidad: `BlogPost.tsx` ya sanitiza con `marked` + `DOMPurify` al renderizar.
+- Subida con `multer` (`memoryStorage`, 512 KB, 1 archivo, allowlist MIME + extensión `.md`) o `body_md` por texto; `gray-matter` separa frontmatter y cuerpo; consultas parametrizadas; `published_at` se preserva al republicar.
+- Tests: **14/14** (9 nuevos en `tests/adminPosts.test.js`, sin depender de BD).
+
+### Frontend
+
+- `lib/api.ts`: `ApiError`, `getAdminSession`, `adminLogout`, `getAdminPosts`, `createAdminPost`, `updateAdminPost` y `deleteAdminPost` aislados, con `credentials: 'include'`.
+- `AdminBlog.tsx` sustituye al stub: guardia de sesión (`→ /admin/login` si `401`), listado con estado, **Editar** (reconstruye el `.md` desde las columnas), **Publicar/Despublicar**, **Eliminar** con confirmación inline, formulario con archivo `.md` o textarea, selector `draft/published`, vista previa con `marked` + `DOMPurify` y `aria-live`. `noindex` y sin Header/Footer (como `AdminLogin`).
+- Estilos `.admin__*` en `pages.css` con tokens, responsive 768 px y `prefers-reduced-motion`.
+
+### Validación extremo a extremo (stack dev)
+
+| Comprobación | Resultado |
+|---|---|
+| `GET /api/admin/session` y `/api/admin/posts` sin cookie | `401` |
+| Login real + `GET /api/admin/session` / `GET /api/admin/posts` | `200` / 5 artículos |
+| `POST` multipart `.md` en `draft` | `201`, **no** aparece en `GET /api/blog` |
+| `PUT` a `published` | `200`, `GET /api/blog/:slug` `200`, sitemap **18** `<loc>` |
+| `PUT` con `slug` del frontmatter distinto de la ruta | `400` |
+| `DELETE` | `200`, sitemap de vuelta a **17** `<loc>` |
+| `POST /api/admin/logout` | `200` con `Set-Cookie` de borrado |
+| HTML crudo (`<script>`, `<b>`) en el cuerpo | eliminado; `<b>` dentro de bloque de código **conservado** |
+| Limpieza | 0 artículos de prueba, **5 posts** intactos |
+| `lint` + `build` (Frontend) / `build` + `test` (Backend) | ✅ / ✅ 14/14 |
+| `docker compose … config -q` (dev y prod) | ✅ |
+
 ## Borradores
 
 `borradores/` se conserva como registro de lo aprobado: `README.md`, `landings.md`, `blog/*.md`, `aviso-confidencialidad.md`. Ya no son «pendientes de aprobación»: están aplicados. Ver `borradores/README.md`.
@@ -134,12 +167,11 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 ## Pendientes
 
 1. **Claves externas** (no bloquean el código, sí el envío real): crear cuenta Resend, verificar `sfttransportes.com` en DNS (SPF/DKIM/DMARC), obtener `RESEND_API_KEY`; crear widget Turnstile y obtener `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`. Ponerlas en `.env` / `.env.prod`, **nunca versionadas ni por chat**. Avisar a quien administre los buzones M365 de `serfletar.com` para que permita el remitente externo.
-2. **`/admin/blog`** (F6 restante): `POST/PUT/DELETE /api/admin/posts` con `multer` + `gray-matter` + sanitización y panel de subida `.md` → publicación sin deploy.
-3. **`zod` v4**: único `high` restante. Migrar con cuidado: v4 cambia `parsed.error.flatten()` (usado en `routes/auth.ts` y `contactos.ts`). **No `audit fix --force`**.
-4. **F7**: implementar aviso, anonimato, radicado y retención por **anonimización** (`denuncia_eventos.denuncia_id` tiene `ON DELETE RESTRICT` y trigger inmutable → no se puede borrar la fila). Detalle en `borradores/aviso-confidencialidad.md`.
-5. **Redes sociales** del footer.
-6. **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD, `MAIL_FROM` y el flip del logo.
-7. **F8**: auditoría SEO/a11y, backup+restore probado, prerender (decisión), documentación y smoke test final.
+2. **`zod` v4**: único `high` restante. Migrar con cuidado: v4 cambia `parsed.error.flatten()` (usado en `routes/auth.ts`, `routes/contactos.ts` y `routes/adminPosts.ts`). **No `audit fix --force`**.
+3. **F7**: implementar aviso, anonimato, radicado y retención por **anonimización** (`denuncia_eventos.denuncia_id` tiene `ON DELETE RESTRICT` y trigger inmutable → no se puede borrar la fila). Detalle en `borradores/aviso-confidencialidad.md`.
+4. **Redes sociales** del footer.
+5. **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD, `MAIL_FROM` y el flip del logo.
+6. **F8**: auditoría SEO/a11y, backup+restore probado, prerender (decisión), documentación y smoke test final.
 
 ## Comandos
 
@@ -172,7 +204,6 @@ docker compose -f docker-compose.prod.yml up --build -d
 ## Siguiente paso recomendado
 
 1. Aportar las **claves de Resend y Turnstile** y verificar el DNS → el formulario envía correos de verdad (criterio F2 «llega el correo»).
-2. Implementar **`/admin/blog`** para cerrar F6.
-3. Migrar **`zod` a v4** con tests.
-4. **F7** al final con el aval ya concedido.
-5. **F8**: auditoría, backups, prerender, documentación y smoke test final.
+2. Migrar **`zod` a v4** con tests.
+3. **F7** al final con el aval ya concedido.
+4. **F8**: auditoría, backups, prerender, documentación y smoke test final.

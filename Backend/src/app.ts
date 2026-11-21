@@ -9,6 +9,7 @@ import { configRouter } from './routes/config.js';
 import { contactosRouter } from './routes/contactos.js';
 import { blogRouter } from './routes/blog.js';
 import { authRouter } from './routes/auth.js';
+import { adminPostsRouter } from './routes/adminPosts.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -26,6 +27,7 @@ export function createApp() {
   app.use('/api/config', configRouter);
   app.use('/api/contactos', contactosRouter);
   app.use('/api/blog', blogRouter);
+  app.use('/api/admin/posts', adminPostsRouter);
   app.use('/api/admin', authRouter);
 
   app.use((_req, res) => {

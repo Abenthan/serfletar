@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { pool } from '../db/pool.js';
-import { signToken } from '../middleware/auth.js';
+import { requireAdmin, signToken } from '../middleware/auth.js';
 import { env } from '../config/env.js';
 import { asyncHandler, HttpError } from '../middleware/errorHandler.js';
 
@@ -60,3 +60,17 @@ authRouter.post(
     res.json({ ok: true });
   }),
 );
+
+authRouter.get('/session', requireAdmin, (_req, res) => {
+  res.json({ ok: true });
+});
+
+authRouter.post('/logout', (_req, res) => {
+  res.clearCookie('admin_token', {
+    httpOnly: true,
+    secure: env.COOKIE_SECURE === 'true',
+    sameSite: 'strict',
+    path: '/',
+  });
+  res.json({ ok: true });
+});

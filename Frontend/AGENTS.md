@@ -11,7 +11,7 @@ Sitio corporativo multipágina de **Serfletar S.A.S.** (transporte de carga terr
 - **Diseño**: **`diseño.md`** (raíz) es la **norma obligatoria** para landings, `/nosotros` y blog. `agents.md` también lo exige.
 - **Contenido aprobado**: `SERVICE_CONTENT` (9 landings) y los 5 artículos de `DB/seeds/blog/` están aprobados y aplicados. `borradores/` es solo el registro de lo aprobado.
 - **Rebranding**: `serfletar.com` y `sfttransportes.com` son la misma empresa; Serfletar → **SFT**. Explica el flip del logo y el dominio de envío.
-- **Estado**: F1, F4, compose, **F2, F3, F5 y F6 público** implementados. `npm run lint` y `npm run build` pasan. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+- **Estado**: F1, F4, compose, **F2, F3, F5 y F6 (público + `/admin/blog`)** implementados. `npm run lint` y `npm run build` pasan. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
 > ⚠️ **Deuda ortográfica**: `siteData.ts` y `Contact.tsx` están corregidos, pero quedan textos sin acentos en `Hero.tsx` (`Logistica`), `About.tsx` (`Logistica`), `Header.tsx` (`Menu de navegacion`), `WhyChooseUs`, `Coverage`, `Services`, `CTA` y `Footer`. Al editar un componente, corrígelos y muévelos a `siteData.ts`.
 
@@ -60,8 +60,8 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/pages/Nosotros.tsx` — reutiliza `About` + `Cta`, `useSeo`, JSON-LD `Organization`.
 - `src/pages/ServiceLanding.tsx` — 9 rutas reales: `SERVICE_CONTENT`, `useSeo` por ruta, `Service` + `BreadcrumbList`, otros servicios, `Cta`, `Contact`. Slug inválido → «Servicio no encontrado» con `noindex`.
 - `src/pages/BlogIndex.tsx` / `BlogPost.tsx` — consumen `GET /api/blog*`; tarjetas, `BlogPosting`, Markdown con **`marked` + `DOMPurify`** (sanitizado).
-- `src/pages/` — además `AdminLogin` (funcional), `NotFound`, `PlaceholderPage` y los **stubs** `Denuncias` y `AdminBlog`. Estilos compartidos en `pages.css`.
-- `src/lib/api.ts` — `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost` **aislados**; cambiar endpoint/proveedor no toca componentes.
+- `src/pages/` — además `AdminBlog` y `AdminLogin` (funcionales), `NotFound`, `PlaceholderPage` y el **stub** `Denuncias`. Estilos compartidos en `pages.css`.
+- `src/lib/api.ts` — `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost` y las funciones admin (`getAdminSession`, `adminLogout`, `getAdminPosts`, `createAdminPost`, `updateAdminPost`, `deleteAdminPost`) **aisladas**; cambiar endpoint/proveedor no toca componentes. `ApiError` conserva el `status` para redirigir al login en un `401`.
 - `src/lib/anchors.ts` — `homeAnchor()`: `#x` → `/#x`, deja intactas las rutas absolutas.
 - `src/lib/seo.ts` — `useSeo()` y `organizationJsonLd` (con `email`, sin teléfono). El `<script id="seo-jsonld">` de `index.html` se actualiza por ruta.
 - `src/index.css` — **solo** `@import './styles/global.css';`.
@@ -82,7 +82,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 - Express + TS por capas, Zod en fronteras, `pino`, `helmet`, `cors`, `cookie-parser`, error handler centralizado.
 - **Auth compartida**: `admin_users` + JWT en cookie `httpOnly` `admin_token`, `requireAdmin`, `POST /api/admin/login`.
-- Endpoints: `GET /api/health`, `GET /api/config` (site key pública de Turnstile), `POST /api/contactos`, `GET /api/blog`, `GET /api/blog/:slug`, `GET /sitemap.xml` (17 URLs), `POST /api/admin/login`. **Pendientes**: `/api/admin/posts`, `/api/denuncias`, resto de `/api/admin/*`.
+- Endpoints: `GET /api/health`, `GET /api/config` (site key pública de Turnstile), `POST /api/contactos`, `GET /api/blog`, `GET /api/blog/:slug`, `GET /sitemap.xml` (17 URLs), `POST /api/admin/login`, `GET /api/admin/session`, `POST /api/admin/logout` y `GET/POST/PUT/DELETE /api/admin/posts` (protegidos con `requireAdmin`). **Pendientes**: `/api/denuncias` y resto de `/api/admin/*` (F7).
 - `POST /api/contactos`: Zod, rate-limit, honeypot, Turnstile, `ip_hash`, consentimiento con timestamp y correo por **Resend** (un solo remitente `no-reply@sfttransportes.com`; `CONTACT_TO_EMAIL=comercial@serfletar.com`, `REPORT_TO_EMAIL=victor.vasquez@serfletar.com`). Sin claves, en dev omite con warning y en prod **falla cerrado**.
 - `DB/` solo SQL: `001_init.sql`, `DB/seeds/blog/*.md` (**5 artículos publicados**), backups. Datos en vivo en volúmenes Docker.
 - `npm run seed:blog` excluye `README.md` y es idempotente.
@@ -135,9 +135,9 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 ### Estado actual / pendientes
 
-- **Stubs**: `Denuncias` y `AdminBlog` usan `PlaceholderPage`. `Nosotros`, `ServiceLanding`, `BlogIndex`, `BlogPost`, `AdminLogin` son reales.
+- **Stubs**: `Denuncias` usa `PlaceholderPage`. `Nosotros`, `ServiceLanding`, `BlogIndex`, `BlogPost`, `AdminLogin` y `AdminBlog` son reales.
 - **Claves externas pendientes**: `RESEND_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` y verificación DNS de `sfttransportes.com` (SPF/DKIM/DMARC). Sin ellas, dev omite envío/verificación con warning; **prod falla cerrado**.
-- **`/admin/blog`** (F6) y **F7 denuncias** sin implementar.
+- **F7 denuncias** sin implementar.
 - **Redes sociales**: 4 enlaces `href="#"`, pendientes.
 - **Satrack**: fuera del alcance actual.
 - **Deuda ortográfica** residual; corregir al tocar cada componente.

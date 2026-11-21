@@ -66,3 +66,89 @@ export async function getBlogPost(slug: string): Promise<BlogPostDetail> {
   }
   return body.post;
 }
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export type AdminPost = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  body_md: string;
+  author: string;
+  image: string | null;
+  tags: string[];
+  status: 'draft' | 'published';
+  published_at: string | null;
+  updated_at: string;
+};
+
+export type AdminPostPayload = {
+  body_md: string;
+  status: 'draft' | 'published';
+  file?: File;
+};
+
+async function readErrorMessage(response: Response): Promise<string> {
+  const body = (await response.json().catch(() => null)) as { message?: string } | null;
+  return body?.message ?? 'No se pudo completar la operación';
+}
+
+async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, { credentials: 'include', ...init });
+  if (!response.ok) throw new ApiError(response.status, await readErrorMessage(response));
+  return (await response.json()) as T;
+}
+
+export async function getAdminSession(): Promise<boolean> {
+  const response = await fetch('/api/admin/session', { credentials: 'include' });
+  return response.ok;
+}
+
+export async function adminLogout(): Promise<void> {
+  await adminRequest<{ ok: boolean }>('/api/admin/logout', { method: 'POST' });
+}
+
+export async function getAdminPosts(): Promise<AdminPost[]> {
+  const body = await adminRequest<{ posts: AdminPost[] }>('/api/admin/posts');
+  return body.posts;
+}
+
+function buildPostForm(payload: AdminPostPayload): FormData {
+  const form = new FormData();
+  form.append('status', payload.status);
+  if (payload.file) form.append('file', payload.file);
+  else form.append('body_md', payload.body_md);
+  return form;
+}
+
+export async function createAdminPost(payload: AdminPostPayload): Promise<AdminPost> {
+  const body = await adminRequest<{ post: AdminPost }>('/api/admin/posts', {
+    method: 'POST',
+    body: buildPostForm(payload),
+  });
+  return body.post;
+}
+
+export async function updateAdminPost(
+  slug: string,
+  payload: AdminPostPayload,
+): Promise<AdminPost> {
+  const body = await adminRequest<{ post: AdminPost }>(
+    `/api/admin/posts/${encodeURIComponent(slug)}`,
+    { method: 'PUT', body: buildPostForm(payload) },
+  );
+  return body.post;
+}
+
+export async function deleteAdminPost(slug: string): Promise<void> {
+  await adminRequest<{ ok: boolean }>(`/api/admin/posts/${encodeURIComponent(slug)}`, {
+    method: 'DELETE',
+  });
+}

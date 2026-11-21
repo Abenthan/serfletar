@@ -88,7 +88,7 @@ Comprobaciones: `:8086/api/health` → `{"ok":true,"db":"up"}`; `:5432` inaccesi
 - Auth compartida reusada por F6/F7; migrador propio con `schema_migrations`.
 - Tests `node --test`: **5/5**.
 
-**Pendiente**: `/api/admin/posts` (F6 admin), `/api/denuncias` y resto de `/api/admin/*` (F7).
+**Pendiente**: `/api/denuncias` y resto de `/api/admin/*` (F7). F6 ya expone `/api/admin/posts` (`GET/POST/PUT/DELETE` con `requireAdmin`), `GET /api/admin/session` y `POST /api/admin/logout`.
 
 Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME, adjuntos fuera del webroot, **sanitizar Markdown**, no loguear contenido sensible (IP en hash).
 
@@ -107,7 +107,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 
 - Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`.
 - `Home.tsx`: `Hero → Services → WhyChooseUs → Coverage → Cta → Contact`.
-- `lib/api.ts`: `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost` (aislados, plan §6).
+- `lib/api.ts`: `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost` y las funciones admin del blog (aisladas, plan §6).
 - `Contact.tsx`: **formulario funcional** con estados `idle|sending|success|error`, `aria-live`, consentimiento, `servicio_slug` oculto, honeypot y Turnstile dinámico.
 - `ServiceLanding.tsx`: usa `SERVICE_CONTENT` (9 textos aprobados), `useSeo` por ruta, JSON-LD `Service` + `BreadcrumbList`.
 - `BlogIndex`/`BlogPost`: consumen la API, `useSeo` y `BlogPosting`; Markdown con **`marked` + `DOMPurify`** (sanitizado).
@@ -126,13 +126,13 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 | **F2** API de contacto | ✅ |
 | **F3** Frontend de contacto | ✅ |
 | **F5** 9 landings | ✅ (textos aprobados) |
-| **F6** Blog | 🟡 Público listo; **falta `/admin/blog`** |
+| **F6** Blog | ✅ | Público + `/admin/blog` (publicación `.md` sin deploy) |
 | **F7** Denuncias | 🟡 Aval concedido, sin implementar |
 | **F8** Cierre | ⚪ |
 
 **Decisiones F0**: dominio `serfletar.com`; `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com`; **Turnstile sí**; redes pendientes; aval legal concedido.
 
-**Orden recomendado**: claves Resend/Turnstile + DNS → `/admin/blog` → `zod` v4 → F7 → F8.
+**Orden recomendado**: claves Resend/Turnstile + DNS → `zod` v4 → F7 → F8.
 
 ## 9. Trampas conocidas
 
@@ -143,7 +143,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 - En imagen prod no hay `tsx`: `node dist/db/*.js`.
 - En dev `:3000` expuesto: `X-Forwarded-For` falsificado puede evadir rate-limit (solo dev).
 - SPA: `<title>` estático hasta `useSeo`; prerender en F8.
-- **`Denuncias.tsx` y `AdminBlog` siguen siendo stubs**; `Nosotros`, `ServiceLanding`, `BlogIndex`, `BlogPost`, `AdminLogin` son reales.
+- **`Denuncias.tsx` sigue siendo un stub**; `Nosotros`, `ServiceLanding`, `BlogIndex`, `BlogPost`, `AdminLogin` y `AdminBlog` son reales.
 - Los 4 enlaces de redes del footer son `href="#"`.
 - Deuda ortográfica residual en `Hero.tsx`, `About.tsx`, `Header.tsx` y otras secciones; corregir al tocar cada componente.
 - `Frontend/src/assets/*` y `public/icons.svg` sin usar.

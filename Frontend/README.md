@@ -24,7 +24,7 @@ Toda la información editable está en `src/data/siteData.ts` (`SERVICE_CONTENT`
 7. Contacto (formulario funcional + correo + WhatsApp)
 8. Footer
 
-Páginas propias: `/nosotros`, 9 landings `/servicios/<slug>`, `/blog` y `/blog/<slug>`. `Denuncias` y `AdminBlog` siguen siendo stubs navegables.
+Páginas propias: `/nosotros`, 9 landings `/servicios/<slug>`, `/blog`, `/blog/<slug>` y el panel `/admin/blog`. `Denuncias` sigue siendo un stub navegable.
 
 > `Nosotros` y `Tracking` se retiraron del home: la primera pasó a `/nosotros` y la segunda queda fuera del alcance actual (Satrack próximamente).
 
@@ -39,6 +39,8 @@ Monorepo con tres raíces: `Frontend/` (este proyecto), `Backend/` (API Express 
 | `GET /api/blog*` | ✅ solo `published` |
 | `BlogIndex` / `BlogPost` | ✅ `useSeo`, `BlogPosting`, Markdown sanitizado (`marked` + `DOMPurify`) |
 | `GET /sitemap.xml` | ✅ 17 URLs (incluye los 5 artículos) |
+| `/api/admin/posts` + `GET /api/admin/session` | ✅ `requireAdmin`, `multer` + `gray-matter` + Zod, HTML crudo eliminado |
+| `AdminBlog` | ✅ guardia de sesión, listado, edición, `draft/published`, borrado y vista previa |
 
 ## Diseño
 
@@ -96,7 +98,6 @@ docker compose -f docker-compose.prod.yml up --build -d
 ## Pendientes
 
 - Crear cuenta **Resend**, verificar `sfttransportes.com` en DNS (SPF/DKIM/DMARC) y obtener `RESEND_API_KEY`; crear el widget **Turnstile** y obtener `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`. Ponerlas en `.env` / `.env.prod` (**nunca versionadas ni por chat**) y avisar al administrador M365 de `serfletar.com` para que permita el remitente externo.
-- Implementar **`/admin/blog`** (publicación de `.md` sin deploy) para cerrar F6.
 - Migrar **`zod` a v4** (único `high` de `npm audit`; v4 cambia `parsed.error.flatten()`).
 - **F7 denuncias** al final, con el aviso ya aprobado.
 - **Redes sociales** reales del footer (hoy `href="#"`).
