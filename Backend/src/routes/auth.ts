@@ -27,7 +27,7 @@ authRouter.post(
   asyncHandler(async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
-      throw new HttpError(400, 'Datos de acceso invalidos', parsed.error.flatten());
+      throw new HttpError(400, 'Datos de acceso invalidos', z.flattenError(parsed.error));
     }
 
     const result = await pool.query<{

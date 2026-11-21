@@ -5,7 +5,7 @@
 
 ## Reanudación — primera comprobación de la próxima sesión
 
-**Estado guardado**: rama `main`, último commit `c745bf6` (el acta anterior citaba `c49a049`). Hay **cambios sin commitear** de F6 (`/admin/blog`) y de esta documentación; aún no se ha creado el commit de la fase. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+**Estado guardado**: working tree limpio, rama `main`. F6 commiteado en `b60d06b`; la migración a `zod` v4 queda en el commit siguiente (ver `git log -3`). Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
 **Entorno vivo**: stack **dev** (`serfletar-dev`) con 3 contenedores `Up` (`db` healthy). Vite `:5173`, API `:3000`, Postgres `:5432`. Volumen `pgdata_dev` con **5 artículos publicados, 1 admin y 0 contactos**. El stack prod está **bajado**; su volumen `pgdata` se conserva. `docker compose -f … config -q` valida en dev y prod.
 
@@ -24,7 +24,7 @@
 
 > **No repetir** el smoke test de F1 ni la validación de F2/F3/F5/F6: están hechos y registrados más abajo. Solo revalidar si cambia la infraestructura o llegan las claves.
 
-**Siguiente trabajo**: `zod` v4 → F7 → F8. Ver *Pendientes*.
+**Siguiente trabajo**: F7 → F8. Ver *Pendientes*.
 
 ## Resumen
 
@@ -144,6 +144,18 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 | `lint` + `build` (Frontend) / `build` + `test` (Backend) | ✅ / ✅ 14/14 |
 | `docker compose … config -q` (dev y prod) | ✅ |
 
+## Migración a `zod` v4 (2026-11-21)
+
+- **`zod@4.6.7`** instalado de forma deliberada (`npm install zod@^4.6.7`), **sin** `npm audit fix --force`. `npm audit` y `npm audit --omit=dev` → **0 vulnerabilidades** (era 1 `high` por `<4.6.6`).
+- v4 elimina `ZodError.prototype.flatten()`: los tres usos (`routes/auth.ts`, `routes/contactos.ts` y `routes/adminPosts.ts`) pasan a **`z.flattenError(error)`**, que conserva el mismo shape `{ formErrors, fieldErrors }` en las respuestas `400`.
+- `z.string().email()` y `z.string().url()` siguen funcionando (marcados como *deprecated* en v4); `tsc` compila sin cambios adicionales.
+- Tests **14/14** y E2E en dev con la versión nueva: `400` con `fieldErrors` (sin `500`), login, sesión, alta/publicación/borrado de posts y sitemap 17 ↔ 18.
+- ⚠️ **Trampa operativa**: en dev `api` usa un volumen anónimo para `/app/node_modules`. Recrear el contenedor con `--build` **no** renueva ese volumen, así que el runtime seguía con `zod@3` y `z.flattenError` lanzaba `TypeError` → `500`. Tras cambiar dependencias hay que usar:
+  ```bash
+  docker compose -f docker-compose.dev.yml up -d --build --force-recreate --renew-anon-volumes api
+  ```
+  Verificado con `docker exec serfletar-api-dev node -e "console.log(require('zod/package.json').version)"` → `4.6.7`.
+
 ## Borradores
 
 `borradores/` se conserva como registro de lo aprobado: `README.md`, `landings.md`, `blog/*.md`, `aviso-confidencialidad.md`. Ya no son «pendientes de aprobación»: están aplicados. Ver `borradores/README.md`.
@@ -167,11 +179,10 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 ## Pendientes
 
 1. **Claves externas** (no bloquean el código, sí el envío real): crear cuenta Resend, verificar `sfttransportes.com` en DNS (SPF/DKIM/DMARC), obtener `RESEND_API_KEY`; crear widget Turnstile y obtener `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`. Ponerlas en `.env` / `.env.prod`, **nunca versionadas ni por chat**. Avisar a quien administre los buzones M365 de `serfletar.com` para que permita el remitente externo.
-2. **`zod` v4**: único `high` restante. Migrar con cuidado: v4 cambia `parsed.error.flatten()` (usado en `routes/auth.ts`, `routes/contactos.ts` y `routes/adminPosts.ts`). **No `audit fix --force`**.
-3. **F7**: implementar aviso, anonimato, radicado y retención por **anonimización** (`denuncia_eventos.denuncia_id` tiene `ON DELETE RESTRICT` y trigger inmutable → no se puede borrar la fila). Detalle en `borradores/aviso-confidencialidad.md`.
-4. **Redes sociales** del footer.
-5. **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD, `MAIL_FROM` y el flip del logo.
-6. **F8**: auditoría SEO/a11y, backup+restore probado, prerender (decisión), documentación y smoke test final.
+2. **F7**: implementar aviso, anonimato, radicado y retención por **anonimización** (`denuncia_eventos.denuncia_id` tiene `ON DELETE RESTRICT` y trigger inmutable → no se puede borrar la fila). Detalle en `borradores/aviso-confidencialidad.md`.
+3. **Redes sociales** del footer.
+4. **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD, `MAIL_FROM` y el flip del logo.
+5. **F8**: auditoría SEO/a11y, backup+restore probado, prerender (decisión), documentación y smoke test final.
 
 ## Comandos
 
@@ -196,6 +207,7 @@ docker compose -f docker-compose.prod.yml up --build -d
 - En **desarrollo**, sin claves de Resend/Turnstile el backend **omite envío y verificación con warning**; en **producción falla cerrado** (no se puede desplegar sin ellas).
 - En dev `server.ts` no falla si las migraciones fallan y `/api/health` hace solo `SELECT 1`: verificar `schema_migrations`.
 - En la imagen prod no hay `tsx`: usar `node dist/db/*.js`.
+- En dev, `/app/node_modules` es un **volumen anónimo**: al cambiar dependencias hay que reconstruir con `--renew-anon-volumes` o el contenedor conserva la versión anterior (ver sección de `zod` v4).
 - En dev `:3000` expuesto: con `trust proxy: 1`, un `X-Forwarded-For` falsificado puede evadir el rate-limit (solo dev).
 - SPA: `<title>` estático hasta `useSeo`; prerender en F8.
 - `DB/` solo SQL; volúmenes `pgdata_dev` / `pgdata`; migrador propio con `schema_migrations`.
@@ -204,6 +216,5 @@ docker compose -f docker-compose.prod.yml up --build -d
 ## Siguiente paso recomendado
 
 1. Aportar las **claves de Resend y Turnstile** y verificar el DNS → el formulario envía correos de verdad (criterio F2 «llega el correo»).
-2. Migrar **`zod` a v4** con tests.
-3. **F7** al final con el aval ya concedido.
-4. **F8**: auditoría, backups, prerender, documentación y smoke test final.
+2. **F7** al final con el aval ya concedido.
+3. **F8**: auditoría, backups, prerender, documentación y smoke test final.

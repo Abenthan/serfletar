@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
+import { z } from 'zod';
 import { pool } from '../db/pool.js';
 import { env } from '../config/env.js';
 import { contactoSchema } from '../schemas/contacto.schema.js';
@@ -23,7 +24,7 @@ contactosRouter.post(
   asyncHandler(async (req, res) => {
     const parsed = contactoSchema.safeParse(req.body);
     if (!parsed.success) {
-      throw new HttpError(400, 'Datos de contacto invalidos', parsed.error.flatten());
+      throw new HttpError(400, 'Datos de contacto invalidos', z.flattenError(parsed.error));
     }
     const data = parsed.data;
 

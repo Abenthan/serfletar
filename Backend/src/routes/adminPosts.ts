@@ -2,6 +2,7 @@ import path from 'node:path';
 import { Router, type Request, type RequestHandler } from 'express';
 import multer from 'multer';
 import matter from 'gray-matter';
+import { z } from 'zod';
 import { pool } from '../db/pool.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { asyncHandler, HttpError } from '../middleware/errorHandler.js';
@@ -111,7 +112,7 @@ function parsePostRequest(req: Request): ParsedPost {
     normalizeFrontmatter(parsedMatter.data as Record<string, unknown>),
   );
   if (!frontmatter.success) {
-    throw new HttpError(400, 'Frontmatter del articulo invalido', frontmatter.error.flatten());
+    throw new HttpError(400, 'Frontmatter del articulo invalido', z.flattenError(frontmatter.error));
   }
 
   const data = frontmatter.data;

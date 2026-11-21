@@ -98,7 +98,6 @@ docker compose -f docker-compose.prod.yml up --build -d
 ## Pendientes
 
 - Crear cuenta **Resend**, verificar `sfttransportes.com` en DNS (SPF/DKIM/DMARC) y obtener `RESEND_API_KEY`; crear el widget **Turnstile** y obtener `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`. Ponerlas en `.env` / `.env.prod` (**nunca versionadas ni por chat**) y avisar al administrador M365 de `serfletar.com` para que permita el remitente externo.
-- Migrar **`zod` a v4** (único `high` de `npm audit`; v4 cambia `parsed.error.flatten()`).
 - **F7 denuncias** al final, con el aviso ya aprobado.
 - **Redes sociales** reales del footer (hoy `href="#"`).
 - **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD y `MAIL_FROM`.

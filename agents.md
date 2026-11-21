@@ -41,7 +41,7 @@ Rediseño del sitio de **Serfletar S.A.S.** (transporte de carga y logística, C
 - Nombres de código en inglés; texto visible en español.
 - **F7 siempre al final** y detrás del aval legal (ya concedido).
 - Antes de cerrar: `lint`+`build` frontend; `build`+`test` backend; `docker compose config` si se toca un compose.
-- **No `npm audit fix --force`**: queda 1 high en `zod` (<4.6.6) cuyo arreglo es un major con breaking changes.
+- **`zod` v4 (≥4.6.6) instalado**: `npm audit` limpio. No usar `npm audit fix --force`; las migraciones con breaking changes se hacen de forma deliberada.
 
 ## 4. Comandos
 
@@ -56,6 +56,9 @@ npm run seed:blog
 # Raíz, SIEMPRE con -f
 docker compose -f docker-compose.dev.yml up --build -d --wait
 docker compose -f docker-compose.prod.yml up --build -d
+
+# Tras cambiar dependencias del backend: renueva el volumen anonimo /app/node_modules
+docker compose -f docker-compose.dev.yml up -d --build --force-recreate --renew-anon-volumes api
 ```
 
 Comprobaciones: `:8086/api/health` → `{"ok":true,"db":"up"}`; `:5432` inaccesible en prod; Vite `:5173` en dev.
@@ -132,13 +135,13 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 
 **Decisiones F0**: dominio `serfletar.com`; `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com`; **Turnstile sí**; redes pendientes; aval legal concedido.
 
-**Orden recomendado**: claves Resend/Turnstile + DNS → `zod` v4 → F7 → F8.
+**Orden recomendado**: claves Resend/Turnstile + DNS → F7 → F8.
 
 ## 9. Trampas conocidas
 
 - **Claves aún no configuradas**: sin `RESEND_API_KEY` ni `TURNSTILE_SECRET_KEY`, en dev se omite envío/verificación con warning; **en prod falla cerrado**. Hay que verificar `sfttransportes.com` (SPF/DKIM/DMARC) y avisar al admin M365 de `serfletar.com` para que permita el remitente externo.
 - `.env.prod` sigue con `CHANGE_ME` y `COOKIE_SECURE=true`: no desplegar sin sustituirlos y servir HTTPS.
-- **`npm audit`: 1 high** (`zod <4.6.6`). v4 cambia `parsed.error.flatten()` (`routes/auth.ts`, `routes/contactos.ts`). No `audit fix --force`.
+- **`npm audit`: 0 vulnerabilidades**. En dev, si cambia una dependencia hay que reconstruir con `--renew-anon-volumes`: el volumen anónimo de `/app/node_modules` conserva la versión anterior y provoca errores en runtime.
 - En dev `server.ts` no falla si migraciones fallan y `/api/health` hace solo `SELECT 1`: verificar `schema_migrations`.
 - En imagen prod no hay `tsx`: `node dist/db/*.js`.
 - En dev `:3000` expuesto: `X-Forwarded-For` falsificado puede evadir rate-limit (solo dev).
