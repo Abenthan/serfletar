@@ -89,7 +89,7 @@ Comprobaciones: `:8086/api/health` → `{"ok":true,"db":"up"}`; `:5432` inaccesi
 - **Sin `nodemailer`**: Resend por `fetch` a `https://api.resend.com/emails`. `services/mailer.ts` y `services/turnstile.ts` **omiten con warning en desarrollo si faltan claves y fallan cerrado en producción**.
 - `env.ts`: `CONTACT_TO_EMAIL`, `REPORT_TO_EMAIL`, `MAIL_FROM`, `RESEND_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
 - Auth compartida reusada por F6/F7; migrador propio con `schema_migrations`.
-- Tests `node --test`: **5/5**.
+- Tests `node --test`: **14/14** (`health.test.js`, `contacto.test.js`, `adminPosts.test.js`).
 
 **Pendiente**: `/api/denuncias` y resto de `/api/admin/*` (F7). F6 ya expone `/api/admin/posts` (`GET/POST/PUT/DELETE` con `requireAdmin`), `GET /api/admin/session` y `POST /api/admin/logout`.
 
@@ -129,7 +129,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 | **F2** API de contacto | ✅ |
 | **F3** Frontend de contacto | ✅ |
 | **F5** 9 landings | ✅ (textos aprobados) |
-| **F6** Blog | ✅ | Público + `/admin/blog` (publicación `.md` sin deploy) |
+| **F6** Blog | ✅ Público + `/admin/blog` (publicación `.md` sin deploy) |
 | **F7** Denuncias | 🟡 Aval concedido, sin implementar |
 | **F8** Cierre | ⚪ |
 

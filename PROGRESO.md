@@ -1,11 +1,13 @@
 # Progreso del proyecto — Serfletar
 
-> Acta de estado · 2026-11-21 (revisión: **cierre de F6 con `/admin/blog`**; antes smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
+> Acta de estado · 2026-11-21 (revisión: **cierre de F6 con `/admin/blog` y migración a `zod` v4.6.7**; antes smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
 > Antes de tocar código: `agents.md`, **`diseño.md` (norma obligatoria)**, `Frontend/AGENTS.md`, `borradores/README.md` y `C:\Users\Usuario\.opencode\plan\plan.md` (plan canónico único).
 
 ## Reanudación — primera comprobación de la próxima sesión
 
-**Estado guardado**: working tree limpio, rama `main`. F6 commiteado en `b60d06b`; la migración a `zod` v4 queda en el commit siguiente (ver `git log -3`). Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+**Estado guardado**: working tree **limpio**, rama `main`. Últimos commits: `34474a7` (`zod` v4.6.7 + `z.flattenError`, audit limpio), `b60d06b` (F6 `/admin/blog`), `c745bf6` (acta anterior). `origin` existe (`https://github.com/Abenthan/serfletar.git`) pero **`main` no está sincronizado** (`git status -sb` muestra los commits pendientes) → **no se ha hecho push**; decidirlo al reanudar. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+
+**Validación ya hecha (no repetir)**: `lint` + `build` frontend ✅ · `build` + `test` backend ✅ **14/14** · `npm audit` y `--omit=dev` ✅ **0 vulnerabilidades** · `docker compose … config -q` dev/prod ✅ · `health` ✅ · sitemap **17** `<loc>` · E2E de `/admin/blog` y de `zod` v4 dentro del contenedor ✅. El `api` dev corre con `zod@4.6.7`; si cambian dependencias, usar `--renew-anon-volumes` (`agents.md` §4).
 
 **Entorno vivo**: stack **dev** (`serfletar-dev`) con 3 contenedores `Up` (`db` healthy). Vite `:5173`, API `:3000`, Postgres `:5432`. Volumen `pgdata_dev` con **5 artículos publicados, 1 admin y 0 contactos**. El stack prod está **bajado**; su volumen `pgdata` se conserva. `docker compose -f … config -q` valida en dev y prod.
 
@@ -22,7 +24,7 @@
 4. Comprobar `GET /api/config` → debe devolver la site key, y hacer un `POST /api/contactos` real para verificar que **llega el correo** a `comercial@serfletar.com` (criterio F2 pendiente de cerrar). Borrar después el registro de prueba.
 5. Si las claves siguen sin estar, seguir en modo degradado y avanzar con código que no dependa de ellas.
 
-> **No repetir** el smoke test de F1 ni la validación de F2/F3/F5/F6: están hechos y registrados más abajo. Solo revalidar si cambia la infraestructura o llegan las claves.
+> **No repetir** el smoke test de F1, la validación de F2/F3/F5/F6 ni la migración a `zod` v4: están hechas y registradas más abajo. Solo revalidar si cambia la infraestructura o llegan las claves.
 
 **Siguiente trabajo**: F7 → F8. Ver *Pendientes*.
 
