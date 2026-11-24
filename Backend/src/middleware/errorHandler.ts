@@ -15,8 +15,14 @@ export class HttpError extends Error {
   }
 }
 
+function clientErrorStatus(error: unknown): number | null {
+  if (typeof error !== 'object' || error === null || !('statusCode' in error)) return null;
+  const value = Number((error as { statusCode: unknown }).statusCode);
+  return Number.isInteger(value) && value >= 400 && value < 500 ? value : null;
+}
+
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-  const status = error instanceof HttpError ? error.status : 500;
+  const status = error instanceof HttpError ? error.status : (clientErrorStatus(error) ?? 500);
   if (status >= 500) logger.error({ error }, 'error no controlado');
   res.status(status).json({
     error: status >= 500 ? 'internal_error' : 'bad_request',

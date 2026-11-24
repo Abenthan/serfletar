@@ -7,8 +7,12 @@ Este directorio contiene **solo SQL y scripts**. Los datos en vivo de PostgreSQL
 | Ruta | Qué es |
 |---|---|
 | `migrations/001_init.sql` | Esquema inicial: `schema_migrations`, `admin_users`, `contactos`, `denuncias`, `denuncia_eventos`, `denuncia_adjuntos`, `posts` |
+| `migrations/002_denuncias.sql` | Secuencia del radicado, columnas de contacto/consentimiento/retención en `denuncias` e índices (F7) |
+| `migrations/003_blog_media.sql` | Tabla `blog_media` (biblioteca de imágenes) y columna `posts.image_alt` (B1) |
 | `seeds/blog/*.md` | Artículos iniciales del blog (frontmatter + Markdown). Formato en `seeds/blog/README.md` |
 | `backup/backup.sh` · `restore.sh` | `pg_dump` / `pg_restore` contra el contenedor `db` |
+
+Los **adjuntos de denuncias** no viven aquí: van al volumen nombrado `denuncia_adjuntos_dev` / `denuncia_adjuntos`, montado en `/app/storage/denuncias` del servicio `api` (fuera del webroot). Las **imágenes del blog** van a `blog_media_dev` / `blog_media`, montado en `/app/storage/blog-media`, y se sirven por `GET /media/<clave>` (la tabla `blog_media` guarda metadatos). En ejecución local sin Docker se usa `Backend/storage/` (gitignorado) para ambos. Ambos volúmenes deben incluirse en el backup/restore de F8.
 
 ## Migraciones
 
@@ -29,11 +33,14 @@ npm run migrate
 
 ```bash
 cd Backend
-npm run create:admin   # crea/actualiza el usuario admin desde .env
-npm run seed:blog      # importa los .md de DB/seeds/blog a la tabla posts
+npm run create:admin           # crea/actualiza el usuario admin desde .env
+npm run seed:blog              # importa los .md de DB/seeds/blog a la tabla posts
+npm run retention:denuncias    # anonimiza denuncias cerradas hace 12 meses (F7)
 ```
 
-Los scripts viven en `Backend/src/db/` porque necesitan `pg`, `bcryptjs` y `gray-matter` de las dependencias de la API.
+En producción no hay `tsx`: ejecutar `node dist/db/anonymizeExpired.js`. Los scripts viven en `Backend/src/db/` porque necesitan `pg`, `bcryptjs` y `gray-matter` de las dependencias de la API.
+
+> ⚠️ `denuncia_eventos` es inmutable (`ON DELETE RESTRICT` + trigger): la retención **anonimiza** la fila de `denuncias`, borra `denuncia_adjuntos` y sus ficheros, y conserva la auditoría sin datos personales. Ver `borradores/aviso-confidencialidad.md`.
 
 ## Backups
 

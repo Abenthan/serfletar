@@ -8,6 +8,7 @@ import BlogPost from './pages/BlogPost';
 import Denuncias from './pages/Denuncias';
 import AdminLogin from './pages/AdminLogin';
 import AdminBlog from './pages/AdminBlog';
+import AdminDenuncias from './pages/AdminDenuncias';
 import NotFound from './pages/NotFound';
 
 function ScrollManager() {
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="/denuncias" element={<Denuncias />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/blog" element={<AdminBlog />} />
+        <Route path="/admin/denuncias" element={<AdminDenuncias />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

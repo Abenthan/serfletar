@@ -7,9 +7,14 @@ import { healthRouter } from './routes/health.js';
 import { sitemapRouter } from './routes/sitemap.js';
 import { configRouter } from './routes/config.js';
 import { contactosRouter } from './routes/contactos.js';
+import { denunciasRouter } from './routes/denuncias.js';
 import { blogRouter } from './routes/blog.js';
+import { mediaRouter } from './routes/media.js';
 import { authRouter } from './routes/auth.js';
 import { adminPostsRouter } from './routes/adminPosts.js';
+import { adminMediaRouter } from './routes/adminMedia.js';
+import { adminDenunciasRouter } from './routes/adminDenuncias.js';
+import { adminContactosRouter } from './routes/adminContactos.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -26,8 +31,13 @@ export function createApp() {
   app.use('/sitemap.xml', sitemapRouter);
   app.use('/api/config', configRouter);
   app.use('/api/contactos', contactosRouter);
+  app.use('/api/denuncias', denunciasRouter);
   app.use('/api/blog', blogRouter);
+  app.use('/media', mediaRouter);
   app.use('/api/admin/posts', adminPostsRouter);
+  app.use('/api/admin/media', adminMediaRouter);
+  app.use('/api/admin/denuncias', adminDenunciasRouter);
+  app.use('/api/admin/contactos', adminContactosRouter);
   app.use('/api/admin', authRouter);
 
   app.use((_req, res) => {

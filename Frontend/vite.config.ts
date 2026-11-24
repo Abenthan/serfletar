@@ -10,6 +10,7 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': apiProxy,
+      '/media': apiProxy,
       '/sitemap.xml': apiProxy,
     },
   },

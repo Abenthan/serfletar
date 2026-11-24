@@ -15,7 +15,7 @@ export const requireAdmin: RequestHandler = (req, res, next) => {
     return;
   }
   try {
-    jwt.verify(token, env.JWT_SECRET) as AdminPayload;
+    res.locals.admin = jwt.verify(token, env.JWT_SECRET) as AdminPayload;
     next();
   } catch {
     res.status(401).json({ error: 'unauthorized', message: 'Sesion invalida o expirada' });

@@ -39,7 +39,7 @@ Rediseño del sitio de **Serfletar S.A.S.** (transporte de carga y logística, C
 - **No añadir comentarios al código** salvo que se pida.
 - **Secrets**: `.env.example` es la única plantilla versionada; `.env`/`.env.prod` gitignorados. Nunca commitear ni pedir claves por chat.
 - Nombres de código en inglés; texto visible en español.
-- **F7 siempre al final** y detrás del aval legal (ya concedido).
+- **F7 se implementó al final** y detrás del aval legal (ya concedido); queda pendiente la revisión final de jurídica antes de activar el canal en producción.
 - Antes de cerrar: `lint`+`build` frontend; `build`+`test` backend; `docker compose config` si se toca un compose.
 - **`zod` v4 (≥4.6.6) instalado**: `npm audit` limpio. No usar `npm audit fix --force`; las migraciones con breaking changes se hacen de forma deliberada.
 
@@ -52,13 +52,16 @@ npm ci && npm run lint && npm run build
 # Backend/
 npm ci && npm run build && npm test
 npm run seed:blog
+npm run retention:denuncias   # en prod: node dist/db/anonymizeExpired.js
 
 # Raíz, SIEMPRE con -f
 docker compose -f docker-compose.dev.yml up --build -d --wait
 docker compose -f docker-compose.prod.yml up --build -d
 
-# Tras cambiar dependencias del backend: renueva el volumen anonimo /app/node_modules
-docker compose -f docker-compose.dev.yml up -d --build --force-recreate --renew-anon-volumes api
+# Tras cambiar dependencias de CUALQUIER servicio (frontend o backend):
+# renueva los volumenes anonimos /app/node_modules o el contenedor conserva la version anterior
+docker compose -f docker-compose.dev.yml up -d --build --force-recreate --renew-anon-volumes
+# Si solo cambio un servicio, se puede acotar: ... --renew-anon-volumes frontend | api
 ```
 
 Comprobaciones: `:8086/api/health` → `{"ok":true,"db":"up"}`; `:5432` inaccesible en prod; Vite `:5173` en dev.
@@ -81,46 +84,57 @@ Comprobaciones: `:8086/api/health` → `{"ok":true,"db":"up"}`; `:5432` inaccesi
 - Zod en fronteras, consultas parametrizadas, `asyncHandler` + `HttpError`, `errorHandler` `{ error, message, details }`.
 - `app.ts` monta `app.set('trust proxy', 1)` (**no quitar**), helmet, cors(`SITE_URL`), `express.json({limit:'100kb'})`, cookie-parser y:
   - `GET /api/health`
-  - `GET /sitemap.xml` → 17 URLs (`/`, `/nosotros`, `/blog`, 9 servicios, 5 posts); consulta `posts` y **tolera fallo de BD**
+  - `GET /sitemap.xml` → **13 rutas fijas + N artículos publicados** (18 con los 5 aprobados); consulta `posts` y **tolera fallo de BD**
+  - `GET /media/:key` → imagen del blog (público, caché inmutable); **no** bajo `/api/` porque `robots.txt` lo bloquea
   - `GET /api/config` → `{ turnstileSiteKey }` (solo clave pública)
   - `POST /api/contactos` → Zod + rate-limit(10/15 min) + honeypot + Turnstile + `INSERT` (`ip_hash` SHA-256, consentimiento con timestamp) + Resend → `201 {ok,id}`
+  - `POST /api/denuncias` → Zod + rate-limit + honeypot + Turnstile + radicado `DEN-AAAA-000000` + hasta 3 adjuntos (2 MB, allowlist MIME + magic bytes) + correo **solo con metadatos** → `201 {ok,radicado}`
+  - `GET /api/denuncias/:radicado` → solo estado y fechas
   - `GET /api/blog`, `GET /api/blog/:slug` → solo `published`
   - `POST /api/admin/login` → JWT cookie `admin_token` (8 h, `requireAdmin`)
+  - `/api/admin/posts`, `/api/admin/media`, `/api/admin/denuncias`, `/api/admin/contactos` → protegidos con `requireAdmin`
 - **Sin `nodemailer`**: Resend por `fetch` a `https://api.resend.com/emails`. `services/mailer.ts` y `services/turnstile.ts` **omiten con warning en desarrollo si faltan claves y fallan cerrado en producción**.
-- `env.ts`: `CONTACT_TO_EMAIL`, `REPORT_TO_EMAIL`, `MAIL_FROM`, `RESEND_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
-- Auth compartida reusada por F6/F7; migrador propio con `schema_migrations`.
-- Tests `node --test`: **14/14** (`health.test.js`, `contacto.test.js`, `adminPosts.test.js`).
+- `env.ts`: `CONTACT_TO_EMAIL`, `REPORT_TO_EMAIL`, `MAIL_FROM`, `DENUNCIAS_STORAGE_DIR`, `BLOG_MEDIA_DIR`, `RESEND_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
+- Auth compartida reusada por F6/F7; `requireAdmin` deja el payload en `res.locals.admin`; migrador propio con `schema_migrations`.
+- Tests `node --test`: **37/37** (`health.test.js`, `contacto.test.js`, `adminPosts.test.js`, `denuncias.test.js`, `blogMedia.test.js`, `markdown.test.js`).
+- Retención: `npm run retention:denuncias` (prod: `node dist/db/anonymizeExpired.js`) anonimiza casos cerrados hace 12 meses.
 
-**Pendiente**: `/api/denuncias` y resto de `/api/admin/*` (F7). F6 ya expone `/api/admin/posts` (`GET/POST/PUT/DELETE` con `requireAdmin`), `GET /api/admin/session` y `POST /api/admin/logout`.
-
-Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME, adjuntos fuera del webroot, **sanitizar Markdown**, no loguear contenido sensible (IP en hash).
+Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME, adjuntos fuera del webroot, **sanitizar Markdown**, no loguear contenido sensible (IP en hash). **`denuncia_eventos` es inmutable**: la retención se hace por anonimización, no borrando la fila.
 
 ## 6. DB (`DB/`)
 
 - Solo SQL; datos en volúmenes Docker.
 - `001_init.sql`: `schema_migrations`, `admin_users`, `contactos`, `denuncias`, `denuncia_eventos` (**inmutable**), `denuncia_adjuntos`, `posts`.
+- `002_denuncias.sql`: secuencia `denuncia_radicado_seq`, columnas de contacto/consentimiento/retención en `denuncias` e índices.
+- `003_blog_media.sql`: tabla `blog_media` (biblioteca global de imágenes) y columna `posts.image_alt`.
 - `posts`: `slug` PK, `status draft|published`, `body_md`. **5 artículos publicados** desde `DB/seeds/blog/*.md` (`seed:blog` → `count: 5`).
 - `seedBlog.ts` excluye `README.md` y cuenta solo procesados.
-- ⚠️ `denuncia_eventos.denuncia_id` tiene `ON DELETE RESTRICT` → retención de denuncias por **anonimización**, no borrado. Ver `borradores/aviso-confidencialidad.md`.
+- ⚠️ `denuncia_eventos.denuncia_id` tiene `ON DELETE RESTRICT` y trigger inmutable → retención de denuncias por **anonimización**, no borrado. Ver `borradores/aviso-confidencialidad.md`.
+- Adjuntos en volúmenes `denuncia_adjuntos_dev` / `denuncia_adjuntos` (`/app/storage/denuncias`) e imágenes del blog en `blog_media_dev` / `blog_media` (`/app/storage/blog-media`), fuera del webroot. Ambos deben entrar en el backup/restore de F8.
 - `backup/*.sh` aceptan `COMPOSE_FILE`; probar restore en F8.
 
 ## 7. Frontend (`Frontend/`)
 
 > **`diseño.md` es la norma**. Convenciones en `Frontend/AGENTS.md`.
 
-- Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`.
+- Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`; admin y 404 con `noindex`.
 - `Home.tsx`: `Hero → Services → WhyChooseUs → Coverage → Cta → Contact`.
-- `lib/api.ts`: `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost` y las funciones admin del blog (aisladas, plan §6).
+- `lib/api.ts`: `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost`, `submitReport`, `getReportStatus` y las funciones admin del blog y de denuncias (aisladas, plan §6).
+- `lib/turnstile.ts`: hook compartido por `Contact.tsx` y `Denuncias.tsx`.
 - `Contact.tsx`: **formulario funcional** con estados `idle|sending|success|error`, `aria-live`, consentimiento, `servicio_slug` oculto, honeypot y Turnstile dinámico.
+- `Denuncias.tsx`: aviso aprobado, anonimato, adjuntos, radicado, consulta de estado y `aria-live`.
+- `AdminDenuncias.tsx`: panel con filtro, detalle, descarga de evidencias, cambio de estado, anonimización y contactos.
 - `ServiceLanding.tsx`: usa `SERVICE_CONTENT` (9 textos aprobados), `useSeo` por ruta, JSON-LD `Service` + `BreadcrumbList`.
-- `BlogIndex`/`BlogPost`: consumen la API, `useSeo` y `BlogPosting`; Markdown con **`marked` + `DOMPurify`** (sanitizado).
+- `BlogIndex`/`BlogPost`: diseño editorial de revista (masthead, destacado, hero de portada o variante tipográfica, rail, capitular, figuras con pie, relacionados); `useSeo` y `BlogPosting` con imagen absoluta; `BlogCard` compartido.
+- `lib/markdown.ts`: renderer de `Marked` → `<figure>/<figcaption>` y `DOMPurify` con allowlist de `src` (`/media/<clave>`), sin `srcset`.
+- `AdminBlog.tsx`: biblioteca de imágenes (`/api/admin/media`), inserción en el `.md`, selector de portada y `image_alt`.
 - Enlaces internos `<Link to={homeAnchor()}>`; externos `rel="noopener noreferrer"`. Nunca `<a href="#...">`.
 - `useSeo()` por ruta; `noindex` en admin/404. `index.html` con meta de fallback.
 - `siteData.ts` fuente; `variables.css` tokens (`#EF7B21`); CSS BEM-ish; default export.
 - `nginx.conf`: `try_files`, `proxy_pass /api/` y `/sitemap.xml`, headers, gzip.
 - `pages.css`: estilos de landings, formulario y blog, con `prefers-reduced-motion`.
 
-## 8. Estado y fases (2026-11-20)
+## 8. Estado y fases (2026-11-23)
 
 | Fase | Estado |
 |---|---|
@@ -130,23 +144,27 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 | **F3** Frontend de contacto | ✅ |
 | **F5** 9 landings | ✅ (textos aprobados) |
 | **F6** Blog | ✅ Público + `/admin/blog` (publicación `.md` sin deploy) |
-| **F7** Denuncias | 🟡 Aval concedido, sin implementar |
+| **F7** Denuncias | ✅ Radicado, anonimato, adjuntos, panel admin, auditoría y retención |
+| **B0–B4** Blog editorial | ✅ Diseño de revista + biblioteca de imágenes `/media/` sin deploy; **B5 (imágenes reales) pendiente del cliente** |
 | **F8** Cierre | ⚪ |
 
 **Decisiones F0**: dominio `serfletar.com`; `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com`; **Turnstile sí**; redes pendientes; aval legal concedido.
 
-**Orden recomendado**: claves Resend/Turnstile + DNS → F7 → F8.
+**Decisiones B0**: imágenes por volumen + `GET /media/<clave>` (no `/api/` por `robots.txt`), biblioteca global reutilizable, diseño de revista con degradación tipográfica sin portada, sin placeholders.
+
+**Orden recomendado**: claves Resend/Turnstile + DNS → revisión de jurídica → imágenes reales (B5) → F8.
 
 ## 9. Trampas conocidas
 
 - **Claves aún no configuradas**: sin `RESEND_API_KEY` ni `TURNSTILE_SECRET_KEY`, en dev se omite envío/verificación con warning; **en prod falla cerrado**. Hay que verificar `sfttransportes.com` (SPF/DKIM/DMARC) y avisar al admin M365 de `serfletar.com` para que permita el remitente externo.
 - `.env.prod` sigue con `CHANGE_ME` y `COOKIE_SECURE=true`: no desplegar sin sustituirlos y servir HTTPS.
-- **`npm audit`: 0 vulnerabilidades**. En dev, si cambia una dependencia hay que reconstruir con `--renew-anon-volumes`: el volumen anónimo de `/app/node_modules` conserva la versión anterior y provoca errores en runtime.
-- En dev `server.ts` no falla si migraciones fallan y `/api/health` hace solo `SELECT 1`: verificar `schema_migrations`.
+- **`npm audit --omit=dev`: 0 vulnerabilidades** en Frontend y Backend. El `npm audit` completo del frontend reporta 13 avisos **solo en devDependencies** (resolver en F8 con `npm audit fix`, sin `--force`). En dev, si cambia una dependencia hay que reconstruir con `--renew-anon-volumes`: el volumen anónimo de `/app/node_modules` conserva la versión anterior y provoca errores en runtime.
+- En dev `server.ts` no falla si migraciones fallan y `/api/health` hace solo `SELECT 1`: verificar `schema_migrations` (`001_init.sql`, `002_denuncias.sql` y `003_blog_media.sql`).
 - En imagen prod no hay `tsx`: `node dist/db/*.js`.
 - En dev `:3000` expuesto: `X-Forwarded-For` falsificado puede evadir rate-limit (solo dev).
 - SPA: `<title>` estático hasta `useSeo`; prerender en F8.
-- **`Denuncias.tsx` sigue siendo un stub**; `Nosotros`, `ServiceLanding`, `BlogIndex`, `BlogPost`, `AdminLogin` y `AdminBlog` son reales.
+- **Retención de denuncias**: no borrar filas de `denuncias` ni de `denuncia_eventos`; usar `POST /api/admin/denuncias/:id/anonimizar` o `npm run retention:denuncias`.
+- **Imágenes del blog**: servir siempre por `/media/` (no `/api/`, que `robots.txt` bloquea); el borrado de `blog_media` devuelve `409` si un artículo referencia la clave. El sitemap es **13 rutas fijas + N publicados**: el número de `<loc>` cambia al publicar/despublicar.
 - Los 4 enlaces de redes del footer son `href="#"`.
 - Deuda ortográfica residual en `Hero.tsx`, `About.tsx`, `Header.tsx` y otras secciones; corregir al tocar cada componente.
 - `Frontend/src/assets/*` y `public/icons.svg` sin usar.

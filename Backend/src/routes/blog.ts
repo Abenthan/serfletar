@@ -9,6 +9,7 @@ type PostRow = {
   body_md?: string;
   author: string;
   image: string | null;
+  image_alt: string;
   tags: string[];
   published_at: Date | null;
   updated_at: Date;
@@ -20,7 +21,7 @@ blogRouter.get(
   '/',
   asyncHandler(async (_req, res) => {
     const result = await pool.query<PostRow>(
-      `SELECT slug, title, excerpt, author, image, tags, published_at, updated_at
+      `SELECT slug, title, excerpt, author, image, image_alt, tags, published_at, updated_at
          FROM posts
         WHERE status = 'published'
         ORDER BY published_at DESC NULLS LAST`,
@@ -33,7 +34,7 @@ blogRouter.get(
   '/:slug',
   asyncHandler(async (req, res) => {
     const result = await pool.query<PostRow>(
-      `SELECT slug, title, excerpt, body_md, author, image, tags, published_at, updated_at
+      `SELECT slug, title, excerpt, body_md, author, image, image_alt, tags, published_at, updated_at
          FROM posts
         WHERE slug = $1 AND status = 'published'`,
       [req.params.slug],

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
 import Header from '../components/Header/Header';
 import Footer from '../components/Footer/Footer';
+import BlogCard from '../components/BlogCard/BlogCard';
+import Cta from '../components/CTA/CTA';
 import { BLOG } from '../data/siteData';
-import { getBlogPost, type BlogPostDetail } from '../lib/api';
+import { getBlogPost, getBlogPosts, type BlogPostDetail, type BlogPostSummary } from '../lib/api';
+import { renderMarkdown } from '../lib/markdown';
 import { useSeo } from '../lib/seo';
 import './pages.css';
 
@@ -21,11 +22,21 @@ function formatDate(value: string | null): string {
   });
 }
 
+function absoluteImage(image: string | null): string {
+  if (!image) return '';
+  if (/^https?:\/\//.test(image)) return image;
+  return `${SITE_URL}${image.startsWith('/') ? '' : '/'}${image}`;
+}
+
 export default function BlogPost() {
   const { slug } = useParams();
   const [post, setPost] = useState<BlogPostDetail | null>(null);
+  const [related, setRelated] = useState<BlogPostSummary[]>([]);
   const [state, setState] = useState<LoadState>(slug ? 'loading' : 'error');
   const path = `/blog/${slug ?? ''}`;
+
+  const coverUrl = post?.image ?? '';
+  const coverAbsolute = absoluteImage(post?.image ?? null);
 
   const jsonLd = post
     ? {
@@ -38,7 +49,7 @@ export default function BlogPost() {
         author: { '@type': 'Organization', name: post.author || 'Serfletar' },
         publisher: { '@type': 'Organization', name: 'Serfletar S.A.S.' },
         mainEntityOfPage: `${SITE_URL}${path}`,
-        ...(post.image ? { image: post.image } : {}),
+        ...(coverAbsolute ? { image: coverAbsolute } : {}),
       }
     : null;
 
@@ -47,7 +58,7 @@ export default function BlogPost() {
     description: post?.excerpt ?? BLOG.indexDescription,
     path,
     type: 'article',
-    image: post?.image ?? undefined,
+    image: coverAbsolute || undefined,
     noindex: state === 'error',
     jsonLd,
   });
@@ -62,41 +73,104 @@ export default function BlogPost() {
       .catch(() => setState('error'));
   }, [slug]);
 
-  const html = useMemo(() => {
-    if (!post) return '';
-    return DOMPurify.sanitize(String(marked.parse(post.body_md, { async: false })));
+  useEffect(() => {
+    if (!post) return;
+    getBlogPosts()
+      .then((result) => {
+        const others = result.filter((item) => item.slug !== post.slug);
+        const shared = others.filter((item) =>
+          item.tags.some((tag) => post.tags.includes(tag)),
+        );
+        const rest = others.filter((item) => !shared.includes(item));
+        setRelated([...shared, ...rest].slice(0, 3));
+      })
+      .catch(() => setRelated([]));
   }, [post]);
+
+  const html = useMemo(() => (post ? renderMarkdown(post.body_md) : ''), [post]);
 
   return (
     <>
       <Header />
-      <main className="page-shell">
-        <div className="container blog-post">
-          <Link to="/blog" className="blog-post__back">
-            ← {BLOG.backText}
-          </Link>
+      <main className="page-main">
+        {state === 'loading' ? (
+          <div className="container blog-post__missing">
+            <p className="blog__status">{BLOG.loadingText}</p>
+          </div>
+        ) : null}
 
-          {state === 'loading' ? <p className="blog__status">{BLOG.loadingText}</p> : null}
-          {state === 'error' ? (
-            <div className="blog-post__missing">
-              <h1 className="section-title">{BLOG.notFoundTitle}</h1>
-              <p className="section-subtitle">{BLOG.notFoundDescription}</p>
-            </div>
-          ) : null}
+        {state === 'error' ? (
+          <div className="container blog-post__missing">
+            <h1 className="section-title">{BLOG.notFoundTitle}</h1>
+            <p className="section-subtitle">{BLOG.notFoundDescription}</p>
+          </div>
+        ) : null}
 
-          {state === 'ready' && post ? (
-            <article>
-              <span className="section-label">Blog</span>
-              <h1 className="blog-post__title">{post.title}</h1>
-              <div className="blog-post__meta">
-                <span>{post.author || 'Equipo Serfletar'}</span>
-                <span>{formatDate(post.published_at)}</span>
+        {state === 'ready' && post ? (
+          <>
+            <section className={`post-hero ${coverUrl ? 'post-hero--cover' : ''}`}>
+              {coverUrl ? (
+                <img
+                  className="post-hero__img"
+                  src={coverUrl}
+                  alt={post.image_alt || post.title}
+                  fetchPriority="high"
+                />
+              ) : null}
+              <div className="post-hero__overlay" aria-hidden="true" />
+              <div className="container post-hero__inner">
+                <span className="section-label">{BLOG.postLabel}</span>
+                <h1 className="post-hero__title">{post.title}</h1>
+                {post.excerpt ? <p className="post-hero__lead">{post.excerpt}</p> : null}
+                <div className="post-hero__byline">
+                  <span>{post.author || 'Equipo Serfletar'}</span>
+                  <span>{formatDate(post.published_at)}</span>
+                </div>
               </div>
-              {post.excerpt ? <p className="blog-post__excerpt">{post.excerpt}</p> : null}
-              <div className="blog-post__body" dangerouslySetInnerHTML={{ __html: html }} />
+            </section>
+
+            <article className="container post-article">
+              <aside className="post-rail" aria-label={BLOG.tagsLabel}>
+                <p className="post-rail__label">{BLOG.tagsLabel}</p>
+                {post.tags.length > 0 ? (
+                  <ul className="post-rail__tags">
+                    {post.tags.map((tag) => (
+                      <li key={tag} className="post-rail__tag">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="post-rail__empty">—</p>
+                )}
+                <Link to="/blog" className="post-rail__back">
+                  ← {BLOG.backText}
+                </Link>
+              </aside>
+              <div
+                className="blog-post__body post-body"
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
             </article>
-          ) : null}
-        </div>
+
+            {related.length > 0 ? (
+              <section className="post-related" aria-labelledby="post-related-title">
+                <div className="container">
+                  <h2 id="post-related-title" className="post-related__title">
+                    {BLOG.relatedTitle}
+                  </h2>
+                  <ul className="blog__grid">
+                    {related.map((item) => (
+                      <BlogCard key={item.slug} post={item} />
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            ) : null}
+
+            <Cta />
+          </>
+        ) : null}
       </main>
       <Footer />
     </>

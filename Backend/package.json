@@ -13,6 +13,7 @@
     "migrate": "tsx src/db/migrate.ts",
     "create:admin": "tsx src/db/createAdmin.ts",
     "seed:blog": "tsx src/db/seedBlog.ts",
+    "retention:denuncias": "tsx src/db/anonymizeExpired.ts",
     "test": "npm run build && node --test tests/*.test.js"
   },
   "dependencies": {

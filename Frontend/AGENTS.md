@@ -11,7 +11,7 @@ Sitio corporativo multipágina de **Serfletar S.A.S.** (transporte de carga terr
 - **Diseño**: **`diseño.md`** (raíz) es la **norma obligatoria** para landings, `/nosotros` y blog. `agents.md` también lo exige.
 - **Contenido aprobado**: `SERVICE_CONTENT` (9 landings) y los 5 artículos de `DB/seeds/blog/` están aprobados y aplicados. `borradores/` es solo el registro de lo aprobado.
 - **Rebranding**: `serfletar.com` y `sfttransportes.com` son la misma empresa; Serfletar → **SFT**. Explica el flip del logo y el dominio de envío.
-- **Estado**: F1, F4, compose, **F2, F3, F5 y F6 (público + `/admin/blog`)** implementados. `npm run lint` y `npm run build` pasan. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+- **Estado**: F1, F4, compose, **F2, F3, F5, F6 (público + `/admin/blog`) y F7 (denuncias + `/admin/denuncias`)** implementados. `npm run lint` y `npm run build` pasan. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
 > ⚠️ **Deuda ortográfica**: `siteData.ts` y `Contact.tsx` están corregidos, pero quedan textos sin acentos en `Hero.tsx` (`Logistica`), `About.tsx` (`Logistica`), `Header.tsx` (`Menu de navegacion`), `WhyChooseUs`, `Coverage`, `Services`, `CTA` y `Footer`. Al editar un componente, corrígelos y muévelos a `siteData.ts`.
 
@@ -27,7 +27,7 @@ npm run lint      # eslint . (flat config, ignora dist/)
 npm run preview
 ```
 
-Backend, **desde `Backend/`**: `npm ci`, `npm run build`, `npm test`, `npm run dev`, `npm run migrate`, `npm run create:admin`, `npm run seed:blog`.
+Backend, **desde `Backend/`**: `npm ci`, `npm run build`, `npm test`, `npm run dev`, `npm run migrate`, `npm run create:admin`, `npm run seed:blog`, `npm run retention:denuncias`.
 
 Siempre `npm run lint` + `npm run build` tras tocar el frontend y `npm run build` + `npm test` tras tocar el backend.
 
@@ -50,41 +50,46 @@ docker compose -f docker-compose.prod.yml up --build -d
 
 En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera de Docker `vite.config.ts` usa `http://localhost:3000`. Bind mounts con volúmenes anónimos para `/app/node_modules` y `CHOKIDAR_USEPOLLING=true` (Windows).
 
+> ⚠️ **Volumen anónimo de `node_modules`**: si aparece `Failed to resolve import "dompurify"` (o `marked`, `react`, etc.) en Vite dentro del contenedor, el volumen está desactualizado aunque la imagen tenga el paquete. Renovarlo con `docker compose -f docker-compose.dev.yml up -d --force-recreate --renew-anon-volumes --wait`. Aplica igual que en el backend tras cambiar dependencias.
+
 `.env.example` es la plantilla tracked; `.env`/`.env.prod` están gitignorados. **Sustituir todos los `CHANGE_ME` de `.env.prod` y servir HTTPS antes de desplegar**; añadir además `RESEND_API_KEY` y las claves de Turnstile. Los scripts `DB/backup/*.sh` aceptan `COMPOSE_FILE`.
 
 ## Estructura
 
 - `src/main.tsx` — `createRoot` + `StrictMode`; importa `index.css`.
-- `src/App.tsx` — `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `*`.
+- `src/App.tsx` — `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`.
 - `src/pages/Home.tsx` — `Header → main(Hero, Services, WhyChooseUs, Coverage, Cta, Contact) → Footer`. Sin `About` ni `Tracking`.
 - `src/pages/Nosotros.tsx` — reutiliza `About` + `Cta`, `useSeo`, JSON-LD `Organization`.
 - `src/pages/ServiceLanding.tsx` — 9 rutas reales: `SERVICE_CONTENT`, `useSeo` por ruta, `Service` + `BreadcrumbList`, otros servicios, `Cta`, `Contact`. Slug inválido → «Servicio no encontrado» con `noindex`.
-- `src/pages/BlogIndex.tsx` / `BlogPost.tsx` — consumen `GET /api/blog*`; tarjetas, `BlogPosting`, Markdown con **`marked` + `DOMPurify`** (sanitizado).
-- `src/pages/` — además `AdminBlog` y `AdminLogin` (funcionales), `NotFound`, `PlaceholderPage` y el **stub** `Denuncias`. Estilos compartidos en `pages.css`.
-- `src/lib/api.ts` — `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost` y las funciones admin (`getAdminSession`, `adminLogout`, `getAdminPosts`, `createAdminPost`, `updateAdminPost`, `deleteAdminPost`) **aisladas**; cambiar endpoint/proveedor no toca componentes. `ApiError` conserva el `status` para redirigir al login en un `401`.
+- `src/pages/BlogIndex.tsx` / `BlogPost.tsx` — diseño editorial de revista: *masthead*, artículo destacado, hero de portada (o variante tipográfica sin imagen), rail lateral, capitular, figuras con pie, citas y relacionados. Consumen `GET /api/blog*`, `useSeo` y `BlogPosting` con imagen absoluta.
+- `src/components/BlogCard/BlogCard.tsx` — tarjeta compartida por el índice y los relacionados, con portada opcional.
+- `src/lib/markdown.ts` — `renderMarkdown()` y `stripFrontmatter()`; renderer de `Marked` que produce `<figure>/<figcaption>` y `DOMPurify` con allowlist de `src` (`/media/<clave>`) y sin `srcset`. Reusado por `BlogPost.tsx` y la vista previa de `AdminBlog.tsx`.
+- `src/pages/` — además `AdminBlog`, `AdminDenuncias` y `AdminLogin` (funcionales), `NotFound` y `PlaceholderPage`. `Denuncias` ya es la página real. Estilos compartidos en `pages.css`.
+- `src/lib/api.ts` — `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost`, `submitReport`, `getReportStatus`, funciones admin del blog y de denuncias (`getAdminSession`, `adminLogout`, `getAdminPosts`, `createAdminPost`, `updateAdminPost`, `deleteAdminPost`, `getAdminReports`, `updateAdminReportEstado`, `anonymizeAdminReport`, `adminAttachmentUrl`, `getAdminContacts`) y de medios (`listAdminMedia`, `uploadAdminMedia`, `deleteAdminMedia`) **aisladas**; cambiar endpoint/proveedor no toca componentes. `ApiError` conserva el `status` para redirigir al login en un `401` o mostrar «no encontrado» en un `404`.
+- `src/lib/turnstile.ts` — hook `useTurnstile()` compartido por `Contact.tsx` y `Denuncias.tsx` (site key por `GET /api/config`, script explícito y lectura del token).
 - `src/lib/anchors.ts` — `homeAnchor()`: `#x` → `/#x`, deja intactas las rutas absolutas.
 - `src/lib/seo.ts` — `useSeo()` y `organizationJsonLd` (con `email`, sin teléfono). El `<script id="seo-jsonld">` de `index.html` se actualiza por ruta.
 - `src/index.css` — **solo** `@import './styles/global.css';`.
-- `src/data/siteData.ts` — fuente de contenido: `COMPANY` (sin `phone`), `NAV_LINKS`, `SERVICES`, **`SERVICE_CONTENT`** (9 textos aprobados), `WHY_CHOOSE_US`, cobertura, `ABOUT`, `CTA`, `SERVICE_LANDING`, `NOSOTROS`, `CONTACT`, `BLOG`, `FOOTER`. Cifras confirmadas.
+- `src/data/siteData.ts` — fuente de contenido: `COMPANY` (sin `phone`), `NAV_LINKS`, `SERVICES`, **`SERVICE_CONTENT`** (9 textos aprobados), `WHY_CHOOSE_US`, cobertura, `ABOUT`, `CTA`, `SERVICE_LANDING`, `NOSOTROS`, `CONTACT`, **`DENUNCIAS`** (aviso aprobado y etiquetas), `BLOG`, `FOOTER`. Cifras confirmadas.
 - `src/components/<Sección>/` — 9 secciones con su `.tsx` y `.css` (sin `Tracking/`). **`Contact/Contact.tsx` es funcional**: estados, consentimiento, honeypot, Turnstile, `aria-live`.
 - `src/styles/variables.css` — tokens (`#EF7B21`, Inter, espaciado, sombras, radios, breakpoint 768px).
 - `src/styles/global.css` — Inter, reset, utilidades (`.container`, `.btn*`, `.section-*`).
 - `public/images/` — `logo1.svg` (Serfletar), `logo2.svg` (SFT), `transporte-carga-terrestre-colombia.webp` (Hero).
-- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (17 URLs). Dominio canónico `https://serfletar.com/`.
+- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (18 URLs). Dominio canónico `https://serfletar.com/`.
 - `index.html` — meta de fallback, canonical, JSON-LD `Organization` con `email` y sin teléfono.
 - `eslint.config.js` — flat config, `globalIgnores(['dist'])`.
 - `tsconfig.json` — referencias a `tsconfig.app.json` / `tsconfig.node.json`; `noUnusedLocals`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `jsx: react-jsx` → usar `import type` / `type`.
 - `skills-lock.json` / `.agents/skills/` — 10 skills locales; consultar antes de cambios de UI/SEO.
-- `nginx.conf` — `try_files`, `proxy_pass /api/` y `/sitemap.xml`, headers, gzip.
+- `nginx.conf` — `try_files`, `proxy_pass /api/`, `/media/` y `/sitemap.xml`, headers, gzip. `vite.config.ts` proxía también `/media` en dev.
 - Dependencias de contenido: `marked`, `dompurify`.
 
 ## Backend, DB y blog
 
 - Express + TS por capas, Zod en fronteras, `pino`, `helmet`, `cors`, `cookie-parser`, error handler centralizado.
 - **Auth compartida**: `admin_users` + JWT en cookie `httpOnly` `admin_token`, `requireAdmin`, `POST /api/admin/login`.
-- Endpoints: `GET /api/health`, `GET /api/config` (site key pública de Turnstile), `POST /api/contactos`, `GET /api/blog`, `GET /api/blog/:slug`, `GET /sitemap.xml` (17 URLs), `POST /api/admin/login`, `GET /api/admin/session`, `POST /api/admin/logout` y `GET/POST/PUT/DELETE /api/admin/posts` (protegidos con `requireAdmin`). **Pendientes**: `/api/denuncias` y resto de `/api/admin/*` (F7).
+- Endpoints: `GET /api/health`, `GET /api/config` (site key pública de Turnstile), `POST /api/contactos`, `POST /api/denuncias`, `GET /api/denuncias/:radicado`, `GET /api/blog`, `GET /api/blog/:slug`, `GET /media/:key` (público, caché inmutable), `GET /sitemap.xml` (**13 rutas fijas + N artículos publicados**), `POST /api/admin/login`, `GET /api/admin/session`, `POST /api/admin/logout`, `GET/POST/PUT/DELETE /api/admin/posts`, `GET/POST/DELETE /api/admin/media`, `GET /api/admin/denuncias`, `PATCH /api/admin/denuncias/:id/estado`, `POST /api/admin/denuncias/:id/anonimizar`, `GET /api/admin/denuncias/:id/adjuntos/:key` y `GET /api/admin/contactos` (todos `/api/admin/*` protegidos con `requireAdmin`). Tests backend **37/37**.
 - `POST /api/contactos`: Zod, rate-limit, honeypot, Turnstile, `ip_hash`, consentimiento con timestamp y correo por **Resend** (un solo remitente `no-reply@sfttransportes.com`; `CONTACT_TO_EMAIL=comercial@serfletar.com`, `REPORT_TO_EMAIL=victor.vasquez@serfletar.com`). Sin claves, en dev omite con warning y en prod **falla cerrado**.
-- `DB/` solo SQL: `001_init.sql`, `DB/seeds/blog/*.md` (**5 artículos publicados**), backups. Datos en vivo en volúmenes Docker.
+- `DB/` solo SQL: `001_init.sql`, `002_denuncias.sql`, `003_blog_media.sql`, `DB/seeds/blog/*.md` (**5 artículos aprobados**), backups. Datos en vivo en volúmenes Docker (`pgdata*`, `denuncia_adjuntos*`, `blog_media*`). `posts` tiene `image` e `image_alt`; `blog_media` es la biblioteca global de imágenes.
 - `npm run seed:blog` excluye `README.md` y es idempotente.
 - ⚠️ `denuncia_eventos.denuncia_id` tiene `ON DELETE RESTRICT` → retención por anonimización. Ver `borradores/aviso-confidencialidad.md`.
 
@@ -135,9 +140,10 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 ### Estado actual / pendientes
 
-- **Stubs**: `Denuncias` usa `PlaceholderPage`. `Nosotros`, `ServiceLanding`, `BlogIndex`, `BlogPost`, `AdminLogin` y `AdminBlog` son reales.
-- **Claves externas pendientes**: `RESEND_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` y verificación DNS de `sfttransportes.com` (SPF/DKIM/DMARC). Sin ellas, dev omite envío/verificación con warning; **prod falla cerrado**.
-- **F7 denuncias** sin implementar.
+- **Todas las páginas son reales**; `PlaceholderPage` solo queda para el 404 y usos futuros.
+- **Claves externas pendientes**: `RESEND_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` y verificación DNS de `sfttransportes.com` (SPF/DKIM/DMARC). Sin ellas, dev omite envío/verificación con warning; **prod falla cerrado** para contacto y denuncias.
+- **Revisión final de jurídica** del aviso de confidencialidad antes de activar el canal en producción.
+- **B5 pendiente (cliente)**: aportar imágenes reales WebP sin metadatos, `alt` y pies de foto, y re-subir los 5 artículos con portada desde `/admin/blog`. Hoy el diseño degrada a hero/tarjetas tipográficos; **no usar placeholders**.
 - **Redes sociales**: 4 enlaces `href="#"`, pendientes.
 - **Satrack**: fuera del alcance actual.
 - **Deuda ortográfica** residual; corregir al tocar cada componente.

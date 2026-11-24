@@ -1,7 +1,7 @@
 # Borradores de contenido — Serfletar
 
-> **Estado: APROBADOS POR EL CLIENTE el 2026-11-20 y ya aplicados al proyecto.**
-> Esta carpeta se conserva como registro de lo que se aprobó. El contenido definitivo vive en `siteData.ts` (`SERVICE_CONTENT`), `Frontend/src/pages/ServiceLanding.tsx` y `DB/seeds/blog/`.
+> **Estado: APROBADOS POR EL CLIENTE el 2026-11-20 y ya aplicados al proyecto** (el aviso de confidencialidad se aplicó en F7 el 2026-11-23).
+> Esta carpeta se conserva como registro de lo que se aprobó. El contenido definitivo vive en `siteData.ts` (`SERVICE_CONTENT` y `DENUNCIAS`), `Frontend/src/pages/ServiceLanding.tsx`, `Frontend/src/pages/Denuncias.tsx` y `DB/seeds/blog/`.
 
 ## Qué se aprobó y dónde quedó
 
@@ -9,7 +9,7 @@
 |---|---|
 | `landings.md` (9 textos, tono comercial) | `Frontend/src/data/siteData.ts` → `SERVICE_CONTENT`; consumidos por `ServiceLanding.tsx` |
 | `blog/*.md` (5 artículos) | `DB/seeds/blog/*.md` → importados a `posts` con `npm run seed:blog` (`count: 5`) |
-| `aviso-confidencialidad.md` | Aprobado para F7; pendiente de implementar en `Denuncias.tsx` |
+| `aviso-confidencialidad.md` | `Frontend/src/data/siteData.ts` → `DENUNCIAS.notice`, mostrado en `Denuncias.tsx`; retención por anonimización en `Backend/src/services/denuncias.ts` y `anonymizeExpired.ts` |
 
 ## Reglas que se aplicaron al redactar
 

@@ -1,9 +1,9 @@
 # Aviso de confidencialidad y retención — Canal de denuncias
 
-> **Borrador aprobado para publicar por el cliente el 2026-11-20.**
+> **Borrador aprobado para publicar por el cliente el 2026-11-20 y aplicado en F7 el 2026-11-23.**
 > Responsable designado: **Víctor Vásquez**, coordinador administrativo, `victor.vasquez@serfletar.com`.
 > Autorización de publicación: concedida. Anonimato: permitido.
-> Destino en código: `Frontend/src/pages/Denuncias.tsx` (F7) y `siteData.ts`. Conviene revisión final de jurídica antes de activar en producción.
+> Destino en código: `DENUNCIAS.notice` (`siteData.ts`) → `Frontend/src/pages/Denuncias.tsx`; retención en `Backend/src/services/denuncias.ts` y `Backend/src/db/anonymizeExpired.ts`. Queda la **revisión final de jurídica** antes de activar en producción.
 
 ## Texto del aviso (para el formulario)
 
@@ -37,7 +37,7 @@ Por tanto, la retención **debe implementarse como anonimización**, no como bor
 2. Borrar las filas de `denuncia_adjuntos` y los archivos del almacenamiento.
 3. Conservar `denuncia_eventos` con únicamente `radicado`/`accion`/`fechas` (sin nombres ni contenido sensible en `detalle`).
 
-Si jurídica exige supresión total de la fila, hará falta una **migración nueva** que cambie el `ON DELETE RESTRICT`, con el consecuente debate sobre si conviene permitir borrar auditoría. Decisión pendiente para F7.
+Si jurídica exige supresión total de la fila, hará falta una **migración nueva** que cambie el `ON DELETE RESTRICT`, con el consecuente debate sobre si conviene permitir borrar auditoría. **Decisión aplicada en F7**: se conserva la fila y se anonimiza (`anonimizado_at`), que es lo que permite el esquema actual.
 
 ## Correo de notificación (recomendación de seguridad)
 

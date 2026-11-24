@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import DOMPurify from 'dompurify';
-import { marked } from 'marked';
 import {
   ApiError,
   adminLogout,
   createAdminPost,
+  deleteAdminMedia,
   deleteAdminPost,
   getAdminPosts,
   getAdminSession,
+  listAdminMedia,
   updateAdminPost,
+  uploadAdminMedia,
+  type AdminMediaItem,
   type AdminPost,
 } from '../lib/api';
+import { renderMarkdown } from '../lib/markdown';
 import { useSeo } from '../lib/seo';
 import './pages.css';
 
@@ -29,6 +32,7 @@ function toMarkdown(post: AdminPost): string {
   lines.push(`author: ${JSON.stringify(post.author || 'Equipo Serfletar')}`);
   lines.push(`excerpt: ${JSON.stringify(post.excerpt)}`);
   if (post.image) lines.push(`image: ${JSON.stringify(post.image)}`);
+  if (post.image_alt) lines.push(`image_alt: ${JSON.stringify(post.image_alt)}`);
   if (post.tags.length) {
     lines.push(`tags: [${post.tags.map((tag) => JSON.stringify(tag)).join(', ')}]`);
   }
@@ -36,8 +40,39 @@ function toMarkdown(post: AdminPost): string {
   return lines.join('\n');
 }
 
-function stripFrontmatter(markdown: string): string {
-  return markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+function setFrontmatterValue(markdownText: string, key: string, value: string): string {
+  const match = markdownText.match(/^(---\r?\n)([\s\S]*?)(\r?\n---\r?\n?)([\s\S]*)$/);
+  if (!match) return markdownText;
+  const lines = match[2]
+    .split(/\r?\n/)
+    .filter((line) => !line.startsWith(`${key}:`));
+  if (value) lines.push(`${key}: ${JSON.stringify(value)}`);
+  return `${match[1]}${lines.join('\n')}${match[3]}${match[4]}`;
+}
+
+function applyCover(markdownText: string, coverKey: string, coverAlt: string): string {
+  const withImage = setFrontmatterValue(
+    markdownText,
+    'image',
+    coverKey ? `/media/${coverKey}` : '',
+  );
+  return setFrontmatterValue(withImage, 'image_alt', coverAlt);
+}
+
+function readImageSize(file: File): Promise<{ width: number | null; height: number | null }> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      resolve({ width: image.naturalWidth, height: image.naturalHeight });
+      URL.revokeObjectURL(url);
+    };
+    image.onerror = () => {
+      resolve({ width: null, height: null });
+      URL.revokeObjectURL(url);
+    };
+    image.src = url;
+  });
 }
 
 export default function AdminBlog() {
@@ -62,6 +97,13 @@ export default function AdminBlog() {
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
   const [confirmSlug, setConfirmSlug] = useState<string | null>(null);
 
+  const [mediaItems, setMediaItems] = useState<AdminMediaItem[]>([]);
+  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
+  const [mediaAlts, setMediaAlts] = useState<string[]>([]);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [coverKey, setCoverKey] = useState('');
+  const [coverAlt, setCoverAlt] = useState('');
+
   useEffect(() => {
     let active = true;
     getAdminSession()
@@ -80,6 +122,12 @@ export default function AdminBlog() {
         } catch {
           if (active) setLoadState('error');
         }
+        try {
+          const items = await listAdminMedia();
+          if (active) setMediaItems(items);
+        } catch {
+          if (active) notify('error', 'No se pudo cargar la biblioteca de imágenes.');
+        }
       })
       .catch(() => {
         if (active) setAuth('denied');
@@ -91,8 +139,13 @@ export default function AdminBlog() {
 
   const previewHtml = useMemo(() => {
     if (!showPreview || !bodyText.trim()) return '';
-    return DOMPurify.sanitize(String(marked.parse(stripFrontmatter(bodyText), { async: false })));
+    return renderMarkdown(bodyText);
   }, [showPreview, bodyText]);
+
+  function notify(kind: 'success' | 'error', text: string) {
+    setSaveState(kind);
+    setMessage(text);
+  }
 
   const resetForm = () => {
     setBodyText('');
@@ -100,6 +153,8 @@ export default function AdminBlog() {
     setStatus('draft');
     setEditingSlug(null);
     setShowPreview(false);
+    setCoverKey('');
+    setCoverAlt('');
   };
 
   const showError = (error: unknown) => {
@@ -107,15 +162,13 @@ export default function AdminBlog() {
       navigate('/admin/login', { replace: true });
       return;
     }
-    setSaveState('error');
-    setMessage(error instanceof Error ? error.message : 'No se pudo completar la operación');
+    notify('error', error instanceof Error ? error.message : 'No se pudo completar la operación');
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!file && !bodyText.trim()) {
-      setSaveState('error');
-      setMessage('Adjunta un archivo .md o escribe el contenido del artículo.');
+      notify('error', 'Adjunta un archivo .md o escribe el contenido del artículo.');
       return;
     }
 
@@ -123,15 +176,18 @@ export default function AdminBlog() {
     setSaveState('saving');
     setMessage('');
     try {
-      const payload = { body_md: bodyText, status, ...(file ? { file } : {}) };
+      const payload = {
+        body_md: file ? bodyText : applyCover(bodyText, coverKey, coverAlt),
+        status,
+        ...(file ? { file } : {}),
+      };
       if (wasEditing) await updateAdminPost(wasEditing, payload);
       else await createAdminPost(payload);
 
       setPosts(await getAdminPosts());
       setLoadState('ready');
       resetForm();
-      setSaveState('success');
-      setMessage(wasEditing ? 'Artículo actualizado.' : 'Artículo guardado.');
+      notify('success', wasEditing ? 'Artículo actualizado.' : 'Artículo guardado.');
     } catch (error) {
       showError(error);
     }
@@ -143,6 +199,8 @@ export default function AdminBlog() {
     setFile(null);
     setStatus(post.status);
     setShowPreview(false);
+    setCoverKey(post.image?.startsWith('/media/') ? post.image.slice('/media/'.length) : '');
+    setCoverAlt(post.image_alt ?? '');
     setMessage('');
     setSaveState('idle');
   };
@@ -155,8 +213,7 @@ export default function AdminBlog() {
     try {
       await updateAdminPost(post.slug, { body_md: toMarkdown(post), status: next });
       setPosts(await getAdminPosts());
-      setSaveState('success');
-      setMessage(next === 'published' ? 'Artículo publicado.' : 'Artículo pasado a borrador.');
+      notify('success', next === 'published' ? 'Artículo publicado.' : 'Artículo pasado a borrador.');
     } catch (error) {
       showError(error);
     } finally {
@@ -172,13 +229,63 @@ export default function AdminBlog() {
       setPosts(await getAdminPosts());
       if (editingSlug === slug) resetForm();
       setConfirmSlug(null);
-      setSaveState('success');
-      setMessage('Artículo eliminado.');
+      notify('success', 'Artículo eliminado.');
     } catch (error) {
       showError(error);
     } finally {
       setPendingSlug(null);
     }
+  };
+
+  const handleMediaUpload = async () => {
+    if (mediaFiles.length === 0) return;
+    setMediaBusy(true);
+    setMessage('');
+    try {
+      const metas = await Promise.all(
+        mediaFiles.map(async (item, index) => {
+          const size = await readImageSize(item);
+          return { alt: mediaAlts[index]?.trim() || item.name, ...size };
+        }),
+      );
+      await uploadAdminMedia(mediaFiles, metas);
+      setMediaItems(await listAdminMedia());
+      setMediaFiles([]);
+      setMediaAlts([]);
+      notify('success', 'Imágenes subidas a la biblioteca.');
+    } catch (error) {
+      showError(error);
+    } finally {
+      setMediaBusy(false);
+    }
+  };
+
+  const handleDeleteMedia = async (storageKey: string) => {
+    try {
+      await deleteAdminMedia(storageKey);
+      setMediaItems(await listAdminMedia());
+      if (coverKey === storageKey) {
+        setCoverKey('');
+        setCoverAlt('');
+      }
+      notify('success', 'Imagen eliminada.');
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  const insertMedia = (item: AdminMediaItem) => {
+    const snippet = `![${item.alt || 'Imagen del artículo'}](${item.url})`;
+    setBodyText((current) =>
+      current.trim() ? `${current.trimEnd()}\n\n${snippet}\n` : snippet,
+    );
+    notify('success', 'Imagen insertada al final del artículo.');
+  };
+
+  const selectCover = (storageKey: string) => {
+    setCoverKey(storageKey);
+    const item = mediaItems.find((entry) => entry.storage_key === storageKey);
+    setCoverAlt(item?.alt ?? '');
   };
 
   const handleLogout = async () => {
@@ -206,12 +313,17 @@ export default function AdminBlog() {
             <span className="section-label">Administración</span>
             <h1 className="section-title">Administración del blog</h1>
             <p className="section-subtitle">
-              Publica artículos en Markdown sin necesidad de despliegue.
+              Publica artículos en Markdown con imágenes, sin necesidad de despliegue.
             </p>
           </div>
-          <button className="btn btn-outline admin__button" type="button" onClick={handleLogout}>
-            Cerrar sesión
-          </button>
+          <div className="admin__form-actions">
+            <Link className="btn btn-outline admin__button" to="/admin/denuncias">
+              Denuncias
+            </Link>
+            <button className="btn btn-outline admin__button" type="button" onClick={handleLogout}>
+              Cerrar sesión
+            </button>
+          </div>
         </header>
 
         <p
@@ -272,7 +384,7 @@ export default function AdminBlog() {
                       className="btn btn-outline admin__button"
                       type="button"
                       disabled={pendingSlug === post.slug}
-                      onClick={() => handleToggleStatus(post)}
+                      onClick={() => void handleToggleStatus(post)}
                     >
                       {post.status === 'published' ? 'Despublicar' : 'Publicar'}
                     </button>
@@ -282,7 +394,7 @@ export default function AdminBlog() {
                           className="btn btn-primary admin__button"
                           type="button"
                           disabled={pendingSlug === post.slug}
-                          onClick={() => handleDelete(post.slug)}
+                          onClick={() => void handleDelete(post.slug)}
                         >
                           Confirmar
                         </button>
@@ -310,6 +422,107 @@ export default function AdminBlog() {
           ) : null}
         </section>
 
+        <section className="admin__section" aria-labelledby="admin-media-title">
+          <h2 id="admin-media-title" className="admin__section-title">
+            Biblioteca de imágenes
+          </h2>
+          <p className="admin__hint">
+            Imágenes WebP, PNG o JPEG (máximo 8 de 4 MB por subida), reutilizables en varios
+            artículos. Para añadir un pie de foto usa{' '}
+            <code>![Texto alternativo](/media/clave &quot;Pie de foto&quot;)</code>.
+          </p>
+
+          <div className="admin__media-upload">
+            <input
+              id="admin-media-files"
+              className="page-input"
+              type="file"
+              multiple
+              accept="image/webp,image/png,image/jpeg"
+              onChange={(event) => {
+                const selected = Array.from(event.target.files ?? []);
+                setMediaFiles(selected);
+                setMediaAlts(selected.map((item) => item.name));
+              }}
+            />
+            {mediaFiles.length > 0 ? (
+              <ul className="admin__media-pending">
+                {mediaFiles.map((item, index) => (
+                  <li key={`${item.name}-${index}`}>
+                    <span className="admin__item-slug">{item.name}</span>
+                    <input
+                      className="page-input"
+                      type="text"
+                      maxLength={200}
+                      placeholder="Texto alternativo"
+                      aria-label={`Texto alternativo de ${item.name}`}
+                      value={mediaAlts[index] ?? ''}
+                      onChange={(event) =>
+                        setMediaAlts((current) =>
+                          current.map((value, i) => (i === index ? event.target.value : value)),
+                        )
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <button
+              className="btn btn-outline admin__button"
+              type="button"
+              disabled={mediaBusy || mediaFiles.length === 0}
+              onClick={() => void handleMediaUpload()}
+            >
+              {mediaBusy ? 'Subiendo…' : 'Subir imágenes'}
+            </button>
+          </div>
+
+          {mediaItems.length > 0 ? (
+            <ul className="admin__media-grid">
+              {mediaItems.map((item) => (
+                <li className="admin__media-item" key={item.storage_key}>
+                  <img
+                    className="admin__media-thumb"
+                    src={item.url}
+                    alt={item.alt}
+                    loading="lazy"
+                  />
+                  <p className="admin__item-slug">{item.alt || 'Sin texto alternativo'}</p>
+                  <div className="admin__item-actions">
+                    <button
+                      className="btn btn-outline admin__button"
+                      type="button"
+                      onClick={() => insertMedia(item)}
+                    >
+                      Insertar
+                    </button>
+                    {coverKey === item.storage_key ? (
+                      <span className="admin__hint">Portada actual</span>
+                    ) : (
+                      <button
+                        className="btn btn-outline admin__button"
+                        type="button"
+                        onClick={() => selectCover(item.storage_key)}
+                      >
+                        Usar de portada
+                      </button>
+                    )}
+                    <button
+                      className="btn btn-outline admin__button"
+                      type="button"
+                      onClick={() => void handleDeleteMedia(item.storage_key)}
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="blog__status">Aún no hay imágenes en la biblioteca.</p>
+          )}
+        </section>
+
         <section className="admin__section" aria-labelledby="admin-form-title">
           <h2 id="admin-form-title" className="admin__section-title">
             {editingSlug ? `Editar «${editingSlug}»` : 'Nuevo artículo'}
@@ -317,7 +530,8 @@ export default function AdminBlog() {
           <p className="admin__hint">
             El archivo debe incluir frontmatter con <code>title</code> y <code>slug</code> (solo
             minúsculas, números y guiones). El slug no se puede cambiar al editar. El HTML crudo se
-            elimina por seguridad y el contenido se sanitiza al mostrarse.
+            elimina por seguridad y el contenido se sanitiza al mostrarse. Si adjuntas un archivo,
+            la portada se toma de su frontmatter.
           </p>
 
           <form className="page-form admin__form" onSubmit={handleSubmit}>
@@ -331,6 +545,39 @@ export default function AdminBlog() {
                 type="file"
                 accept=".md,text/markdown,text/plain"
                 onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+              />
+            </div>
+
+            <div className="page-field">
+              <label className="page-label" htmlFor="admin-post-cover">
+                Imagen de portada
+              </label>
+              <select
+                id="admin-post-cover"
+                className="page-input"
+                value={coverKey}
+                onChange={(event) => selectCover(event.target.value)}
+              >
+                <option value="">Sin portada</option>
+                {mediaItems.map((item) => (
+                  <option key={item.storage_key} value={item.storage_key}>
+                    {item.alt || item.storage_key}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="page-field">
+              <label className="page-label" htmlFor="admin-post-cover-alt">
+                Texto alternativo de la portada
+              </label>
+              <input
+                id="admin-post-cover-alt"
+                className="page-input"
+                type="text"
+                maxLength={200}
+                value={coverAlt}
+                onChange={(event) => setCoverAlt(event.target.value)}
               />
             </div>
 
@@ -390,7 +637,7 @@ export default function AdminBlog() {
           </form>
 
           {showPreview ? (
-            <div className="admin__preview blog-post__body">
+            <div className="admin__preview blog-post__body post-body">
               {previewHtml ? (
                 <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
               ) : (

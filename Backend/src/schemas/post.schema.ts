@@ -15,6 +15,7 @@ export const postFrontmatterSchema = z.object({
   excerpt: z.string().trim().max(500).default(''),
   author: z.string().trim().max(120).default(''),
   image: z.string().trim().max(300).default(''),
+  image_alt: z.string().trim().max(200).default(''),
   tags: z.array(z.string().trim().min(1).max(60)).max(12).default([]),
   date: z.union([z.string().trim().max(40), z.date()]).optional(),
 });
@@ -38,6 +39,7 @@ export function normalizeFrontmatter(data: Record<string, unknown>): Record<stri
     excerpt: asText(data.excerpt),
     author: asText(data.author),
     image: asText(data.image),
+    image_alt: asText(data.image_alt),
     tags: asTags(data.tags),
     date: asDate(data.date),
   };

@@ -24,7 +24,7 @@ Toda la información editable está en `src/data/siteData.ts` (`SERVICE_CONTENT`
 7. Contacto (formulario funcional + correo + WhatsApp)
 8. Footer
 
-Páginas propias: `/nosotros`, 9 landings `/servicios/<slug>`, `/blog`, `/blog/<slug>` y el panel `/admin/blog`. `Denuncias` sigue siendo un stub navegable.
+Páginas propias: `/nosotros`, 9 landings `/servicios/<slug>`, `/blog`, `/blog/<slug>`, `/denuncias` y los paneles `/admin/blog` y `/admin/denuncias`. **Todas son páginas reales**; ya no quedan stubs. El blog usa diseño editorial con portada e imágenes interiores subidas desde el panel (`/media/<clave>`), sin deploy.
 
 > `Nosotros` y `Tracking` se retiraron del home: la primera pasó a `/nosotros` y la segunda queda fuera del alcance actual (Satrack próximamente).
 
@@ -36,11 +36,17 @@ Monorepo con tres raíces: `Frontend/` (este proyecto), `Backend/` (API Express 
 |---|---|
 | `POST /api/contactos` | ✅ Zod + rate-limit + honeypot + Turnstile + Resend |
 | `lib/api.ts` + `Contact.tsx` | ✅ formulario funcional con estados, consentimiento y `aria-live` |
-| `GET /api/blog*` | ✅ solo `published` |
-| `BlogIndex` / `BlogPost` | ✅ `useSeo`, `BlogPosting`, Markdown sanitizado (`marked` + `DOMPurify`) |
-| `GET /sitemap.xml` | ✅ 17 URLs (incluye los 5 artículos) |
+| `GET /api/blog*` | ✅ solo `published`, con `image` e `image_alt` |
+| `BlogIndex` / `BlogPost` | ✅ diseño editorial de revista, `useSeo`, `BlogPosting` con imagen absoluta, Markdown sanitizado con figuras y pies |
+| `GET /media/:key` | ✅ imágenes del blog servidas desde volumen, caché inmutable |
+| `GET /sitemap.xml` | ✅ 13 rutas fijas + N artículos publicados (18 con los 5 aprobados) |
 | `/api/admin/posts` + `GET /api/admin/session` | ✅ `requireAdmin`, `multer` + `gray-matter` + Zod, HTML crudo eliminado |
-| `AdminBlog` | ✅ guardia de sesión, listado, edición, `draft/published`, borrado y vista previa |
+| `AdminBlog` | ✅ guardia de sesión, listado, edición, `draft/published`, borrado, vista previa y biblioteca de imágenes |
+| `GET/POST/DELETE /api/admin/media` | ✅ allowlist MIME + magic bytes, biblioteca global con guardia de referencias |
+| `POST /api/denuncias` + `GET /api/denuncias/:radicado` | ✅ radicado, anonimato, adjuntos con allowlist MIME + magic bytes, honeypot, Turnstile y correo solo con metadatos |
+| `Denuncias.tsx` | ✅ aviso aprobado, radicado y consulta de estado con `aria-live` |
+| `/api/admin/denuncias` + `AdminDenuncias` | ✅ filtros, descarga de evidencias, cambio de estado, auditoría y retención por anonimización |
+| `GET /api/admin/contactos` | ✅ listado de leads protegido |
 
 ## Diseño
 
@@ -58,7 +64,7 @@ npm run lint     # eslint
 npm run preview
 ```
 
-Backend, desde `Backend/`: `npm ci`, `npm run build`, `npm test`, `npm run dev`, `npm run migrate`, `npm run create:admin`, `npm run seed:blog`.
+Backend, desde `Backend/`: `npm ci`, `npm run build`, `npm test`, `npm run dev`, `npm run migrate`, `npm run create:admin`, `npm run seed:blog`, `npm run retention:denuncias`.
 
 ## Despliegue
 
@@ -98,7 +104,9 @@ docker compose -f docker-compose.prod.yml up --build -d
 ## Pendientes
 
 - Crear cuenta **Resend**, verificar `sfttransportes.com` en DNS (SPF/DKIM/DMARC) y obtener `RESEND_API_KEY`; crear el widget **Turnstile** y obtener `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`. Ponerlas en `.env` / `.env.prod` (**nunca versionadas ni por chat**) y avisar al administrador M365 de `serfletar.com` para que permita el remitente externo.
-- **F7 denuncias** al final, con el aviso ya aprobado.
+- **Revisión final de jurídica** del aviso de confidencialidad antes de activar el canal de denuncias en producción.
+- **B5 (cliente)**: aportar imágenes reales WebP sin metadatos, `alt` y pies de foto, y re-subir los 5 artículos con portada desde `/admin/blog`. Hoy el diseño degrada a hero/tarjetas tipográficos; no se usan placeholders.
 - **Redes sociales** reales del footer (hoy `href="#"`).
 - **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD y `MAIL_FROM`.
+- **Dependencias de desarrollo**: `npm audit` completo reporta 13 avisos solo en `devDependencies`; `npm audit --omit=dev` está en 0. Resolver con `npm audit fix` (sin `--force`) antes de F8.
 - **F8**: auditoría SEO/a11y, backup+restore probado y smoke test final.

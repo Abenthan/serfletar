@@ -24,8 +24,12 @@ services:
       NODE_ENV: production
       MIGRATIONS_DIR: /db/migrations
       BLOG_SEEDS_DIR: /db/seeds/blog
+      DENUNCIAS_STORAGE_DIR: /app/storage/denuncias
+      BLOG_MEDIA_DIR: /app/storage/blog-media
     volumes:
       - ./DB:/db:ro
+      - denuncia_adjuntos:/app/storage/denuncias
+      - blog_media:/app/storage/blog-media
     depends_on:
       db:
         condition: service_healthy
@@ -50,3 +54,5 @@ services:
 
 volumes:
   pgdata:
+  denuncia_adjuntos:
+  blog_media:

@@ -1,57 +1,18 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { CONTACT, COMPANY } from '../../data/siteData';
-import { getPublicConfig, submitContact } from '../../lib/api';
+import { submitContact } from '../../lib/api';
+import { useTurnstile } from '../../lib/turnstile';
 import './Contact.css';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
-type TurnstileApi = { render: (el: HTMLElement, opts: object) => void };
-
-function getTurnstileApi(): TurnstileApi | undefined {
-  return (window as unknown as { turnstile?: TurnstileApi }).turnstile;
-}
 
 export default function Contact() {
   const { slug } = useParams();
   const whatsappUrl = `https://wa.me/${COMPANY.whatsapp.replace(/[^0-9]/g, '')}`;
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState('');
-  const [siteKey, setSiteKey] = useState<string | null>(null);
-  const widgetRef = useRef<HTMLDivElement>(null);
-  const renderedRef = useRef(false);
-
-  useEffect(() => {
-    getPublicConfig()
-      .then((config) => setSiteKey(config.turnstileSiteKey))
-      .catch(() => setSiteKey(null));
-  }, []);
-
-  useEffect(() => {
-    if (!siteKey) return;
-    const render = () => {
-      const api = getTurnstileApi();
-      if (api && widgetRef.current && !renderedRef.current) {
-        renderedRef.current = true;
-        api.render(widgetRef.current, { sitekey: siteKey });
-      }
-    };
-    if (getTurnstileApi()) {
-      render();
-      return;
-    }
-    const existing = document.getElementById('cf-turnstile-script');
-    if (existing) {
-      existing.addEventListener('load', render);
-      return;
-    }
-    const script = document.createElement('script');
-    script.id = 'cf-turnstile-script';
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.defer = true;
-    script.addEventListener('load', render);
-    document.head.appendChild(script);
-  }, [siteKey]);
+  const { siteKey, widgetRef, getToken, resetWidget } = useTurnstile();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,11 +24,6 @@ export default function Contact() {
       setMessage(CONTACT.consentRequired);
       return;
     }
-
-    const turnstileToken =
-      widgetRef.current?.querySelector<HTMLInputElement>(
-        'input[name="cf-turnstile-response"]',
-      )?.value ?? '';
 
     setStatus('sending');
     setMessage(CONTACT.sendingText);
@@ -82,11 +38,12 @@ export default function Contact() {
         servicio_slug: slug ?? '',
         consentimiento: true,
         website: String(data.get('website') ?? ''),
-        turnstileToken,
+        turnstileToken: getToken(),
       });
       setStatus('success');
       setMessage(CONTACT.successText);
       form.reset();
+      resetWidget();
     } catch (error) {
       setStatus('error');
       setMessage(error instanceof Error ? error.message : CONTACT.errorText);

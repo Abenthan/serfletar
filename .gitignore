@@ -22,6 +22,9 @@ DB/backups/
 *.dump
 *.sql.bak
 
+# Adjuntos del canal de denuncias (solo en ejecucion local fuera de Docker)
+Backend/storage/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

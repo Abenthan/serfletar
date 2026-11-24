@@ -16,8 +16,8 @@ export const COMPANY = {
 
 export const NAV_LINKS = [
   { label: 'Inicio', href: '#inicio' },
-  { label: 'Nosotros', href: '/nosotros' },
   { label: 'Servicios', href: '#servicios' },
+  { label: 'Nosotros', href: '/nosotros' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contacto', href: '#contacto' },
 ] as const;
@@ -380,6 +380,68 @@ export const CONTACT = {
   },
 } as const;
 
+export const DENUNCIAS = {
+  title: 'Canal de denuncias | Serfletar S.A.S.',
+  description:
+    'Canal de denuncias de Serfletar S.A.S.: reporta presuntas irregularidades de forma anónima o confidencial y consulta el estado de tu reporte con el radicado.',
+  label: 'Canal de denuncias',
+  heading: 'Canal de denuncias',
+  intro:
+    'Conocemos, tramitamos y damos respuesta a presuntas irregularidades relacionadas con nuestra operación. Tu reporte se trata con estricta reserva.',
+  responsibleLabel: 'Responsable del canal',
+  responsible: 'victor.vasquez@serfletar.com',
+  noticeTitle: 'Aviso de confidencialidad y tratamiento de datos',
+  notice: [
+    'Serfletar S.A.S. recibe este reporte con la finalidad exclusiva de conocer, tramitar y dar respuesta a presuntas irregularidades relacionadas con su operación. El canal está a cargo del coordinador administrativo, único responsable autorizado para acceder a la información; el tratamiento se realiza con estricta reserva y no se comparte con terceros salvo obligación legal.',
+    'Puede presentar su reporte de forma anónima. Si decide aportar datos de contacto, éstos se usarán únicamente para comunicarle el trámite y se conservarán con medidas de seguridad adecuadas. Al enviar, autoriza de forma previa, informada y expresa el tratamiento de sus datos personales conforme a la Ley 1581 de 2012 y nuestra Política de tratamiento de datos. Puede ejercer los derechos de conocer, actualizar, rectificar, suprimir o revocar la autorización escribiendo a la dirección del responsable del canal.',
+    'La información se conservará durante 12 meses contados desde el cierre del caso; vencido ese plazo se suprime el contenido y los adjuntos, manteniéndose únicamente el registro de auditoría sin datos personales. Al enviar recibirá un radicado con el que podrá consultar el estado de su reporte. Serfletar no adoptará represalias contra quien reporte de buena fe.',
+  ],
+  types: [
+    'Presunta irregularidad operativa',
+    'Incumplimiento del código de ética',
+    'Tratamiento de datos personales',
+    'Otro',
+  ],
+  statusLabels: {
+    recibido: 'Recibido',
+    en_revision: 'En revisión',
+    cerrado: 'Cerrado',
+    anonimizado: 'Anonimizado',
+  } as Record<string, string>,
+  form: {
+    title: 'Presentar un reporte',
+    typeLabel: 'Tipo de reporte',
+    typePlaceholder: 'Selecciona una opción',
+    descriptionLabel: 'Descripción del reporte',
+    descriptionPlaceholder: 'Describe los hechos de forma clara, sin incluir datos personales de terceros.',
+    anonymousLabel: 'Presentar este reporte de forma anónima',
+    anonymousHint: 'Si marcas esta opción no solicitaremos tus datos de contacto.',
+    nameLabel: 'Nombre completo',
+    emailLabel: 'Correo electrónico',
+    phoneLabel: 'Teléfono',
+    attachmentsLabel: 'Adjuntos (opcional)',
+    attachmentsHint: 'Hasta 3 archivos de 2 MB: PDF, DOCX, TXT, PNG, JPG o WEBP.',
+    consentLabel: 'Autorizo el tratamiento de mis datos personales',
+    consentLinkLabel: 'Política de tratamiento de datos',
+    consentLink: CONTACT.consentLink,
+    consentRequired: 'Debes autorizar el tratamiento de datos para enviar el reporte.',
+    submitText: 'Enviar reporte',
+    sendingText: 'Enviando tu reporte…',
+  },
+  successTitle: 'Reporte radicado',
+  successText: 'Guarda este radicado. Te permitirá consultar el estado de tu reporte.',
+  errorText: 'No pudimos radicar el reporte. Inténtalo de nuevo más tarde.',
+  lookupTitle: 'Consultar el estado de un reporte',
+  lookupLabel: 'Número de radicado',
+  lookupPlaceholder: 'DEN-2026-000001',
+  lookupSubmit: 'Consultar',
+  lookupEmpty: 'No encontramos un reporte con ese radicado.',
+  lookupError: 'No se pudo consultar el estado. Inténtalo de nuevo más tarde.',
+  lookupResultTitle: 'Estado del reporte',
+  lookupCreated: 'Fecha de radicación',
+  lookupUpdated: 'Última actualización',
+} as const;
+
 export const BLOG = {
   indexTitle: 'Blog',
   indexSubtitle: 'Contenido práctico sobre transporte de carga, logística y operación en Colombia.',
@@ -387,6 +449,10 @@ export const BLOG = {
     'Artículos de Serfletar sobre transporte de carga terrestre, distribución, modalidades aduaneras y gestión de flota para empresas en Colombia.',
   readMore: 'Leer artículo',
   backText: 'Volver al blog',
+  postLabel: 'Blog',
+  relatedTitle: 'Sigue leyendo',
+  tagsLabel: 'Temas',
+  coverLabel: 'Imagen de portada',
   loadingText: 'Cargando contenido…',
   errorText: 'No se pudo cargar el contenido. Inténtalo de nuevo más tarde.',
   emptyText: 'Aún no hay artículos publicados.',

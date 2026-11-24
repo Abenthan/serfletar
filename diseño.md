@@ -1,7 +1,7 @@
 # diseño.md — Guía de diseño (Serfletar)
 
 > **Norma obligatoria** para toda página nueva: landings de servicio, `/nosotros`, blog y cualquier otra ruta. `agents.md` (§1, §3, §7) exige seguirla.
-> Aprobada e **implementada el 2026-11-20** (panel `/admin/blog` añadido el 2026-11-21). Describe el estado actual; lo que sigue pendiente (canal de denuncias) se indica expresamente.
+> Aprobada e **implementada el 2026-11-20** (panel `/admin/blog` el 2026-11-21; canal de denuncias el 2026-11-23; diseño editorial con imágenes el 2026-11-24). Describe el estado actual; lo que sigue pendiente (F8, imágenes reales, redes y rebranding) se indica expresamente.
 > **Rebranding en curso**: `serfletar.com` y `sfttransportes.com` son la misma empresa; Serfletar → **SFT**. El flip del header (`logo1`/`logo2`) es transitorio. Los textos mantienen «Serfletar» hasta que se cierre el cambio de marca.
 
 ## 1. Principios
@@ -92,17 +92,30 @@ Footer
 
 ## 6. Landing «Nosotros» (`/nosotros`)
 
-`Nosotros.tsx` reutiliza `About` + `Cta` con `<main className="page-main">` (compensa el header fijo), `useSeo` con `NOSOTROS` y JSON-LD `Organization`. `NAV_LINKS[1]` y `FOOTER.quickLinks[2]` son `/nosotros` (ruta absoluta; `homeAnchor` la deja intacta). Registrada en `App.tsx` y sitemap.
+`Nosotros.tsx` reutiliza `About` + `Cta` con `<main className="page-main">` (compensa el header fijo), `useSeo` con `NOSOTROS` y JSON-LD `Organization`. `NAV_LINKS[2]` y `FOOTER.quickLinks[2]` son `/nosotros` (ruta absoluta; `homeAnchor` la deja intacta). Registrada en `App.tsx` y sitemap.
 
-## 7. Blog (implementado, 2026-11-20)
+## 7. Blog (F6 + diseño editorial B0–B4)
 
 - **5 artículos aprobados** en `DB/seeds/blog/*.md`, publicados con `npm run seed:blog` (`status = published`).
-- `GET /api/blog` y `GET /api/blog/:slug` sirven solo `published`.
-- `BlogIndex.tsx`: Header/Footer, `useSeo`, tarjetas con fecha, título, excerpt, tags y enlace.
-- `BlogPost.tsx`: Header/Footer, `useSeo` con `type: 'article'`, JSON-LD **`BlogPosting`**, y cuerpo renderizado con **`marked` + `DOMPurify`** (sanitizado antes de `dangerouslySetInnerHTML`).
-- Estilos en `pages.css` (`.blog__*`, `.blog-post__*`) con tokens y `prefers-reduced-motion`.
-- El sitemap añade `/blog` y los 5 `/blog/<slug>`.
-- **`/admin/blog` (F6, implementado)**: panel propio con login compartido, subida de `.md` (`POST/PUT/DELETE /api/admin/posts`), `draft/published`, vista previa y listado. Publica **sin deploy**; el sitemap dinámico se actualiza solo. El HTML crudo se elimina al guardar y el Markdown se sanitiza al renderizar. Hoy no crear artículos de ejemplo adicionales.
+- `GET /api/blog` y `GET /api/blog/:slug` sirven solo `published` (incluyen `image` e `image_alt`).
+- `BlogIndex.tsx`: `page-main` + *masthead* editorial, primer artículo **destacado** a todo el ancho y grid de tarjetas `BlogCard` con portada, fecha, título, excerpt, tags y enlace.
+- `BlogPost.tsx`: hero de portada a sangre (o **variante tipográfica** cuando no hay imagen), rail lateral con tags, cuerpo con capitular, figuras con pie, citas destacadas, artículos relacionados y `Cta`. `useSeo` con `type: 'article'`, `og:image` **absoluta** y JSON-LD **`BlogPosting`** con imagen absoluta.
+- `lib/markdown.ts`: instancia propia de `Marked` cuyo renderer de `image` genera `<figure><img><figcaption>`; `DOMPurify` con allowlist que solo admite `src` de `/media/<clave>` y elimina `srcset`. El HTML crudo sigue eliminándose en el backend (`stripRawHtml`), pero la sintaxis Markdown de imágenes se conserva.
+- Estilos en `pages.css` (`.blog__*`, `.blog-post__*`, `.post-*`) con tokens, breakpoint 768 px y `prefers-reduced-motion`. **Sin `loading="lazy"` en la portada (LCP)**: `fetchPriority="high"`; interiores con `lazy` + `decoding="async"`.
+- El sitemap añade `/blog`, `/denuncias` y los `/blog/<slug>` publicados (**13 rutas fijas + N artículos**; 18 con los 5 aprobados).
+- **`/admin/blog`**: panel propio con login compartido, subida de `.md` (`POST/PUT/DELETE /api/admin/posts`), `draft/published`, vista previa, listado y **biblioteca de imágenes**. Publica **sin deploy**; el sitemap dinámico se actualiza solo.
+
+### Imágenes (B0–B4, aprobado el 2026-11-24)
+
+| Decisión | Valor |
+|---|---|
+| Alojamiento | Volumen nombrado `blog_media_dev` / `blog_media` → `GET /media/<clave>` (público, caché inmutable). **No** bajo `/api/` porque `robots.txt` lo bloquea |
+| Subida | `POST /api/admin/media` (multipart, `requireAdmin`), allowlist WebP/PNG/JPEG + magic bytes, máx. 8 de 4 MB; biblioteca **global reutilizable** con borrado protegido por guardia de referencias (`409` si está en uso) |
+| Portada | `image: /media/<clave>` + `image_alt` en el frontmatter; el panel ofrece selector y texto alternativo |
+| Imágenes interiores | `![Texto alternativo](/media/<clave> "Pie de foto")` → `<figure>` con `<figcaption>` |
+| Sin imágenes | Hero y tarjetas **tipográficos** con filete de color. **No usar placeholders**; los 5 artículos aprobados siguen sin imágenes hasta que el cliente las aporte (B5) |
+
+> Dependiente del cliente: imágenes reales **WebP sin metadatos**, `alt` y pies de foto; re-subida de los 5 artículos desde el panel. Norma de `agents.md`: no inventar datos.
 
 ## 8. Contacto (formulario funcional, 2026-11-20)
 
@@ -120,13 +133,30 @@ Corregidos: `Correo electrónico`, `Ubicación` y el crédito `Logística` del f
 
 > `CONTACT.form`, `BLOG` y `SERVICE_LANDING` centralizan las etiquetas de UI en `siteData.ts`.
 
-## 9. Secciones retiradas / fuera de alcance
+## 9. Estado de las secciones (retiradas, pendientes e implementadas)
 
 - `Tracking`: eliminado por completo. Satrack pendiente de F0.
 - `About` del home: movido a `/nosotros`.
 - 4 redes sociales y cifras nuevas: pendientes; los enlaces del footer siguen `href="#"`.
-- **Denuncias** (`Denuncias.tsx`) sigue siendo un stub `PlaceholderPage`; `AdminBlog` ya es el panel real. El aviso de confidencialidad aprobado está en `borradores/aviso-confidencialidad.md`.
 - Logo: flip 3D transitorio por el rebranding a SFT.
+
+### Canal de denuncias (F7, implementado el 2026-11-23)
+
+`Denuncias.tsx` sigue la norma de esta guía: `Header / main / Footer`, `<main className="page-main">`, `useSeo({ path: '/denuncias' })`, tokens de `variables.css` y estilos BEM-ish `.denuncia__*` en `pages.css` con `prefers-reduced-motion`.
+
+```
+Header
+main
+  .denuncia-hero        etiqueta + H1 + subtítulo
+  .denuncia-body        aviso aprobado (aside) + formulario (grid 0.8/1.2)
+  .denuncia-lookup      consulta de estado por radicado
+Footer
+```
+
+- Contenido desde `DENUNCIAS` (`siteData.ts`): aviso de confidencialidad aprobado en `borradores/aviso-confidencialidad.md`, responsable del canal y etiquetas. **Sin datos inventados**.
+- Formulario: tipo, descripción, anonimato, contacto opcional, adjuntos, consentimiento enlazado al PDF legal, honeypot y Turnstile (`lib/turnstile.ts` compartido con `Contact.tsx`). Estados con `aria-live="polite"`.
+- Al enviar muestra el **radicado**; la consulta devuelve solo estado y fechas. Registrada en `App.tsx` y en el sitemap; el enlace ya existía en `FOOTER.legal[3]`.
+- **`/admin/denuncias`** es un panel propio con `noindex` y sin Header/Footer (como `/admin/blog` y `/admin/login`): guardia de sesión, filtros, detalle, descarga de evidencias, cambio de estado, anonimización y contactos. Reutiliza los estilos `.admin__*`.
 
 ## 10. Checklist para una página nueva
 

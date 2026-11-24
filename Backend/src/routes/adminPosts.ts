@@ -21,6 +21,7 @@ type PostRow = {
   body_md: string;
   author: string;
   image: string | null;
+  image_alt: string;
   tags: string[];
   status: PostStatus;
   published_at: Date | null;
@@ -34,6 +35,7 @@ type ParsedPost = {
   body: string;
   author: string;
   image: string | null;
+  imageAlt: string;
   tags: string[];
   status: PostStatus;
   date: string | null;
@@ -43,7 +45,7 @@ export const adminPostsRouter = Router();
 
 const MAX_BODY_BYTES = 512 * 1024;
 const POST_COLUMNS =
-  'slug, title, excerpt, body_md, author, image, tags, status, published_at, updated_at';
+  'slug, title, excerpt, body_md, author, image, image_alt, tags, status, published_at, updated_at';
 
 const allowedMime = new Set([
   'text/markdown',
@@ -126,6 +128,7 @@ function parsePostRequest(req: Request): ParsedPost {
     body: content,
     author: data.author,
     image: data.image || null,
+    imageAlt: data.image_alt,
     tags: data.tags,
     status: status.data,
     date: normalizeDate(data.date),
@@ -153,9 +156,9 @@ adminPostsRouter.post(
     const post = parsePostRequest(req);
     const result = await pool.query<PostRow>(
       `INSERT INTO posts
-         (slug, title, excerpt, body_md, author, image, tags, status, published_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
-               CASE WHEN $8 = 'published' THEN COALESCE($9::timestamptz, now()) ELSE NULL END)
+         (slug, title, excerpt, body_md, author, image, image_alt, tags, status, published_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,
+               CASE WHEN $9 = 'published' THEN COALESCE($10::timestamptz, now()) ELSE NULL END)
        ON CONFLICT (slug) DO NOTHING
        RETURNING ${POST_COLUMNS}`,
       [
@@ -165,6 +168,7 @@ adminPostsRouter.post(
         post.body,
         post.author,
         post.image,
+        post.imageAlt,
         post.tags,
         post.status,
         post.date,
@@ -190,10 +194,11 @@ adminPostsRouter.put(
               body_md = $4,
               author = $5,
               image = $6,
-              tags = $7,
-              status = $8,
+               image_alt = $7,
+              tags = $8,
+              status = $9,
               published_at = CASE
-                WHEN $8 = 'published' THEN COALESCE(published_at, $9::timestamptz, now())
+                WHEN $9 = 'published' THEN COALESCE(published_at, $10::timestamptz, now())
                 ELSE published_at
               END,
               updated_at = now()
@@ -206,6 +211,7 @@ adminPostsRouter.put(
         post.body,
         post.author,
         post.image,
+        post.imageAlt,
         post.tags,
         post.status,
         post.date,

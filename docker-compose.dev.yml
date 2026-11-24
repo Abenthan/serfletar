@@ -28,12 +28,16 @@ services:
       CHOKIDAR_USEPOLLING: "true"
       MIGRATIONS_DIR: /db/migrations
       BLOG_SEEDS_DIR: /db/seeds/blog
+      DENUNCIAS_STORAGE_DIR: /app/storage/denuncias
+      BLOG_MEDIA_DIR: /app/storage/blog-media
     ports:
       - "3000:3000"
     volumes:
       - ./Backend:/app
       - /app/node_modules
       - ./DB:/db:ro
+      - denuncia_adjuntos_dev:/app/storage/denuncias
+      - blog_media_dev:/app/storage/blog-media
     depends_on:
       db:
         condition: service_healthy
@@ -54,3 +58,5 @@ services:
 
 volumes:
   pgdata_dev:
+  denuncia_adjuntos_dev:
+  blog_media_dev:

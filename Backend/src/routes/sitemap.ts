@@ -21,6 +21,7 @@ const publishedPaths = [
   '/',
   '/nosotros',
   '/blog',
+  '/denuncias',
   ...serviceSlugs.map((slug) => `/servicios/${slug}`),
 ];
 
