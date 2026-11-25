@@ -91,7 +91,7 @@ export default function BlogPost() {
 
   return (
     <>
-      <Header />
+      <Header solid={!coverUrl} />
       <main className="page-main">
         {state === 'loading' ? (
           <div className="container blog-post__missing">

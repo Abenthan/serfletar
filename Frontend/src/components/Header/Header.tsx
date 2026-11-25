@@ -1,12 +1,17 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { NAV_LINKS, COMPANY, HERO, HEADER } from '../../data/siteData';
+import { Link, useLocation } from 'react-router-dom';
+import { NAV_LINKS, COMPANY, HERO, HEADER, DARK_HERO_PATHS } from '../../data/siteData';
 import { homeAnchor } from '../../lib/anchors';
 import './Header.css';
 
 const PREFERS_REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function Header() {
+type HeaderProps = {
+  solid?: boolean;
+};
+
+export default function Header({ solid }: HeaderProps) {
+  const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showNewLogo, setShowNewLogo] = useState(PREFERS_REDUCED_MOTION);
@@ -33,9 +38,11 @@ export default function Header() {
   }, [mobileOpen]);
 
   const handleNavClick = () => setMobileOpen(false);
+  const hasDarkHero = DARK_HERO_PATHS.includes(pathname);
+  const isSolid = scrolled || (solid ?? !hasDarkHero);
 
   return (
-    <header className={`header ${scrolled ? 'header--scrolled' : ''}`}>
+    <header className={`header ${isSolid ? 'header--scrolled' : ''}`}>
       <div className="header__container container">
         <Link to={homeAnchor('#inicio')} className="header__logo" aria-label={COMPANY.name}>
           <span className={`header__logo-flip ${showNewLogo ? 'header__logo-flip--new' : ''}`}>

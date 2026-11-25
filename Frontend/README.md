@@ -111,5 +111,5 @@ docker compose -f docker-compose.prod.yml up --build -d
 - **Redes sociales** reales del footer (hoy `href="#"`).
 - **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD y `MAIL_FROM`.
 - **Dependencias de desarrollo**: resuelto en F8 con `npm audit fix` (sin `--force`); `npm audit` completo y `--omit=dev` están en **0 vulnerabilidades**.
-- **F8**: en curso. Backup+restore de la BD **y de los volúmenes** `blog_media*` / `denuncia_adjuntos*` probado en dev, deuda ortográfica corregida y centralizada en `siteData.ts`, limpieza de assets sin uso y `og:image` obsoleto corregido. Faltan prerender (decisión), contraste AA (decisión de diseño), claves externas, B5, revisión de jurídica y smoke test final en `:8086`.
+- **F8**: en curso. Backup+restore de la BD **y de los volúmenes** `blog_media*` / `denuncia_adjuntos*` probado en dev, deuda ortográfica corregida y centralizada en `siteData.ts`, limpieza de assets sin uso, `og:image` obsoleto, espaciado de `/nosotros`, navbar por ruta y 404 corregidos. Faltan prerender (decisión), contraste AA (decisión de diseño), claves externas, B5, revisión de jurídica y smoke test final en `:8086`.
 - **Artículo DTA/OTM**: `DB/seeds/blog/03-modalidades-dta-y-otm.md` sigue en los seeds (en `draft` en la BD dev). Referencia servicios ya retirados del sitio; decidir si se conserva, se reescribe o se retira.

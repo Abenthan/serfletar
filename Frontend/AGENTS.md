@@ -59,6 +59,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/main.tsx` — `createRoot` + `StrictMode`; importa `index.css`.
 - `src/App.tsx` — `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`.
 - `src/pages/Home.tsx` — `Header → main(Hero, Services, WhyChooseUs, Clients, Coverage, Cta, Contact) → Footer`. Sin `About` ni `Tracking`.
+- `src/components/Header/Header.tsx` — `useLocation()` + `DARK_HERO_PATHS` deciden si el navbar arranca **transparente** (solo `/`) o **sólido** (resto); prop opcional `solid` para que `BlogPost` recupere el transparente con portada. El estado sólido reutiliza `.header--scrolled` (fondo blanco, enlaces y burger oscuros). El scroll siempre fuerza sólido.
 - `src/components/Clients/Clients.tsx` — sección de los 10 clientes del portafolio, con logos WebP en `public/images/clientes/`, `alt` y `loading="lazy"`. Datos en `CLIENTS` / `CLIENTS_SECTION`.
 - `src/pages/Nosotros.tsx` — reutiliza `About` + `Cta`, `useSeo`, JSON-LD `Organization`.
 - `src/pages/ServiceLanding.tsx` — 9 rutas reales: `SERVICE_CONTENT`, `useSeo` por ruta, `Service` + `BreadcrumbList`, otros servicios, `Cta`, `Contact`. Slug inválido → «Servicio no encontrado» con `noindex`.
@@ -71,7 +72,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/lib/anchors.ts` — `homeAnchor()`: `#x` → `/#x`, deja intactas las rutas absolutas.
 - `src/lib/seo.ts` — `useSeo()` y `organizationJsonLd` (con `email`, sin teléfono). El `<script id="seo-jsonld">` de `index.html` se actualiza por ruta.
 - `src/index.css` — **solo** `@import './styles/global.css';`.
-- `src/data/siteData.ts` — fuente de contenido: `COMPANY` (sin `phone`), `NAV_LINKS`, `HERO`, `HEADER`, `SERVICES` (5 vigentes), `SERVICES_SECTION`, **`SERVICE_CONTENT`** (5 textos del portafolio), `WHY_CHOOSE_US`, `WHY_SECTION`, cobertura, `ABOUT` (misión y visión del portafolio), `CTA`, `SERVICE_LANDING`, `NOSOTROS`, `CONTACT`, **`DENUNCIAS`** (aviso aprobado y etiquetas), `BLOG`, `FOOTER`, `CLIENTS_SECTION` y `CLIENTS` (10 logos). Cifras confirmadas.
+- `src/data/siteData.ts` — fuente de contenido: `COMPANY` (sin `phone`), `NAV_LINKS`, `HERO`, `HEADER`, `SERVICES` (5 vigentes), `SERVICES_SECTION`, **`SERVICE_CONTENT`** (5 textos del portafolio), `WHY_CHOOSE_US`, `WHY_SECTION`, cobertura, `ABOUT` (misión y visión del portafolio), `CTA`, `SERVICE_LANDING`, `NOSOTROS`, `CONTACT`, **`DENUNCIAS`** (aviso aprobado y etiquetas), `BLOG`, `FOOTER`, `CLIENTS_SECTION`, `CLIENTS` (10 logos) y `DARK_HERO_PATHS` (rutas con hero oscuro). Cifras confirmadas.
 - `src/components/<Sección>/` — 9 secciones con su `.tsx` y `.css` (sin `Tracking/`). **`Contact/Contact.tsx` es funcional**: estados, consentimiento, honeypot, Turnstile, `aria-live`.
 - `src/styles/variables.css` — tokens (`#EF7B21`, Inter, espaciado, sombras, radios, breakpoint 768px).
 - `src/styles/global.css` — Inter, reset, utilidades (`.container`, `.btn*`, `.section-*`).
@@ -112,6 +113,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 ### Router y SEO por ruta
 
 - Todo enlace interno con `<Link>`.
+- El **404 (`NotFound.tsx`)** también monta `Header` y `Footer` (layout compartido) y lleva `noindex`. Los paneles `/admin/*` son la excepción: sin Header/Footer.
 - Cada página llama `useSeo()` con `title`, `description`, `path` y opcionalmente `image`, `type`, `noindex`, `jsonLd`. Admin y 404 → `noindex`.
 - JSON-LD: `Organization` (home/nosotros), `Service` + `BreadcrumbList` (landings), `BlogPosting` (posts).
 - `index.html` mantiene meta de fallback; prerender se evalúa en F8.

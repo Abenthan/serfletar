@@ -117,7 +117,8 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 
 > **`diseño.md` es la norma**. Convenciones en `Frontend/AGENTS.md`.
 
-- Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`; admin y 404 con `noindex`.
+- Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`; admin y 404 con `noindex`. El 404 monta `Header`/`Footer` como el resto de rutas públicas.
+- **Navbar por ruta**: `Header` es transparente solo en las rutas de `DARK_HERO_PATHS` (hoy `/`); en el resto arranca con el estado sólido `.header--scrolled` para que los enlaces blancos no sean ilegibles sobre fondos claros. `BlogPost` usa `solid={!coverUrl}` para volver al transparente cuando el artículo tiene portada (B5). Consumo de `useLocation()`, sin estilos nuevos.
 - `Home.tsx`: `Hero → Services → WhyChooseUs → Clients → Coverage → Cta → Contact`.
 - `Clients.tsx`: sección de los 10 clientes del portafolio (`CLIENTS` / `CLIENTS_SECTION` en `siteData.ts`); logos WebP en `public/images/clientes/`.
 - `lib/api.ts`: `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost`, `submitReport`, `getReportStatus` y las funciones admin del blog y de denuncias (aisladas, plan §6).
@@ -147,7 +148,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 | **F6** Blog | ✅ Público + `/admin/blog` (publicación `.md` sin deploy) |
 | **F7** Denuncias | ✅ Radicado, anonimato, adjuntos, panel admin, auditoría y retención |
 | **B0–B4** Blog editorial | ✅ Diseño de revista + biblioteca de imágenes `/media/` sin deploy; **B5 (imágenes reales) pendiente del cliente** |
-| **F8** Cierre | 🔶 En curso | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, deuda ortográfica corregida, limpieza de assets y corrección de `og:image`. Faltan claves, B5, jurídica, prerender (decisión) y smoke test en `:8086` |
+| **F8** Cierre | 🔶 En curso | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, deuda ortográfica corregida, limpieza de assets, `og:image`, espaciado de `/nosotros`, navbar por ruta y 404 corregidos. Faltan claves, B5, jurídica, prerender (decisión) y smoke test en `:8086` |
 
 **Decisiones F0**: dominio `serfletar.com`; `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com`; **Turnstile sí**; redes pendientes; aval legal concedido.
 

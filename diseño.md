@@ -29,10 +29,11 @@ export default function MiPagina() {
 ```
 
 - `Header` lee `NAV_LINKS`/`COMPANY`; `Footer` lee `FOOTER`. No duplicar enlaces.
+- **Navbar por ruta**: `Header` arranca **transparente** solo en las rutas con hero oscuro (`DARK_HERO_PATHS` en `siteData.ts`; hoy solo `/`). En el resto usa el estado **sólido** (`.header--scrolled`: fondo blanco, enlaces y burger oscuros) desde el primer render, porque el texto blanco sería ilegible sobre fondos claros. El scroll siempre fuerza el estado sólido. `BlogPost` pasa `solid={!coverUrl}` para recuperar el navbar transparente cuando el artículo tiene portada (B5).
 - `ScrollManager` (`App.tsx`) gestiona scroll a anclas y al tope.
 - Enlaces internos `<Link to={homeAnchor(href)}>` (`#x` → `/#x`); externos `<a target="_blank" rel="noopener noreferrer">`. **Nunca** `<a href="#...">`.
 - Registrar la ruta en `App.tsx`, en `GET /sitemap.xml` y en `FOOTER.quickLinks` / `servicesLinks` si aplica.
-- Admin y 404 llevan `noindex`.
+- Admin y 404 llevan `noindex`; el **404 incluye `Header` y `Footer`** como cualquier otra ruta pública.
 
 ## 3. Sistema visual
 
@@ -168,7 +169,8 @@ Footer
 4. ¿Enlaces internos con `<Link>` + `homeAnchor()` y externos con `rel="noopener noreferrer"`?
 5. ¿Contenido de `siteData.ts` / API, **no inventado**?
 6. ¿Acentos, `alt`, `prefers-reduced-motion`, contraste AA?
-7. `npm run lint` + `npm run build`; recarga directa sin 404.
+7. ¿Navbar legible en esa ruta (transparente solo con hero oscuro, sólido en el resto)?
+8. `npm run lint` + `npm run build`; recarga directa sin 404.
 
 ## 11. Fuentes relacionadas
 

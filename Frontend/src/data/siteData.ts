@@ -22,6 +22,8 @@ export const NAV_LINKS = [
   { label: 'Contacto', href: '#contacto' },
 ] as const;
 
+export const DARK_HERO_PATHS: readonly string[] = ['/'];
+
 export const HERO = {
   label: 'Transporte & Logística Empresarial',
   imageAlt: 'Transporte y logística empresarial',

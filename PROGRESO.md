@@ -1,13 +1,18 @@
 # Progreso del proyecto — Serfletar
 
-> Acta de estado · 2026-11-25 (revisión: **ajuste de espaciado en `/nosotros` y actualización de contenido desde el portafolio**; antes F8 técnico en curso: backups con volúmenes, auditoría y limpieza, cambio de alcance B0–B4, blog editorial con imágenes, cierre de F7, F6 con `/admin/blog`, `zod` v4.6.7, smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
+> Acta de estado · 2026-11-25 (revisión: **navbar por ruta (A3), 404 con Header/Footer, ajuste de espaciado en `/nosotros` y actualización de contenido desde el portafolio**; antes F8 técnico en curso: backups con volúmenes, auditoría y limpieza, cambio de alcance B0–B4, blog editorial con imágenes, cierre de F7, F6 con `/admin/blog`, `zod` v4.6.7, smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
 > Antes de tocar código: `agents.md`, **`diseño.md` (norma obligatoria)**, `Frontend/AGENTS.md`, `borradores/README.md` y `C:\Users\Usuario\.opencode\plan\plan.md` (plan canónico único).
 
 ## Reanudación — primera comprobación de la próxima sesión
 
-**Punto de pausa: 2026-11-25.** Todo el trabajo está **commiteado localmente** en `main` (ver `git log -2 --oneline`); **NO se ha hecho push**. `origin` = `https://github.com/Abenthan/serfletar.git` y `main` va **15 commits por delante** → **decidir el push al reanudar**. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+**Punto de pausa: 2026-11-25.** Todo el trabajo está **commiteado localmente** en `main` (ver `git log -3 --oneline`); **NO se ha hecho push**. `origin` = `https://github.com/Abenthan/serfletar.git` y `main` va **16 commits por delante** → **decidir el push al reanudar**. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
 **Último commit (esta sesión)**:
+- **Navbar por ruta (A3)**: `DARK_HERO_PATHS` + `useLocation()` + prop `solid` en `Header`; transparente solo en `/`, sólido en el resto. `BlogPost` recupera el transparente cuando el artículo tiene portada (B5).
+- **404 con `Header` y `Footer`** (layout compartido de `diseño.md` §2).
+- Documentación viva actualizada (`diseño.md`, `agents.md`, `Frontend/AGENTS.md`, esta acta).
+
+**Commit `df53c75`**:
 - **Portafolio actualizado**: solo **5 servicios vigentes** (retirados DTA, OTM, contenedores vacíos y póliza de amparo), Misión/Visión del PDF, «Paqueteo» y «profesionales integrales en logística», `SERVICE_CONTENT` con todo el detalle real y **enfoque B2B** mantenido.
 - **Sección de clientes**: 10 logos WebP extraídos del PDF, con `alt`, en el home (`Clients/`).
 - **F8 técnico**: backup/restore de BD + volúmenes `blog_media*` y `denuncia_adjuntos*` probado, `npm audit` completo en 0, deuda ortográfica centralizada en `siteData.ts`, limpieza de assets sin uso y corrección de `og:image` obsoleto.
@@ -43,10 +48,10 @@
 
 > **No repetir** el smoke test de F1, la validación de F2/F3/F5/F6/F7/B0–B4 ni la migración a `zod` v4: están hechas y registradas más abajo. Solo revalidar si cambia la infraestructura o llegan las claves.
 
-**Trabajo de esta sesión: YA COMMITEADO.** Ver las secciones «Ajuste de `/nosotros` (2026-11-25)», «Actualización de contenido desde el portafolio (2026-11-24)» y «F8 técnico — cierre parcial (2026-11-24)». **La BD dev y el `.md` suelto siguen sin tocar**, por decisión del cliente.
+**Trabajo de esta sesión: YA COMMITEADO.** Ver las secciones «Navbar por ruta y 404 (2026-11-25)», «Ajuste de `/nosotros` (2026-11-25)», «Actualización de contenido desde el portafolio (2026-11-24)» y «F8 técnico — cierre parcial (2026-11-24)». **La BD dev y el `.md` suelto siguen sin tocar**, por decisión del cliente.
 
 **Siguiente trabajo (en orden)**:
-1. Decidir el **push** de los 15 commits locales (ya está todo commiteado).
+1. Decidir el **push** de los 16 commits locales (ya está todo commiteado).
 2. Cerrar lo que queda de **F8**: smoke test en `:8086`, decisión sobre prerender y contraste AA.
 3. Resolver los flecos de contenido: artículo `03-modalidades-dta-y-otm.md`, «Tecnología de rastreo», y decidir si se añade Buenaventura a cobertura y la sección de clientes a `/nosotros`.
 4. Decidir si se **restaura la BD dev** y qué hacer con el `.md` suelto de `borradores/` (ambos son trabajo del cliente; hoy sin tocar).
@@ -73,7 +78,7 @@ Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Fronte
 | **F5** 5 landings | ✅ | Estructura + **textos del portafolio actualizado** aplicados desde `SERVICE_CONTENT` (4 landings retiradas el 2026-11-24) |
 | **F6** Blog opción C | ✅ **Cerrado** | 5 artículos publicados, `GET /api/blog*`, `BlogIndex`/`BlogPost`, `BlogPosting`, sitemap dinámico y **`/admin/blog` + `/api/admin/posts`** (publicación `.md` sin deploy) |
 | **F7** Denuncias | ✅ **Cerrado** | Radicado, anonimato, adjuntos, consulta de estado, panel `/admin/denuncias`, auditoría inmutable y retención por anonimización. Ver sección F7 |
-| **F8** Cierre/auditoría | 🔶 **En curso** | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, ortografía, limpieza, `og:image` y espaciado de `/nosotros` corregidos. Faltan claves, B5, jurídica, prerender (decisión) y smoke test en `:8086` |
+| **F8** Cierre/auditoría | 🔶 **En curso** | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, ortografía, limpieza, `og:image`, espaciado de `/nosotros` y **navbar por ruta + 404** corregidos. Faltan claves, B5, jurídica, prerender (decisión) y smoke test en `:8086` |
 | **Portafolio (2026-11-24)** | ✅ | 5 servicios vigentes, misión/visión, «Paqueteo», 10 clientes y `SERVICE_CONTENT` con el detalle real. Enfoque B2B mantenido y teléfonos sin cambios |
 
 ## Decisiones de F0 (2026-11-20)
@@ -266,6 +271,22 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 
 > **No se publicó contenido inventado**: los 5 artículos aprobados siguen sin imágenes hasta B5. El diseño degrada correctamente a hero/tarjetas tipográficos.
 
+## Navbar por ruta y 404 (2026-11-25)
+
+> Corrección solicitada por el cliente: en `/nosotros` y las demás páginas sin hero oscuro, los enlaces del navbar (blancos sobre fondo transparente) eran invisibles hasta hacer scroll. El header estaba pensado para el hero oscuro de la home.
+
+**Alcance del bug**: `/nosotros`, `/servicios/:slug` (incluido «servicio no encontrado»), `/blog`, `/blog/:slug` sin portada y `/denuncias` arrancan con `main.page-main` / heroes sobre `--bg-primary` o `--bg-secondary`. En móvil también fallaba el **botón hamburguesa** (blanco). Los paneles `/admin/*` no se ven afectados porque no montan `Header`. `logo1.svg` (bloque naranja) y `logo2.svg` (gris con *pill* blanco) sí son legibles sobre fondo blanco, así que no hubo que cambiarlos.
+
+**Solución A3 (aprobada)**:
+- `siteData.ts`: `DARK_HERO_PATHS: readonly string[] = ['/']` — rutas con hero oscuro.
+- `Header.tsx`: `useLocation()` + prop opcional `solid`; `isSolid = scrolled || (solid ?? !DARK_HERO_PATHS.includes(pathname))`. **No se crea ningún estilo nuevo**: se reutiliza `.header--scrolled` (fondo blanco 0.97 + blur + sombra, enlaces y burger oscuros). El scroll sigue forzando el estado sólido en la home.
+- `BlogPost.tsx`: `<Header solid={!coverUrl} />` → con portada (B5) recupera el navbar transparente sobre `.post-hero--cover`; sin portada, sólido. Mientras se carga el post el header es sólido y hace una transición suave de 250 ms si aparece una portada.
+- `NotFound.tsx`: ahora monta `Header` y `Footer` (cumple `diseño.md` §2). Mantiene `main.page-shell`, que ya compensa el header fijo; el navbar sale sólido automáticamente porque su `pathname` no es `/`.
+
+**Validación**: `lint` ✅ · `build` ✅ (Vite 8.3.8, 63 módulos) · módulos servidos por Vite con la nueva lógica ✅ · `/`, `/nosotros`, `/blog`, `/blog/<slug>`, `/denuncias` y una ruta inexistente → `200` ✅. Queda pendiente la **revisión visual** en navegador (escritorio y <768 px), que no se puede hacer desde este entorno.
+
+**Observación sin cambio**: `NotFound.tsx` llama a `useSeo({ path: '/' })`, así que el canonical del 404 apunta a `/`. No se tocó por estar fuera del alcance; conviene decidirlo en F8.
+
 ## Ajuste de `/nosotros` (2026-11-25)
 
 > Corrección de espaciado solicitada por el cliente: «las secciones de valores, misión y visión están muy juntos, separarlos algo».
@@ -309,7 +330,7 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 
 ## F8 técnico — cierre parcial (2026-11-24)
 
-> Sesión **sin tocar la BD dev ni el `.md` suelto** de `borradores/` (decisión del cliente). Cambios **commiteados localmente** el 2026-11-25; los 15 commits quedan locales y sin push.
+> Sesión **sin tocar la BD dev ni el `.md` suelto** de `borradores/` (decisión del cliente). Cambios **commiteados localmente** el 2026-11-25; los 16 commits quedan locales y sin push.
 
 ### Backups con volúmenes (brecha detectada)
 
@@ -418,7 +439,7 @@ docker compose -f docker-compose.prod.yml up --build -d
 
 ## Siguiente paso recomendado
 
-1. Decidir el **push** de los 15 commits locales (todo ya está commiteado) y cerrar F8 con el smoke test en `:8086` y la decisión sobre prerender.
+1. Decidir el **push** de los 16 commits locales (todo ya está commiteado) y cerrar F8 con el smoke test en `:8086` y la decisión sobre prerender.
 2. Resolver los flecos de contenido (artículo DTA/OTM, «Tecnología de rastreo», Buenaventura y clientes en `/nosotros`).
 3. Aportar las **claves de Resend y Turnstile** y verificar el DNS → el formulario de contacto y el aviso de denuncias envían correos de verdad (criterio F2 «llega el correo», aún abierto en modo degradado).
 4. **B5** (imágenes reales), **revisión de jurídica**, sustituir los `CHANGE_ME` de `.env.prod`, servir HTTPS y desplegar.
