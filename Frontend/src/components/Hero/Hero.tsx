@@ -9,7 +9,7 @@ export default function Hero() {
       <div className="hero__bg">
         <img
           src="/images/transporte-carga-terrestre-colombia.webp"
-          alt="Transporte y logística empresarial"
+          alt={HERO.imageAlt}
           className="hero__img"
           fetchPriority="high"
           decoding="async"
@@ -20,7 +20,7 @@ export default function Hero() {
 
       <div className="hero__content container">
         <div className="hero__text">
-          <span className="hero__label">Transporte &amp; Logistica Empresarial</span>
+          <span className="hero__label">{HERO.label}</span>
           <h1 className="hero__title">{HERO.title}</h1>
           <p className="hero__subtitle">{HERO.subtitle}</p>
           <div className="hero__actions">

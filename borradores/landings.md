@@ -1,7 +1,7 @@
-# Borradores — 9 landings de servicio
+# Borradores — landings de servicio (registro histórico)
 
-> **Propuesta pendiente de aprobación (2026-11-20)** · Tono comercial · Ver `borradores/README.md`.
-> Cada bloque corresponde a un `SERVICES[].slug` y está listo para llevar a `siteData.ts` / `ServiceLanding.tsx` cuando se apruebe.
+> **Registro de lo aprobado el 2026-11-20** · Tono comercial · Ver `borradores/README.md`.
+> ⚠️ **Actualizado el 2026-11-24**: con el portafolio actualizado solo siguen vigentes **5** de estos 9 textos. Los bloques 4 (DTA), 6 (contenedores vacíos), 8 (OTM) y 9 (póliza de amparo) se retiraron del sitio; se conservan aquí como registro. El contenido vigente de las 5 landings se reescribió en `siteData.ts` → `SERVICE_CONTENT` con el detalle del portafolio.
 
 ---
 

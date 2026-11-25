@@ -12,7 +12,7 @@ export const organizationJsonLd = {
   url: 'https://serfletar.com',
   image: 'https://serfletar.com/images/transporte-carga-terrestre-colombia.webp',
   description:
-    'Transporte de carga terrestre a nivel nacional en Colombia: carga masiva, distribución corporativa, modalidades DTA y OTM y desembalaje de contenedores (ITR). Más de 15 años de experiencia.',
+    'Transporte de carga terrestre a nivel nacional en Colombia: carga masiva, semi masiva, paqueteo, distribución corporativa y retiro y descontenerización de contenedores (ITR). Más de 15 años de experiencia.',
   email: 'comercial@serfletar.com',
   address: {
     '@type': 'PostalAddress',
@@ -92,7 +92,11 @@ export function useSeo({
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:type', type);
     upsertMeta('property', 'og:url', url);
-    if (image) upsertMeta('property', 'og:image', image);
+    if (image) {
+      upsertMeta('property', 'og:image', image);
+    } else {
+      document.head.querySelector('meta[property="og:image"]')?.remove();
+    }
     upsertMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
     upsertLink('canonical', url);
     setJsonLd(jsonLd);

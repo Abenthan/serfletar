@@ -5,26 +5,28 @@ Landing page corporativa para **Serfletar S.A.S.**, empresa colombiana de transp
 ## Contenido
 
 - **Empresa**: Serfletar S.A.S., más de 15 años de experiencia, flota propia y fidelizada de toda denominación.
-- **Servicios**: 9 servicios reales con textos aprobados (carga masiva, distribución corporativa, ITR, DTA y OTM, contenedores vacíos, vehículo con conductor, servicios integrales y póliza de amparo).
+- **Servicios**: 5 servicios vigentes según el portafolio actualizado (transporte de carga masiva, distribución corporativa B2B, retiro y descontenerización ITR, servicios integrales a la carga y vehículo de carga con tripulación). Se retiraron DTA, OTM, contenedores vacíos y póliza de amparo.
+- **Clientes**: 10 logos reales del portafolio (Inder, Alcaldía de Medellín, FedEx, 4-72, MT Montacargas y Transportes, Estra, Corbeta, Procables, Domina Entrega Total y Familia), en WebP con `alt` descriptivo.
 - **Blog**: 5 artículos aprobados y publicados desde `DB/seeds/blog/`.
 - **Contacto**: correo `comercial@serfletar.com`, WhatsApp `+57 301 385 06 85`, dirección Carrera 46 #32-90 Medellín. Sin teléfono fijo.
 - **Cifras**: `+15 años`, `+100 vehículos`, `100% territorio`, `24/7`, confirmadas.
 - **Legal**: SARLAFT, código de ética, política de tratamiento de datos y formulario de denuncias.
 
-Toda la información editable está en `src/data/siteData.ts` (`SERVICE_CONTENT` incluye los 9 textos de landing).
+Toda la información editable está en `src/data/siteData.ts` (`SERVICE_CONTENT` incluye los 5 textos de landing, `CLIENTS` los 10 logos y `ABOUT` la misión y visión del portafolio).
 
 ## Secciones
 
 1. Header / menú
 2. Hero
-3. Servicios (9)
+3. Servicios (5 vigentes)
 4. Por qué elegirnos
-5. Cobertura nacional
-6. CTA
-7. Contacto (formulario funcional + correo + WhatsApp)
-8. Footer
+5. Clientes (10 logos reales del portafolio)
+6. Cobertura nacional
+7. CTA
+8. Contacto (formulario funcional + correo + WhatsApp)
+9. Footer
 
-Páginas propias: `/nosotros`, 9 landings `/servicios/<slug>`, `/blog`, `/blog/<slug>`, `/denuncias` y los paneles `/admin/blog` y `/admin/denuncias`. **Todas son páginas reales**; ya no quedan stubs. El blog usa diseño editorial con portada e imágenes interiores subidas desde el panel (`/media/<clave>`), sin deploy.
+Páginas propias: `/nosotros`, 5 landings `/servicios/<slug>`, `/blog`, `/blog/<slug>`, `/denuncias` y los paneles `/admin/blog` y `/admin/denuncias`. **Todas son páginas reales**; ya no quedan stubs. El blog usa diseño editorial con portada e imágenes interiores subidas desde el panel (`/media/<clave>`), sin deploy.
 
 > `Nosotros` y `Tracking` se retiraron del home: la primera pasó a `/nosotros` y la segunda queda fuera del alcance actual (Satrack próximamente).
 
@@ -39,7 +41,7 @@ Monorepo con tres raíces: `Frontend/` (este proyecto), `Backend/` (API Express 
 | `GET /api/blog*` | ✅ solo `published`, con `image` e `image_alt` |
 | `BlogIndex` / `BlogPost` | ✅ diseño editorial de revista, `useSeo`, `BlogPosting` con imagen absoluta, Markdown sanitizado con figuras y pies |
 | `GET /media/:key` | ✅ imágenes del blog servidas desde volumen, caché inmutable |
-| `GET /sitemap.xml` | ✅ 13 rutas fijas + N artículos publicados (18 con los 5 aprobados) |
+| `GET /sitemap.xml` | ✅ 9 rutas fijas + N artículos publicados (14 con los 5 aprobados) |
 | `/api/admin/posts` + `GET /api/admin/session` | ✅ `requireAdmin`, `multer` + `gray-matter` + Zod, HTML crudo eliminado |
 | `AdminBlog` | ✅ guardia de sesión, listado, edición, `draft/published`, borrado, vista previa y biblioteca de imágenes |
 | `GET/POST/DELETE /api/admin/media` | ✅ allowlist MIME + magic bytes, biblioteca global con guardia de referencias |
@@ -108,5 +110,6 @@ docker compose -f docker-compose.prod.yml up --build -d
 - **B5 (cliente)**: aportar imágenes reales WebP sin metadatos, `alt` y pies de foto, y re-subir los 5 artículos con portada desde `/admin/blog`. Hoy el diseño degrada a hero/tarjetas tipográficos; no se usan placeholders.
 - **Redes sociales** reales del footer (hoy `href="#"`).
 - **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD y `MAIL_FROM`.
-- **Dependencias de desarrollo**: `npm audit` completo reporta 13 avisos solo en `devDependencies`; `npm audit --omit=dev` está en 0. Resolver con `npm audit fix` (sin `--force`) antes de F8.
-- **F8**: auditoría SEO/a11y, backup+restore probado y smoke test final.
+- **Dependencias de desarrollo**: resuelto en F8 con `npm audit fix` (sin `--force`); `npm audit` completo y `--omit=dev` están en **0 vulnerabilidades**.
+- **F8**: en curso. Backup+restore de la BD **y de los volúmenes** `blog_media*` / `denuncia_adjuntos*` probado en dev, deuda ortográfica corregida y centralizada en `siteData.ts`, limpieza de assets sin uso y `og:image` obsoleto corregido. Faltan prerender (decisión), contraste AA (decisión de diseño), claves externas, B5, revisión de jurídica y smoke test final en `:8086`.
+- **Artículo DTA/OTM**: `DB/seeds/blog/03-modalidades-dta-y-otm.md` sigue en los seeds (en `draft` en la BD dev). Referencia servicios ya retirados del sitio; decidir si se conserva, se reescribe o se retira.

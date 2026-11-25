@@ -9,12 +9,8 @@ const serviceSlugs = [
   'transporte-carga-masiva',
   'distribucion-corporativa',
   'desembalaje-contenedores-itr',
-  'modalidad-dta',
   'servicios-integrales-carga',
-  'contenedores-vacios',
   'vehiculo-con-conductor',
-  'modalidad-otm',
-  'poliza-amparo-mercancias',
 ];
 
 const publishedPaths = [

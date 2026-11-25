@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { NAV_LINKS, COMPANY } from '../../data/siteData';
+import { NAV_LINKS, COMPANY, HERO, HEADER } from '../../data/siteData';
 import { homeAnchor } from '../../lib/anchors';
 import './Header.css';
 
@@ -59,14 +59,14 @@ export default function Header() {
             ))}
           </ul>
           <Link to={homeAnchor('#contacto')} className="btn btn-primary header__cta" onClick={handleNavClick}>
-            Solicitar servicio
+            {HERO.ctaPrimary}
           </Link>
         </nav>
 
         <button
           className={`header__burger ${mobileOpen ? 'header__burger--open' : ''}`}
           onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Menu de navegacion"
+          aria-label={HEADER.menuLabel}
           aria-expanded={mobileOpen}
         >
           <span />

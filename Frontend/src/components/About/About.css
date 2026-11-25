@@ -123,25 +123,19 @@
   font-size: var(--font-size-lg);
 }
 
-@media (max-width: 1024px) {
-  .about__grid {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
 .about__mission {
-  margin-top: 32px;
+  margin-top: 56px;
 }
 
 .about__mission-title {
   font-size: var(--font-size-lg);
   font-weight: 700;
   color: var(--color-primary);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 .about__mission-title:not(:first-child) {
-  margin-top: 20px;
+  margin-top: 36px;
 }
 
 .about__mission-text {
@@ -150,7 +144,13 @@
   font-size: var(--font-size-sm);
 }
 
-.about__visual {
+@media (max-width: 1024px) {
+  .about__grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .about__visual {
     order: -1;
   }
 }
@@ -162,5 +162,13 @@
 
   .about__values {
     grid-template-columns: 1fr;
+  }
+
+  .about__mission {
+    margin-top: 40px;
+  }
+
+  .about__mission-title:not(:first-child) {
+    margin-top: 28px;
   }
 }

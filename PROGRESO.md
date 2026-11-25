@@ -1,29 +1,33 @@
 # Progreso del proyecto — Serfletar
 
-> Acta de estado · 2026-11-24 (revisión: **cambio de alcance B0–B4, blog editorial con imágenes**; antes cierre de F7, F6 con `/admin/blog`, `zod` v4.6.7, smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
+> Acta de estado · 2026-11-25 (revisión: **ajuste de espaciado en `/nosotros` y actualización de contenido desde el portafolio**; antes F8 técnico en curso: backups con volúmenes, auditoría y limpieza, cambio de alcance B0–B4, blog editorial con imágenes, cierre de F7, F6 con `/admin/blog`, `zod` v4.6.7, smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
 > Antes de tocar código: `agents.md`, **`diseño.md` (norma obligatoria)**, `Frontend/AGENTS.md`, `borradores/README.md` y `C:\Users\Usuario\.opencode\plan\plan.md` (plan canónico único).
 
 ## Reanudación — primera comprobación de la próxima sesión
 
-**Punto de pausa: 2026-11-24.** Los cambios de esta sesión están **commiteados localmente** en `main` (ver `git log -1 --oneline`); **NO se ha hecho push**. `origin` = `https://github.com/Abenthan/serfletar.git` y `main` sigue por delante → **decidir el push al reanudar**. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+**Punto de pausa: 2026-11-25.** Todo el trabajo está **commiteado localmente** en `main` (ver `git log -2 --oneline`); **NO se ha hecho push**. `origin` = `https://github.com/Abenthan/serfletar.git` y `main` va **15 commits por delante** → **decidir el push al reanudar**. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
-**Incluido en el commit local**:
-- **F7**: canal de denuncias completo (radicado, anonimato, adjuntos, `/admin/denuncias`, auditoría y retención por anonimización).
-- **B0–B4**: blog editorial de revista + biblioteca de imágenes `/media/<clave>` (subida desde `/admin/blog`, sin deploy).
-- **Navbar**: orden `Inicio → Servicios → Nosotros → Blog → Contacto` (`NAV_LINKS` en `siteData.ts`); el footer ya tenía ese orden.
-- Documentación viva actualizada (`diseño.md`, `agents.md`, `Frontend/AGENTS.md`, `DB/*`, `Frontend/README.md`, esta acta).
+**Último commit (esta sesión)**:
+- **Portafolio actualizado**: solo **5 servicios vigentes** (retirados DTA, OTM, contenedores vacíos y póliza de amparo), Misión/Visión del PDF, «Paqueteo» y «profesionales integrales en logística», `SERVICE_CONTENT` con todo el detalle real y **enfoque B2B** mantenido.
+- **Sección de clientes**: 10 logos WebP extraídos del PDF, con `alt`, en el home (`Clients/`).
+- **F8 técnico**: backup/restore de BD + volúmenes `blog_media*` y `denuncia_adjuntos*` probado, `npm audit` completo en 0, deuda ortográfica centralizada en `siteData.ts`, limpieza de assets sin uso y corrección de `og:image` obsoleto.
+- **Ajuste de `/nosotros`**: espaciado de valores, misión y visión corregido (reglas CSS que estaban encerradas por error en un `@media`).
+- **Teléfonos/WhatsApp sin cambios** (los del sitio son los correctos); descartados los del PDF y `www.sitioincreible.com`.
+- `README.md` raíz, `.gitattributes` y toda la documentación viva al día.
+
+**Commit anterior** (`3a14ad6`): F7 (denuncias), B0–B4 (blog editorial con imágenes) y orden del navbar.
 
 **NO incluido, trabajo del cliente — no tocar sin preguntar**: el archivo untracked `borradores/02-distribucion-corporativa-valle-de-aburra.md` y los cambios en la BD dev descritos más abajo.
 
-**Validación ya hecha (no repetir)**: `lint` + `build` frontend ✅ · `build` + `test` backend ✅ **37/37** · `npm audit --omit=dev` ✅ **0 vulnerabilidades** (⚠️ el `npm audit` completo del frontend reporta **13 avisos solo de dev**; ver «Entorno y límites») · `docker compose … config -q` dev/prod ✅ · `health` ✅ · E2E completo de F7 y de B1–B4 dentro del contenedor ✅ (con limpieza: 0 datos de prueba). El `api` dev corre con `zod@4.6.7`; si cambian dependencias, usar `--renew-anon-volumes` (`agents.md` §4).
+**Validación ya hecha (no repetir)**: `lint` + `build` frontend ✅ (Vite 8.3.8, **63 módulos**) · `build` + `test` backend ✅ **37/37** · `npm audit` completo y `--omit=dev` ✅ **0 vulnerabilidades** · `docker compose … config -q` dev/prod ✅ · `health` ✅ · E2E de F7 y B1–B4 ✅ (con limpieza: 0 datos de prueba) · ciclo backup/restore de BD + 2 volúmenes ✅ · sitemap con **12 `<loc>`** en dev ✅ · `/nosotros` y los 10 logos servidos ✅. El `api` dev corre con `zod@4.6.7`; si cambian dependencias, usar `--renew-anon-volumes` (`agents.md` §4). Solo revalidar si cambia la infraestructura o llegan las claves.
 
 **Entorno vivo**: stack **dev** (`serfletar-dev`) con 3 contenedores `Up` (`db` healthy). Vite `:5173`, API `:3000`, Postgres `:5432`. Migraciones aplicadas: `001_init.sql`, `002_denuncias.sql` y **`003_blog_media.sql`**. Volúmenes `denuncia_adjuntos_dev` y **`blog_media_dev`** (0 ficheros tras la limpieza). El stack prod está **bajado**; su volumen `pgdata` se conserva. `docker compose -f … config -q` valida en dev y prod.
 
-> ⚠️ **Estado de la BD dev (trabajo del cliente, NO restaurar sin preguntar)**: durante la revisión local se eliminó el post `distribucion-corporativa-valle-de-aburra` y se pasó a `draft` `modalidades-dta-y-otm` (24-11 11:36). Quedan **4 posts (3 publicados + 1 borrador)**, 0 contactos, 0 denuncias, 0 imágenes en `blog_media`. Por eso el sitemap devuelve **16 `<loc>`** ahora; el sitemap es **13 rutas fijas + N artículos publicados** (18 con los 5 aprobados). Los `.md` de `DB/seeds/blog/` siguen intactos en disco. Para restaurar: `npm run seed:blog` (reinserta el seed borrado) y republicar el borrador desde `/admin/blog`.
+> ⚠️ **Estado de la BD dev (trabajo del cliente, NO restaurar sin preguntar)**: durante la revisión local se eliminó el post `distribucion-corporativa-valle-de-aburra` y se pasó a `draft` `modalidades-dta-y-otm` (24-11 11:36). Quedan **4 posts (3 publicados + 1 borrador)**, 0 contactos, 0 denuncias, 0 imágenes en `blog_media`. Por eso el sitemap devuelve **12 `<loc>`** ahora; el sitemap es **9 rutas fijas + N artículos publicados** (14 con los 5 aprobados). Los `.md` de `DB/seeds/blog/` siguen intactos en disco. Para restaurar: `npm run seed:blog` (reinserta el seed borrado) y republicar el borrador desde `/admin/blog`.
 
 **Claves externas: AÚN NO CONFIGURADAS.** `.env` y `.env.prod` están sincronizados con `.env.example` (18 claves, sin BOM, sin las `SMTP_*` legacy): `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` **existen pero están vacías**; `MAIL_FROM` usa el valor de plantilla. En **dev** el backend omite envío/verificación con warning (modo degradado); en **prod falla cerrado** → **no desplegar**. El widget de Turnstile no se renderiza hasta que exista la site key. `.env.prod` conserva 4 `CHANGE_ME` (`POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`).
 
-**Sin imágenes reales (B5 pendiente)**: el diseño de revista degrada a hero y tarjetas **tipográficos**. Los 5 artículos aprobados siguen sin portada. **No usar placeholders**.
+**Imágenes**: los **10 logos de clientes** ya están (WebP extraídos del portafolio). **B5 sigue pendiente**: el diseño de revista del blog degrada a hero y tarjetas **tipográficos**; los 5 artículos aprobados siguen sin portada. **No usar placeholders**.
 
 **Orden de arranque:**
 
@@ -39,13 +43,16 @@
 
 > **No repetir** el smoke test de F1, la validación de F2/F3/F5/F6/F7/B0–B4 ni la migración a `zod` v4: están hechas y registradas más abajo. Solo revalidar si cambia la infraestructura o llegan las claves.
 
+**Trabajo de esta sesión: YA COMMITEADO.** Ver las secciones «Ajuste de `/nosotros` (2026-11-25)», «Actualización de contenido desde el portafolio (2026-11-24)» y «F8 técnico — cierre parcial (2026-11-24)». **La BD dev y el `.md` suelto siguen sin tocar**, por decisión del cliente.
+
 **Siguiente trabajo (en orden)**:
-1. Decidir el **push** de los commits pendientes.
-2. Decidir si se **restaura la BD dev** y qué hacer con el `.md` suelto de `borradores/` (ambos son trabajo del cliente).
-3. **B5**: recibir imágenes reales WebP sin metadatos, `alt` y pies de foto; re-subir los 5 artículos con portada desde `/admin/blog`.
-4. Claves **Resend/Turnstile** + DNS (`sfttransportes.com`) y aviso al admin M365; sustituir los 4 `CHANGE_ME` de `.env.prod` y servir HTTPS.
-5. **Revisión final de jurídica** del aviso de denuncias.
-6. **F8**: auditoría SEO/a11y, backup+restore probado (incluye `blog_media` y `denuncia_adjuntos`), prerender, documentación y smoke test en `:8086`.
+1. Decidir el **push** de los 15 commits locales (ya está todo commiteado).
+2. Cerrar lo que queda de **F8**: smoke test en `:8086`, decisión sobre prerender y contraste AA.
+3. Resolver los flecos de contenido: artículo `03-modalidades-dta-y-otm.md`, «Tecnología de rastreo», y decidir si se añade Buenaventura a cobertura y la sección de clientes a `/nosotros`.
+4. Decidir si se **restaura la BD dev** y qué hacer con el `.md` suelto de `borradores/` (ambos son trabajo del cliente; hoy sin tocar).
+5. **B5**: recibir imágenes reales WebP sin metadatos, `alt` y pies de foto; re-subir los 5 artículos con portada desde `/admin/blog`.
+6. Claves **Resend/Turnstile** + DNS (`sfttransportes.com`) y aviso al admin M365; sustituir los 4 `CHANGE_ME` de `.env.prod` y servir HTTPS.
+7. **Revisión final de jurídica** del aviso de denuncias y activación del canal en producción.
 
 ## Resumen
 
@@ -63,10 +70,11 @@ Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Fronte
 | Compose dev/prod | ✅ | Ambos levantan los 3 servicios |
 | **F2** API de contacto | ✅ | `POST /api/contactos` con Resend, Zod, rate-limit, honeypot y Turnstile |
 | **F3** Frontend de contacto | ✅ | `lib/api.ts` + `Contact.tsx` funcional con estados, consentimiento y `aria-live` |
-| **F5** 9 landings | ✅ | Estructura + **textos aprobados** aplicados desde `SERVICE_CONTENT` |
+| **F5** 5 landings | ✅ | Estructura + **textos del portafolio actualizado** aplicados desde `SERVICE_CONTENT` (4 landings retiradas el 2026-11-24) |
 | **F6** Blog opción C | ✅ **Cerrado** | 5 artículos publicados, `GET /api/blog*`, `BlogIndex`/`BlogPost`, `BlogPosting`, sitemap dinámico y **`/admin/blog` + `/api/admin/posts`** (publicación `.md` sin deploy) |
 | **F7** Denuncias | ✅ **Cerrado** | Radicado, anonimato, adjuntos, consulta de estado, panel `/admin/denuncias`, auditoría inmutable y retención por anonimización. Ver sección F7 |
-| **F8** Cierre/auditoría | ⚪ Pendiente | — |
+| **F8** Cierre/auditoría | 🔶 **En curso** | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, ortografía, limpieza, `og:image` y espaciado de `/nosotros` corregidos. Faltan claves, B5, jurídica, prerender (decisión) y smoke test en `:8086` |
+| **Portafolio (2026-11-24)** | ✅ | 5 servicios vigentes, misión/visión, «Paqueteo», 10 clientes y `SERVICE_CONTENT` con el detalle real. Enfoque B2B mantenido y teléfonos sin cambios |
 
 ## Decisiones de F0 (2026-11-20)
 
@@ -100,7 +108,7 @@ Un **solo remitente** `no-reply@sfttransportes.com` envía a ambos destinatarios
 - `routes/contactos.ts`: rate-limit 10/15 min, honeypot (respuesta falsa sin insertar), `INSERT` con `ip_hash` SHA-256, consentimiento con timestamp, correo con `Reply-To`, `201 {ok, id}`.
 - `routes/config.ts`: `GET /api/config` expone solo la **site key pública** de Turnstile (así no hacen falta variables `VITE_*` ni build args).
 - `routes/blog.ts`: `GET /api/blog` y `GET /api/blog/:slug`, solo `status = published`.
-- `routes/sitemap.ts`: ahora consulta `posts` y **tolera fallo de BD** (devuelve las rutas estáticas). 17 URLs en ese momento: `/`, `/nosotros`, `/blog`, 9 servicios y 5 artículos (**hoy 18**, al añadir `/denuncias` en F7).
+- `routes/sitemap.ts`: ahora consulta `posts` y **tolera fallo de BD** (devuelve las rutas estáticas). 17 URLs en ese momento: `/`, `/nosotros`, `/blog`, 9 servicios y 5 artículos (**hoy 9 rutas fijas + N publicados**, tras añadir `/denuncias` en F7 y reducir los servicios a 5 con el portafolio).
 - `app.ts`: monta `/api/config`, `/api/contactos`, `/api/blog` (además de los anteriores). `trust proxy: 1` conservado.
 - Tests: **5/5** (`health.test.js` + `contacto.test.js`).
 
@@ -108,7 +116,7 @@ Un **solo remitente** `no-reply@sfttransportes.com` envía a ambos destinatarios
 
 - `lib/api.ts`: `submitContact`, `getPublicConfig`, `getBlogPosts`, `getBlogPost` aislados (plan §6).
 - `Contact.tsx`: formulario funcional con `name`/`required`/`type`, estados `idle|sending|success|error`, `aria-live="polite"`, checkbox de autorización enlazado al PDF legal, `servicio_slug` oculto desde la landing, honeypot y widget de Turnstile cargado dinámicamente.
-- `SERVICE_CONTENT` en `siteData.ts`: los 9 textos aprobados (H1, subtítulo, párrafos, beneficios y meta por ruta) consumidos por `ServiceLanding.tsx`.
+- `SERVICE_CONTENT` en `siteData.ts`: los 5 textos del portafolio actualizado (H1, subtítulo, párrafos, beneficios y meta por ruta) consumidos por `ServiceLanding.tsx`.
 - `BlogIndex.tsx` / `BlogPost.tsx`: Header/Footer, `useSeo()` por ruta, tarjetas, JSON-LD **`BlogPosting`** y Markdown renderizado con **`marked` + `DOMPurify`** (sanitizado antes de `dangerouslySetInnerHTML`).
 - `pages.css`: estilos para copy de landings, formulario, blog y `prefers-reduced-motion`.
 - Dependencias nuevas: `marked`, `dompurify`.
@@ -258,6 +266,88 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 
 > **No se publicó contenido inventado**: los 5 artículos aprobados siguen sin imágenes hasta B5. El diseño degrada correctamente a hero/tarjetas tipográficos.
 
+## Ajuste de `/nosotros` (2026-11-25)
+
+> Corrección de espaciado solicitada por el cliente: «las secciones de valores, misión y visión están muy juntos, separarlos algo».
+
+**Causa**: en `Frontend/src/components/About/About.css`, las reglas `.about__mission`, `.about__mission-title`, `.about__mission-title:not(:first-child)` y `.about__mission-text` estaban **encerradas por error dentro de `@media (max-width: 1024px)`**. Como `global.css` aplica `margin: 0` a todo, en escritorio esas reglas no se aplicaban y los tres bloques quedaban sin separación.
+
+**Corrección**: se sacaron las reglas al nivel superior (aplican en todos los anchos) y se aumentó la separación: `56px` entre valores y misión, `36px` entre Misión y Visión y `12px` entre título y texto; en móvil se suaviza a `40px` / `28px`. `.about__visual { order: -1 }` sigue solo dentro del media query. Sin cambios de tokens ni de contenido.
+
+**Validación**: `lint` ✅ · `build` ✅ (Vite 8.3.8, 63 módulos) · reglas confirmadas fuera del `@media` en el CSS compilado.
+
+## Actualización de contenido desde el portafolio (2026-11-24)
+
+> El cliente confirmó que el **Portafolio Serfletar Actualizado** (PDF de 12 páginas) es la fuente más reciente de la empresa. Cambios aprobados y aplicados **sin tocar la BD dev ni el `.md` suelto de `borradores/`**. Todo quedó **commiteado localmente** (sin push) el 2026-11-25.
+
+### Decisiones
+
+| Ítem | Decisión |
+|---|---|
+| Teléfonos / WhatsApp | **Sin cambios**: los del sitio son los correctos (`+57 301 385 06 85`, sin fijo). Descartados `604 322 5344`, `301 781 7691` y el placeholder `www.sitioincreible.com` |
+| Misión / Visión | **Reemplazadas** por las del PDF (la Visión fija el horizonte 2028) |
+| Servicios | **Solo los 5 del portafolio**; retirados DTA, OTM, contenedores vacíos y póliza de amparo |
+| Clientes | **Sección nueva** con 10 logos reales |
+| Enfoque | **B2B** mantenido (el PDF menciona B2C, no se incorporó) |
+| «Paqueteo» / «profesionales integrales en logística» | Incorporados tal como aparecen en el PDF |
+| `SERVICE_CONTENT` | Incorporado **todo** el detalle sugerido del portafolio |
+
+### Cambios de código
+
+- `siteData.ts`: `SERVICES` 9 → 5 y `SERVICE_CONTENT` reescrito con el detalle real (1 origen→1 destino, 1 origen→3 destinos, puertos de Buenaventura y Cartagena, desconsolidación en patio de maniobras, devolución del contenedor vacío, carga suelta, protocolos de seguridad y conteo, montacargas de 2,5 a 25 t, grúas de 20 a 100 t, estibadores, patines, cama baja, planchón, formación y certificación de operadores y «tripulación»). `ABOUT` con misión/visión/paqueteo; nuevos `CLIENTS_SECTION` y `CLIENTS`; actualizados `HERO`, `FOOTER.description`, `FOOTER.servicesLinks`, `BLOG.indexDescription` y la cabecera. **Se conservan los slugs** de los 5 servicios por estabilidad de URL.
+- `Clients/Clients.tsx` + `Clients.css`: sección nueva en el home (`Hero → Services → WhyChooseUs → Clients → Coverage → Cta → Contact`), grid de 5 columnas (2 en móvil), `alt`, `loading="lazy"`, tokens y `prefers-reduced-motion`.
+- `Frontend/public/images/clientes/*.webp`: 10 logos extraídos del PDF con `pdfjs-dist` + `@napi-rs/canvas`, recortados/compuestos y convertidos a WebP sin metadatos. Se descartaron los 2 logos propios de Serfletar y la tarjeta de visita que acompañaba al de la Alcaldía.
+- `Services.tsx`: eliminados los 4 iconos huérfanos (`dta`, `contenedor_vacio`, `otm`, `poliza`).
+- `Backend/src/routes/sitemap.ts`: `serviceSlugs` 9 → 5 → **9 rutas fijas + N publicados** (14 con los 5 artículos, 12 con la BD dev actual).
+- `index.html`, `lib/seo.ts` y `Home.tsx`: meta descripción, keywords y `Organization.description` sin DTA/OTM y con «paqueteo».
+
+### Validación
+
+`lint` ✅ · `build` ✅ (Vite 8.3.8, **63 módulos**) · `build` + `test` backend ✅ **37/37** · `npm audit --omit=dev` ✅ 0.
+
+> ⚠️ **Pendiente de decisión**: el artículo `03-modalidades-dta-y-otm.md` sigue en `DB/seeds/blog/` y `borradores/blog/`; en la BD dev está en `draft`. Si se publica, haría referencia a servicios ya retirados. No se borró sin autorización.
+
+## F8 técnico — cierre parcial (2026-11-24)
+
+> Sesión **sin tocar la BD dev ni el `.md` suelto** de `borradores/` (decisión del cliente). Cambios **commiteados localmente** el 2026-11-25; los 15 commits quedan locales y sin push.
+
+### Backups con volúmenes (brecha detectada)
+
+`DB/backup/backup.sh` y `restore.sh` solo hacían `pg_dump`/`pg_restore` y **no respaldaban** `blog_media*` ni `denuncia_adjuntos*`, pese a que `agents.md` y `DB/README.md` lo exigían. Cada copia produce ahora tres archivos con el mismo prefijo:
+
+| Archivo | Origen |
+|---|---|
+| `serfletar-<stamp>.dump` | `pg_dump -Fc` en `db` |
+| `serfletar-<stamp>-blog-media.tar.gz` | `tar` de `/app/storage/blog-media` en `api` |
+| `serfletar-<stamp>-denuncia-adjuntos.tar.gz` | `tar` de `/app/storage/denuncias` en `api` |
+
+`restore.sh` exige los tres, restaura con `--clean --if-exists` y **vacía cada volumen antes de extraer** (`find … -mindepth 1 -delete`), para no dejar ficheros obsoletos. Acepta `COMPOSE_FILE` y `POSTGRES_DB` (restaurar en otra base sin tocar la de producción) y requiere el stack levantado (`exec -T`). Se añadió `.gitattributes` con `*.sh text eol=lf`: con `core.autocrlf=true` en Windows, git convertiría los scripts a CRLF y bash no los ejecutaría.
+
+**Prueba en dev, sin tocar la BD del cliente**: 1 fichero de prueba en cada volumen → backup → borrado de ambos → `restore.sh` contra una BD temporal `serfletar_f8_restore_test` → **4 posts, 3 migraciones y ambos ficheros restaurados con su contenido**. Limpieza: volúmenes a 0 ficheros, BD temporal eliminada y los tres archivos de copia borrados. `health` sigue `{"ok":true,"db":"up"}` y la BD dev conserva **3 publicados + 1 borrador**.
+
+### Auditoría y limpieza
+
+- `npm audit fix` (sin `--force`) en `Frontend/`: `npm audit` completo y `--omit=dev` → **0 vulnerabilidades** (antes 13 avisos solo en `devDependencies`). `package.json` sin cambios; `package-lock.json` actualizado. `lint` ✅ y `build` ✅ (Vite 8.3.8, 61 módulos).
+- **Deuda ortográfica** corregida y centralizada en `siteData.ts`: `Logística` (Hero/About), `Menú de navegación`, `Por qué elegirnos`, `Nuestros números… Años… operación logística`, `diseños`, `Tecnología`, `Atención` y `Protocolos estrictos en cada operación`. Nuevas constantes `HERO.label/imageAlt`, `HEADER`, `SERVICES_SECTION`, `WHY_SECTION` y etiquetas de `ABOUT`; `WhyChooseUs` mapea ahora `WHY_SECTION.features`.
+- Eliminados `Frontend/src/assets/{hero.png,react.svg,vite.svg}` y `Frontend/public/icons.svg`: trackeados y sin ninguna referencia real.
+- **SEO**: `useSeo()` elimina un `og:image` obsoleto al navegar de un artículo con portada a una página sin imagen (antes quedaba el del post anterior).
+- Creado `README.md` en la raíz; actualizados `agents.md`, `Frontend/AGENTS.md`, `Frontend/README.md`, `DB/README.md` y esta acta.
+
+### Hallazgos de la auditoría SEO/a11y (sin cambio, requieren decisión)
+
+| Hallazgo | Situación |
+|---|---|
+| `<title>` estático hasta que corre `useSeo` | Prerender: decisión pendiente de F8 |
+| Sitemap sin `<lastmod>`, sin `LocalBusiness`, sin Analytics/GSC | Opcional; no implementado |
+| Texto blanco sobre `--color-primary` `#EF7B21` ≈ **2,8:1** | No alcanza AA (4,5:1); cambiar el token es decisión de diseño/cliente |
+| 4 enlaces del footer con `href="#"` | Datos pendientes del cliente y, además, enlaces sin destino |
+| `WhyChooseUs` mantiene «Tecnología de rastreo / Seguimiento satelital» | Satrack se retiró del alcance: confirmar con el cliente si el texto sigue vigente |
+| `og:image` obsoleto al navegar | ✅ Corregido en esta sesión |
+
+### Queda para cerrar F8
+
+Smoke test final en `:8086` (stack prod), decisión sobre prerender y contraste AA, y todo lo que depende del cliente: claves + DNS, B5, jurídica, redes, `CHANGE_ME`, HTTPS y rebranding.
+
 ## Borradores
 
 `borradores/` se conserva como registro de lo aprobado: `README.md`, `landings.md`, `blog/*.md`, `aviso-confidencialidad.md`. Ya no son «pendientes de aprobación»: están aplicados, **incluido el aviso de confidencialidad en F7**. Ver `borradores/README.md`.
@@ -269,7 +359,7 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 
 ## Ajustes de frontend anteriores (2026-11-20)
 
-1. ✅ 9 landings con navbar, footer y diseño del home.
+1. ✅ 5 landings con navbar, footer y diseño del home (las 4 retiradas se conservan solo en `borradores/landings.md`).
 2. ✅ `diseño.md` como guía.
 3. ✅ `agents.md` remite a `diseño.md`.
 4. ✅ `/nosotros` creada; `About` fuera del home; nav → `/nosotros`.
@@ -286,8 +376,9 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 4. **Restaurar la BD dev si procede**: hay 1 seed eliminado y 1 artículo en borrador por la revisión local (ver «Reanudación»). No se tocó para no sobrescribir trabajo del cliente.
 5. **Redes sociales** del footer (4 enlaces `href="#"`).
 6. **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD, `MAIL_FROM` y el flip del logo.
-7. **F8**: auditoría SEO/a11y, backup+restore probado (**incluye `blog_media` y `denuncia_adjuntos`**), prerender (decisión), documentación y smoke test final.
-8. **Dependencias de desarrollo del frontend**: `npm audit` completo reporta 13 avisos (9 moderados, 4 altos) en `devDependencies`; `npm audit --omit=dev` sigue en **0**. Resolver con `npm audit fix` (sin `--force`) y reconstruir con `--renew-anon-volumes`.
+7. **F8 (lo que queda)**: smoke test final en `:8086`, decisión sobre prerender, contraste AA del token `--color-primary`, `lastmod`/`LocalBusiness`/Analytics (opcional) y confirmar con el cliente el texto de «Tecnología de rastreo» frente a Satrack retirado. **Ya hecho**: backup+restore con `blog_media` y `denuncia_adjuntos` probado, auditoría SEO/a11y, `npm audit` en 0, ortografía, limpieza de assets, `og:image` y documentación (ver sección «F8 técnico»).
+8. ✅ **Dependencias de desarrollo del frontend**: resuelto con `npm audit fix` (sin `--force`); `npm audit` completo y `--omit=dev` en **0 vulnerabilidades**. Si se cambian dependencias, reconstruir con `--renew-anon-volumes`.
+9. **Artículo DTA/OTM**: `DB/seeds/blog/03-modalidades-dta-y-otm.md` y `borradores/blog/03-modalidades-dta-y-otm.md` siguen en disco (en `draft` en la BD dev) pese a que esos servicios se retiraron del sitio. Decidir si se conserva, se reescribe o se retira; no se borró sin autorización.
 
 ## Comandos
 
@@ -308,12 +399,13 @@ docker compose -f docker-compose.prod.yml up --build -d
 ## Entorno y límites conocidos
 
 - Windows PowerShell 5.1: **`&&` no es válido** → `;` + `$LASTEXITCODE`. Los scripts npm sí lo usan vía `cmd.exe`. Además, al pasar JSON a `curl.exe` hay que usar `-d "@archivo"`: las comillas se pierden en la línea de comandos.
+- **`bash` en este equipo es WSL2**, no Git Bash: las rutas Windows van por `/mnt/c/…` y `/mnt/d/…`, y `docker` no está en el PATH de WSL (sí `docker.exe` por interop). Para ejecutar los `.sh` que llaman a Docker desde WSL hace falta un shim `docker` → `docker.exe`. `.gitattributes` fija `eol=lf` en los `.sh` porque `core.autocrlf=true` rompería bash con CRLF.
 - Docker CLI 29 / Compose v5 / daemon operativo. Siempre `-f`; no hay `docker-compose.yml` por defecto.
 - `.env.example` es la plantilla tracked; `.env` y `.env.prod` están gitignorados. **Sustituir todos los `CHANGE_ME` de `.env.prod` y servir HTTPS antes de desplegar**.
 - En **desarrollo**, sin claves de Resend/Turnstile el backend **omite envío y verificación con warning**; en **producción falla cerrado** (no se puede desplegar sin ellas).
 - En dev `server.ts` no falla si las migraciones fallan y `/api/health` hace solo `SELECT 1`: verificar `schema_migrations` (deben estar `001_init.sql`, `002_denuncias.sql` y `003_blog_media.sql`).
-- **Sitemap dinámico**: 13 rutas fijas + N artículos `published`. El número de `<loc>` cambia al publicar/despublicar; no es una cifra fija (18 con los 5 aprobados, 16 con el estado actual de la BD dev).
-- **Imágenes del blog**: ruta pública `/media/<clave>` (no `/api/`, bloqueado por `robots.txt`). Biblioteca global en `blog_media`; borrar una imagen en uso devuelve `409`. Tanto `blog_media` como `denuncia_adjuntos` son volúmenes que deben entrar en el backup de F8.
+- **Sitemap dinámico**: 9 rutas fijas + N artículos `published`. El número de `<loc>` cambia al publicar/despublicar; no es una cifra fija (14 con los 5 aprobados, 12 con el estado actual de la BD dev).
+- **Imágenes del blog**: ruta pública `/media/<clave>` (no `/api/`, bloqueado por `robots.txt`). Biblioteca global en `blog_media`; borrar una imagen en uso devuelve `409`. `blog_media` y `denuncia_adjuntos` **ya entran** en el backup/restore (F8, probado): cada copia genera `.dump` + dos `.tar.gz` y el restore vacía los volúmenes antes de extraer.
 - **`GET /api/admin/media`** y `GET /media/:key` requieren que el stack tenga el volumen `blog_media*` montado; en ejecución local sin Docker se usa `Backend/storage/` (gitignorado).
 - En la imagen prod no hay `tsx`: usar `node dist/db/*.js` (migraciones, seeds y `anonymizeExpired.js`).
 - En dev, `/app/node_modules` es un **volumen anónimo en `frontend` y en `api`**: al cambiar dependencias (o al reconstruir el stack) hay que usar `--renew-anon-volumes` o el contenedor conserva los paquetes viejos. Síntoma en frontend: `Failed to resolve import "dompurify"` / `"marked"` en Vite, aunque la imagen sí los tenga. Comando: `docker compose -f docker-compose.dev.yml up -d --force-recreate --renew-anon-volumes --wait`. Ver sección de `zod` v4 para el caso del backend.
@@ -326,6 +418,7 @@ docker compose -f docker-compose.prod.yml up --build -d
 
 ## Siguiente paso recomendado
 
-1. Aportar las **claves de Resend y Turnstile** y verificar el DNS → el formulario de contacto y el aviso de denuncias envían correos de verdad (criterio F2 «llega el correo»).
-2. Push de los commits pendientes y revisión de jurídica del aviso.
-3. **F8**: auditoría, backups, prerender, documentación y smoke test final.
+1. Decidir el **push** de los 15 commits locales (todo ya está commiteado) y cerrar F8 con el smoke test en `:8086` y la decisión sobre prerender.
+2. Resolver los flecos de contenido (artículo DTA/OTM, «Tecnología de rastreo», Buenaventura y clientes en `/nosotros`).
+3. Aportar las **claves de Resend y Turnstile** y verificar el DNS → el formulario de contacto y el aviso de denuncias envían correos de verdad (criterio F2 «llega el correo», aún abierto en modo degradado).
+4. **B5** (imágenes reales), **revisión de jurídica**, sustituir los `CHANGE_ME` de `.env.prod`, servir HTTPS y desplegar.

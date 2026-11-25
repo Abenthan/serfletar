@@ -9,11 +9,11 @@ Sitio corporativo multipágina de **Serfletar S.A.S.** (transporte de carga terr
 - **Repo git**: monorepo en la **raíz** (`Backend/`, `DB/`, `Frontend/` hermanos).
 - **Idioma**: español (Colombia), acentos correctos. `index.html` declara `lang="es"`.
 - **Diseño**: **`diseño.md`** (raíz) es la **norma obligatoria** para landings, `/nosotros` y blog. `agents.md` también lo exige.
-- **Contenido aprobado**: `SERVICE_CONTENT` (9 landings) y los 5 artículos de `DB/seeds/blog/` están aprobados y aplicados. `borradores/` es solo el registro de lo aprobado.
+- **Contenido aprobado**: `SERVICE_CONTENT` (5 landings vigentes según el portafolio), la sección de 10 clientes y los 5 artículos de `DB/seeds/blog/` están aprobados y aplicados. `borradores/` es el registro de lo aprobado. Misión/Visión vienen del portafolio (2026-11-24); los teléfonos del PDF **no** se adoptaron.
 - **Rebranding**: `serfletar.com` y `sfttransportes.com` son la misma empresa; Serfletar → **SFT**. Explica el flip del logo y el dominio de envío.
-- **Estado**: F1, F4, compose, **F2, F3, F5, F6 (público + `/admin/blog`) y F7 (denuncias + `/admin/denuncias`)** implementados. `npm run lint` y `npm run build` pasan. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+- **Estado**: F1, F4, compose, **F2, F3, F5, F6 (público + `/admin/blog`) y F7 (denuncias + `/admin/denuncias`)** implementados; **F8 en curso** (backups con volúmenes, auditoría y limpieza). `npm run lint` y `npm run build` pasan y `npm audit` completo está en 0. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
-> ⚠️ **Deuda ortográfica**: `siteData.ts` y `Contact.tsx` están corregidos, pero quedan textos sin acentos en `Hero.tsx` (`Logistica`), `About.tsx` (`Logistica`), `Header.tsx` (`Menu de navegacion`), `WhyChooseUs`, `Coverage`, `Services`, `CTA` y `Footer`. Al editar un componente, corrígelos y muévelos a `siteData.ts`.
+> ✅ **Deuda ortográfica resuelta en F8**: los textos de `Hero`, `Header`, `Services`, `WhyChooseUs` y `About` se corrigieron y se centralizaron en `siteData.ts` (`HERO`, `HEADER`, `SERVICES_SECTION`, `WHY_SECTION` y `ABOUT`). Todo texto visible nuevo debe vivir en `siteData.ts`, con acentos correctos.
 
 ## Comandos
 
@@ -58,7 +58,8 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 - `src/main.tsx` — `createRoot` + `StrictMode`; importa `index.css`.
 - `src/App.tsx` — `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`.
-- `src/pages/Home.tsx` — `Header → main(Hero, Services, WhyChooseUs, Coverage, Cta, Contact) → Footer`. Sin `About` ni `Tracking`.
+- `src/pages/Home.tsx` — `Header → main(Hero, Services, WhyChooseUs, Clients, Coverage, Cta, Contact) → Footer`. Sin `About` ni `Tracking`.
+- `src/components/Clients/Clients.tsx` — sección de los 10 clientes del portafolio, con logos WebP en `public/images/clientes/`, `alt` y `loading="lazy"`. Datos en `CLIENTS` / `CLIENTS_SECTION`.
 - `src/pages/Nosotros.tsx` — reutiliza `About` + `Cta`, `useSeo`, JSON-LD `Organization`.
 - `src/pages/ServiceLanding.tsx` — 9 rutas reales: `SERVICE_CONTENT`, `useSeo` por ruta, `Service` + `BreadcrumbList`, otros servicios, `Cta`, `Contact`. Slug inválido → «Servicio no encontrado» con `noindex`.
 - `src/pages/BlogIndex.tsx` / `BlogPost.tsx` — diseño editorial de revista: *masthead*, artículo destacado, hero de portada (o variante tipográfica sin imagen), rail lateral, capitular, figuras con pie, citas y relacionados. Consumen `GET /api/blog*`, `useSeo` y `BlogPosting` con imagen absoluta.
@@ -70,7 +71,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/lib/anchors.ts` — `homeAnchor()`: `#x` → `/#x`, deja intactas las rutas absolutas.
 - `src/lib/seo.ts` — `useSeo()` y `organizationJsonLd` (con `email`, sin teléfono). El `<script id="seo-jsonld">` de `index.html` se actualiza por ruta.
 - `src/index.css` — **solo** `@import './styles/global.css';`.
-- `src/data/siteData.ts` — fuente de contenido: `COMPANY` (sin `phone`), `NAV_LINKS`, `SERVICES`, **`SERVICE_CONTENT`** (9 textos aprobados), `WHY_CHOOSE_US`, cobertura, `ABOUT`, `CTA`, `SERVICE_LANDING`, `NOSOTROS`, `CONTACT`, **`DENUNCIAS`** (aviso aprobado y etiquetas), `BLOG`, `FOOTER`. Cifras confirmadas.
+- `src/data/siteData.ts` — fuente de contenido: `COMPANY` (sin `phone`), `NAV_LINKS`, `HERO`, `HEADER`, `SERVICES` (5 vigentes), `SERVICES_SECTION`, **`SERVICE_CONTENT`** (5 textos del portafolio), `WHY_CHOOSE_US`, `WHY_SECTION`, cobertura, `ABOUT` (misión y visión del portafolio), `CTA`, `SERVICE_LANDING`, `NOSOTROS`, `CONTACT`, **`DENUNCIAS`** (aviso aprobado y etiquetas), `BLOG`, `FOOTER`, `CLIENTS_SECTION` y `CLIENTS` (10 logos). Cifras confirmadas.
 - `src/components/<Sección>/` — 9 secciones con su `.tsx` y `.css` (sin `Tracking/`). **`Contact/Contact.tsx` es funcional**: estados, consentimiento, honeypot, Turnstile, `aria-live`.
 - `src/styles/variables.css` — tokens (`#EF7B21`, Inter, espaciado, sombras, radios, breakpoint 768px).
 - `src/styles/global.css` — Inter, reset, utilidades (`.container`, `.btn*`, `.section-*`).
@@ -87,7 +88,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 - Express + TS por capas, Zod en fronteras, `pino`, `helmet`, `cors`, `cookie-parser`, error handler centralizado.
 - **Auth compartida**: `admin_users` + JWT en cookie `httpOnly` `admin_token`, `requireAdmin`, `POST /api/admin/login`.
-- Endpoints: `GET /api/health`, `GET /api/config` (site key pública de Turnstile), `POST /api/contactos`, `POST /api/denuncias`, `GET /api/denuncias/:radicado`, `GET /api/blog`, `GET /api/blog/:slug`, `GET /media/:key` (público, caché inmutable), `GET /sitemap.xml` (**13 rutas fijas + N artículos publicados**), `POST /api/admin/login`, `GET /api/admin/session`, `POST /api/admin/logout`, `GET/POST/PUT/DELETE /api/admin/posts`, `GET/POST/DELETE /api/admin/media`, `GET /api/admin/denuncias`, `PATCH /api/admin/denuncias/:id/estado`, `POST /api/admin/denuncias/:id/anonimizar`, `GET /api/admin/denuncias/:id/adjuntos/:key` y `GET /api/admin/contactos` (todos `/api/admin/*` protegidos con `requireAdmin`). Tests backend **37/37**.
+- Endpoints: `GET /api/health`, `GET /api/config` (site key pública de Turnstile), `POST /api/contactos`, `POST /api/denuncias`, `GET /api/denuncias/:radicado`, `GET /api/blog`, `GET /api/blog/:slug`, `GET /media/:key` (público, caché inmutable), `GET /sitemap.xml` (**9 rutas fijas + N artículos publicados**), `POST /api/admin/login`, `GET /api/admin/session`, `POST /api/admin/logout`, `GET/POST/PUT/DELETE /api/admin/posts`, `GET/POST/DELETE /api/admin/media`, `GET /api/admin/denuncias`, `PATCH /api/admin/denuncias/:id/estado`, `POST /api/admin/denuncias/:id/anonimizar`, `GET /api/admin/denuncias/:id/adjuntos/:key` y `GET /api/admin/contactos` (todos `/api/admin/*` protegidos con `requireAdmin`). Tests backend **37/37**.
 - `POST /api/contactos`: Zod, rate-limit, honeypot, Turnstile, `ip_hash`, consentimiento con timestamp y correo por **Resend** (un solo remitente `no-reply@sfttransportes.com`; `CONTACT_TO_EMAIL=comercial@serfletar.com`, `REPORT_TO_EMAIL=victor.vasquez@serfletar.com`). Sin claves, en dev omite con warning y en prod **falla cerrado**.
 - `DB/` solo SQL: `001_init.sql`, `002_denuncias.sql`, `003_blog_media.sql`, `DB/seeds/blog/*.md` (**5 artículos aprobados**), backups. Datos en vivo en volúmenes Docker (`pgdata*`, `denuncia_adjuntos*`, `blog_media*`). `posts` tiene `image` e `image_alt`; `blog_media` es la biblioteca global de imágenes.
 - `npm run seed:blog` excluye `README.md` y es idempotente.
@@ -133,7 +134,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 ## Contenido y datos del cliente
 
-- **Confirmados**: `comercial@serfletar.com`, `+57 301 385 06 85`, `Carrera 46 #32-90, Medellín`, dominio `https://serfletar.com`, 9 servicios, +15 años. **Sin `COMPANY.phone`**.
+- **Confirmados**: `comercial@serfletar.com`, `+57 301 385 06 85`, `Carrera 46 #32-90, Medellín`, dominio `https://serfletar.com`, 5 servicios vigentes, +15 años. **Sin `COMPANY.phone`** (los teléfonos del portafolio **no** se adoptaron).
 - **Cifras confirmadas**: `+15 años`, `+100 vehículos`, `100% territorio`, `24/7`.
 - Correo de denuncias: `victor.vasquez@serfletar.com` (Víctor Vásquez, coordinador administrativo).
 - **No inventar datos**: los borradores ya están aprobados y aplicados; no añadir clientes, certificaciones ni cifras nuevas.
@@ -146,6 +147,4 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - **B5 pendiente (cliente)**: aportar imágenes reales WebP sin metadatos, `alt` y pies de foto, y re-subir los 5 artículos con portada desde `/admin/blog`. Hoy el diseño degrada a hero/tarjetas tipográficos; **no usar placeholders**.
 - **Redes sociales**: 4 enlaces `href="#"`, pendientes.
 - **Satrack**: fuera del alcance actual.
-- **Deuda ortográfica** residual; corregir al tocar cada componente.
-- **Limpieza opcional**: `src/assets/*` y `public/icons.svg` sin usar.
-- **SEO pendiente (opcional)**: Analytics/GSC, `LocalBusiness`, `lastmod` del sitemap. No `loading="lazy"` en el hero (LCP).
+- **Auditoría SEO/a11y (F8)**: `useSeo()` ya elimina un `og:image` obsoleto al navegar a una página sin imagen. **Pendiente de decisión**: prerender (el `<title>` es estático hasta que corre JS), `lastmod` en el sitemap, `LocalBusiness` y Analytics/GSC. **Pendiente de cliente/diseño**: contraste AA del texto blanco sobre `--color-primary` (#EF7B21, ≈2,8:1), los 4 enlaces `href="#"` del footer y la mención a «Tecnología de rastreo / Seguimiento satelital» frente a Satrack retirado del alcance. No `loading="lazy"` en el hero (LCP).

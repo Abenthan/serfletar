@@ -60,6 +60,7 @@ main
   Hero
   Services
   WhyChooseUs
+  Clients        ← 10 logos reales del portafolio
   Coverage
   Cta
   Contact        ← formulario funcional
@@ -68,9 +69,9 @@ Footer
 
 `About` se retiró del home → `/nosotros`. `Tracking` se eliminó por completo (componente, CSS, datos y ancla `#seguimiento`); Satrack se desarrollará próximamente.
 
-## 5. Landings de servicio (×9)
+## 5. Landings de servicio (×5)
 
-Ruta `/servicios/:slug`; slugs en `SERVICES[].slug`, `FOOTER.servicesLinks` y `Backend/src/routes/sitemap.ts`.
+Ruta `/servicios/:slug`; slugs en `SERVICES[].slug`, `FOOTER.servicesLinks` y `Backend/src/routes/sitemap.ts`. **Desde el portafolio actualizado (2026-11-24) solo son vigentes 5 servicios**: carga masiva, distribución corporativa, retiro/descontenerización (ITR), servicios integrales a la carga y vehículo de carga con tripulación. Se retiraron DTA, OTM, contenedores vacíos y póliza de amparo.
 
 Estructura implementada en `ServiceLanding.tsx`:
 
@@ -87,8 +88,8 @@ Footer
 
 - `useSeo()` con `metaTitle`/`metaDescription` únicos, `image` real, JSON-LD `@graph` **`Service` + `BreadcrumbList`**.
 - Slug inexistente → «Servicio no encontrado» con `noindex`, Header/Footer.
-- Las 9 URLs y `/nosotros` están en el sitemap.
-- **Contenido aprobado** en `SERVICE_CONTENT` (`siteData.ts`): sin clientes, certificaciones ni cifras nuevas.
+- Las 5 URLs y `/nosotros` están en el sitemap.
+- **Contenido aprobado** en `SERVICE_CONTENT` (`siteData.ts`): desde el portafolio (2026-11-24), con detalle real de cada servicio y sin cifras nuevas. La sección de **clientes** está aprobada aparte (ver §9).
 
 ## 6. Landing «Nosotros» (`/nosotros`)
 
@@ -102,7 +103,7 @@ Footer
 - `BlogPost.tsx`: hero de portada a sangre (o **variante tipográfica** cuando no hay imagen), rail lateral con tags, cuerpo con capitular, figuras con pie, citas destacadas, artículos relacionados y `Cta`. `useSeo` con `type: 'article'`, `og:image` **absoluta** y JSON-LD **`BlogPosting`** con imagen absoluta.
 - `lib/markdown.ts`: instancia propia de `Marked` cuyo renderer de `image` genera `<figure><img><figcaption>`; `DOMPurify` con allowlist que solo admite `src` de `/media/<clave>` y elimina `srcset`. El HTML crudo sigue eliminándose en el backend (`stripRawHtml`), pero la sintaxis Markdown de imágenes se conserva.
 - Estilos en `pages.css` (`.blog__*`, `.blog-post__*`, `.post-*`) con tokens, breakpoint 768 px y `prefers-reduced-motion`. **Sin `loading="lazy"` en la portada (LCP)**: `fetchPriority="high"`; interiores con `lazy` + `decoding="async"`.
-- El sitemap añade `/blog`, `/denuncias` y los `/blog/<slug>` publicados (**13 rutas fijas + N artículos**; 18 con los 5 aprobados).
+- El sitemap añade `/blog`, `/denuncias` y los `/blog/<slug>` publicados (**9 rutas fijas + N artículos**; 14 con los 5 aprobados).
 - **`/admin/blog`**: panel propio con login compartido, subida de `.md` (`POST/PUT/DELETE /api/admin/posts`), `draft/published`, vista previa, listado y **biblioteca de imágenes**. Publica **sin deploy**; el sitemap dinámico se actualiza solo.
 
 ### Imágenes (B0–B4, aprobado el 2026-11-24)
@@ -129,7 +130,7 @@ Footer
 
 `Contact.tsx` implementa: `name`/`required`/`type` en los 5 campos, estados `idle | sending | success | error` con `aria-live="polite"`, **checkbox de autorización** enlazado al PDF legal, `servicio_slug` oculto desde la landing, **honeypot**, y widget **Cloudflare Turnstile** cargado dinámicamente (la site key pública llega por `GET /api/config`). `lib/api.ts` aísla `submitContact()`.
 
-Corregidos: `Correo electrónico`, `Ubicación` y el crédito `Logística` del footer. Queda deuda ortográfica en otros componentes.
+Corregidos: `Correo electrónico`, `Ubicación`, el crédito `Logística` del footer y, en F8, el resto de la deuda ortográfica de `Hero`, `Header`, `Services`, `WhyChooseUs` y `About`, centralizada en `siteData.ts`.
 
 > `CONTACT.form`, `BLOG` y `SERVICE_LANDING` centralizan las etiquetas de UI en `siteData.ts`.
 
@@ -137,7 +138,8 @@ Corregidos: `Correo electrónico`, `Ubicación` y el crédito `Logística` del f
 
 - `Tracking`: eliminado por completo. Satrack pendiente de F0.
 - `About` del home: movido a `/nosotros`.
-- 4 redes sociales y cifras nuevas: pendientes; los enlaces del footer siguen `href="#"`.
+- **Clientes**: sección propia en el home (`Clients/`), con 10 logos reales extraídos del portafolio, en WebP, con `alt` descriptivo, `loading="lazy"` y `prefers-reduced-motion`. Datos en `CLIENTS` / `CLIENTS_SECTION` (`siteData.ts`).
+- 4 redes sociales: pendientes; los enlaces del footer siguen `href="#"`.
 - Logo: flip 3D transitorio por el rebranding a SFT.
 
 ### Canal de denuncias (F7, implementado el 2026-11-23)
