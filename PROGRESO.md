@@ -32,7 +32,7 @@
 
 **Claves externas: AÚN NO CONFIGURADAS.** `.env` y `.env.prod` están sincronizados con `.env.example` (18 claves, sin BOM, sin las `SMTP_*` legacy): `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` **existen pero están vacías**; `MAIL_FROM` usa el valor de plantilla. En **dev** el backend omite envío/verificación con warning (modo degradado); en **prod falla cerrado** → **no desplegar**. El widget de Turnstile no se renderiza hasta que exista la site key. `.env.prod` conserva 4 `CHANGE_ME` (`POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`).
 
-**Imágenes**: los **10 logos de clientes** ya están (WebP extraídos del portafolio). **B5 sigue pendiente**: el diseño de revista del blog degrada a hero y tarjetas **tipográficos**; los 5 artículos aprobados siguen sin portada. **No usar placeholders**.
+**Imágenes**: los **10 logos de clientes** ya están (WebP extraídos del portafolio) y **las 5 landings de servicio** usan imagen como fondo a sangre de toda la sección: `servicio-carga-masiva.webp`, `distribucion-corporativa.webp`, `desembalaje-contenedores-itr.webp`, `servicios-integrales-carga.webp` y `vehiculo-con-conductor.webp` (imagen opcional por `SERVICE_CONTENT[slug].image`, con overlay y `Header` transparente). **B5 sigue pendiente**: el diseño de revista del blog degrada a hero y tarjetas **tipográficos**; los 5 artículos aprobados siguen sin portada. **No usar placeholders**.
 
 **Orden de arranque:**
 

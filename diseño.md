@@ -79,7 +79,7 @@ Estructura implementada en `ServiceLanding.tsx`:
 ```
 Header
 main
-  .service-hero      etiqueta + H1 + subtítulo + 2 CTA   ← SERVICE_CONTENT
+  .service-hero      etiqueta + H1 + subtítulo + 2 CTA (+ imagen opcional)   ← SERVICE_CONTENT
   .service-copy      párrafos + aside «Por qué con Serfletar» ← SERVICE_CONTENT
   .service-detail    «Otros servicios»: 8 tarjetas con datos reales
   Cta                → /#contacto
@@ -88,6 +88,7 @@ Footer
 ```
 
 - `useSeo()` con `metaTitle`/`metaDescription` únicos, `image` real, JSON-LD `@graph` **`Service` + `BreadcrumbList`**.
+- **Imagen opcional en el hero**: `SERVICE_CONTENT[slug].image` (`{ src, alt }`) activa el hero con la imagen a sangre como fondo de toda la sección (`service-hero--media`), con overlay oscuro para el texto, `fetchPriority="high"` y sin `loading="lazy"` (es el LCP). El `Header` se vuelve transparente mientras haya imagen (patrón `solid={…}` de `BlogPost`) y pasa a sólido al hacer scroll. Si no hay `image`, el hero sigue siendo solo texto sobre `--bg-secondary` y el `Header` arranca sólido. Hoy la usan las 5 landings: `transporte-carga-masiva` (`/images/servicio-carga-masiva.webp`), `distribucion-corporativa` (`/images/distribucion-corporativa.webp`), `desembalaje-contenedores-itr` (`/images/desembalaje-contenedores-itr.webp`), `servicios-integrales-carga` (`/images/servicios-integrales-carga.webp`) y `vehiculo-con-conductor` (`/images/vehiculo-con-conductor.webp`); cada imagen también alimenta `og:image` y el `image` del JSON-LD `Service`.
 - Slug inexistente → «Servicio no encontrado» con `noindex`, Header/Footer.
 - Las 5 URLs y `/nosotros` están en el sitemap.
 - **Contenido aprobado** en `SERVICE_CONTENT` (`siteData.ts`): desde el portafolio (2026-11-24), con detalle real de cada servicio y sin cifras nuevas. La sección de **clientes** está aprobada aparte (ver §9).

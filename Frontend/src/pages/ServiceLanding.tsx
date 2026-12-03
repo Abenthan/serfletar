@@ -16,6 +16,7 @@ export default function ServiceLanding() {
   const service = SERVICES.find((item) => item.slug === slug);
   const content = service ? SERVICE_CONTENT[service.slug] : undefined;
   const path = `/servicios/${slug ?? ''}`;
+  const heroImage = content?.image ? `${SITE_URL}${content.image.src}` : HERO_IMAGE;
 
   const jsonLd = service
     ? {
@@ -26,6 +27,7 @@ export default function ServiceLanding() {
             name: service.title,
             description: service.description,
             serviceType: service.title,
+            image: heroImage,
             provider: {
               '@type': 'Organization',
               name: 'Serfletar S.A.S.',
@@ -49,7 +51,7 @@ export default function ServiceLanding() {
     title: content?.metaTitle ?? `${SERVICE_LANDING.notFoundTitle} | Serfletar`,
     description: content?.metaDescription ?? SERVICE_LANDING.notFoundDescription,
     path,
-    image: HERO_IMAGE,
+    image: heroImage,
     noindex: !service,
     jsonLd,
   });
@@ -82,20 +84,37 @@ export default function ServiceLanding() {
 
   return (
     <>
-      <Header />
+      <Header solid={!content.image} />
       <main>
-        <section className="service-hero">
+        <section className={`service-hero${content.image ? ' service-hero--media' : ''}`}>
+          {content.image ? (
+            <div className="service-hero__bg">
+              <img
+                src={content.image.src}
+                alt={content.image.alt}
+                fetchPriority="high"
+                decoding="async"
+              />
+              <div className="service-hero__overlay" />
+              <div className="service-hero__topbar" />
+            </div>
+          ) : null}
           <div className="container service-hero__inner">
-            <span className="section-label">{SERVICE_LANDING.label}</span>
-            <h1 className="service-hero__title">{content.h1}</h1>
-            <p className="service-hero__subtitle">{content.subtitle}</p>
-            <div className="service-hero__actions">
-              <Link to={homeAnchor('#contacto')} className="btn btn-primary">
-                {SERVICE_LANDING.primaryCta}
-              </Link>
-              <Link to={homeAnchor('#servicios')} className="btn btn-outline">
-                {SERVICE_LANDING.secondaryCta}
-              </Link>
+            <div className="service-hero__text">
+              <span className="section-label">{SERVICE_LANDING.label}</span>
+              <h1 className="service-hero__title">{content.h1}</h1>
+              <p className="service-hero__subtitle">{content.subtitle}</p>
+              <div className="service-hero__actions">
+                <Link to={homeAnchor('#contacto')} className="btn btn-primary">
+                  {SERVICE_LANDING.primaryCta}
+                </Link>
+                <Link
+                  to={homeAnchor('#servicios')}
+                  className={content.image ? 'btn btn-secondary' : 'btn btn-outline'}
+                >
+                  {SERVICE_LANDING.secondaryCta}
+                </Link>
+              </div>
             </div>
           </div>
         </section>

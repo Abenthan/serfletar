@@ -90,7 +90,20 @@ export const SERVICES_SECTION = {
   cardCta: 'Solicitar información',
 } as const;
 
-export const SERVICE_CONTENT = {
+type ServiceContentEntry = {
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  subtitle: string;
+  paragraphs: readonly string[];
+  benefits: readonly string[];
+  image?: {
+    src: string;
+    alt: string;
+  };
+};
+
+export const SERVICE_CONTENT: Record<(typeof SERVICES)[number]['slug'], ServiceContentEntry> = {
   'transporte-carga-masiva': {
     metaTitle: 'Transporte de Carga Masiva a Nivel Nacional | Serfletar',
     metaDescription:
@@ -98,6 +111,10 @@ export const SERVICE_CONTENT = {
     h1: 'Transporte de carga masiva a nivel nacional',
     subtitle:
       'Nuestro personal está altamente capacitado para prestar un servicio ágil, oportuno y seguro para tu carga.',
+    image: {
+      src: '/images/servicio-carga-masiva.webp',
+      alt: 'Tractomula con remolque de carga en una carretera de montaña al amanecer',
+    },
     paragraphs: [
       'Ofrecemos servicios de transporte de carga masiva (1 origen - 1 destino) y semi masiva (1 origen hasta 3 destinos) a nivel nacional. Coordinamos cada despacho con un parque automotor propio y una amplia flota fidelizada, de modo que tu mercancía tenga vehículo disponible cuando lo necesita.',
       'Trabajamos bajo mejoramiento continuo, seguridad en el transporte y calidad de la información en cada operación. Con más de 15 años de experiencia y cobertura en todo el territorio colombiano, tu carga avanza con un aliado que responde.',
@@ -115,6 +132,10 @@ export const SERVICE_CONTENT = {
     h1: 'Distribución corporativa que llega cuando tu cliente la espera',
     subtitle:
       'Manejo y cuidado de tus mercancías en la modalidad de distribución urbana Business To Business (B2B).',
+    image: {
+      src: '/images/distribucion-corporativa.webp',
+      alt: 'Van de carga blanca durante una entrega urbana, con operador de espaldas y chaleco naranja',
+    },
     paragraphs: [
       'Nuestro personal está altamente capacitado para el manejo y cuidado de sus mercancías en la modalidad de distribución urbana Business To Business (B2B). Conocemos la importancia de un buen enrutamiento, la entrega a tiempo y en perfecto estado de su producto.',
       'Operamos distribución urbana en el área metropolitana del Valle de Aburrá y cobertura nacional en el resto del país, con profesionales integrales en logística y vehículos adaptados a cada necesidad de carga.',
@@ -132,6 +153,10 @@ export const SERVICE_CONTENT = {
     h1: 'Retiro de contenedores, descontenerización (ITR) y transporte',
     subtitle:
       'En los puertos de Buenaventura y Cartagena contamos con operación ITR que integra el retiro, la desconsolidación y el transporte de tu mercancía.',
+    image: {
+      src: '/images/desembalaje-contenedores-itr.webp',
+      alt: 'Contenedor abierto en un patio de maniobras con mercancía sobre palés y un montacargas al fondo',
+    },
     paragraphs: [
       'En los puertos de Buenaventura y Cartagena contamos con operación ITR que consiste en el retiro del contenedor del puerto, la desconsolidación en patio de maniobras, la devolución del contenedor vacío a puerto y el transporte de la mercancía a su lugar de destino en todo el territorio nacional bajo la modalidad de carga suelta, permitiendo ahorros en tiempo y costo de operación.',
       'Realizamos todos los protocolos de seguridad para el descargue de mercancías con el fin de garantizar su correcta manipulación y conteo. El servicio se integra con nuestro transporte de carga para que el contenido del contenedor continúe su recorrido sin reprocesos ni pérdida de información.',
@@ -149,6 +174,10 @@ export const SERVICE_CONTENT = {
     h1: 'Una sola coordinación para toda tu operación de carga',
     subtitle:
       'A través de alianzas estratégicas ofrecemos equipos, vehículos especializados y formación y certificación de operadores de montacargas.',
+    image: {
+      src: '/images/servicios-integrales-carga.webp',
+      alt: 'Grúa telescópica y montacargas coordinando la elevación de una carga paletizada en un patio logístico',
+    },
     paragraphs: [
       'A través de alianzas estratégicas ofrecemos los servicios de alquiler de montacargas con capacidad de 2,5 hasta 25 toneladas, grúas telescópicas tipo camión y todoterreno con capacidades que van desde 20 hasta 100 toneladas, estibadores manuales, patines industriales, vehículos tipo cama baja y vehículos tipo planchón fijo o basculante.',
       'Adicionalmente ofrecemos servicios de formación y certificación de operadores de montacargas. Nuestros profesionales integrales en logística coordinan la planeación, el control y el seguimiento de tu carga en un solo aliado, de principio a fin.',
@@ -166,6 +195,10 @@ export const SERVICE_CONTENT = {
     h1: 'El vehículo y la tripulación que tu operación necesita',
     subtitle:
       'Vehículos de toda denominación con tripulación para atender la demanda específica de tu operación logística.',
+    image: {
+      src: '/images/vehiculo-con-conductor.webp',
+      alt: 'Vehículos de carga de distintos tamaños alineados en un patio, con un operador revisando una unidad',
+    },
     paragraphs: [
       'No todas las operaciones requieren el mismo vehículo. Ponemos a su disposición motorizados, van de carga, turbo, sencillo, doble troque, mini mula (patineta) y tractomula, con tripulación, para ajustarnos a la demanda específica de su operación.',
       'Es una alternativa flexible para atender picos de actividad o necesidades puntuales, con el respaldo de más de 15 años de experiencia en transporte de carga terrestre y una flota propia y fidelizada con disponibilidad.',

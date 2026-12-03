@@ -62,7 +62,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/components/Header/Header.tsx` — `useLocation()` + `DARK_HERO_PATHS` deciden si el navbar arranca **transparente** (solo `/`) o **sólido** (resto); prop opcional `solid` para que `BlogPost` recupere el transparente con portada. El estado sólido reutiliza `.header--scrolled` (fondo blanco, enlaces y burger oscuros). El scroll siempre fuerza sólido.
 - `src/components/Clients/Clients.tsx` — sección de los 10 clientes del portafolio, con logos WebP en `public/images/clientes/`, `alt` y `loading="lazy"`. Datos en `CLIENTS` / `CLIENTS_SECTION`.
 - `src/pages/Nosotros.tsx` — reutiliza `About` + `Cta`, `useSeo`, JSON-LD `Organization`.
-- `src/pages/ServiceLanding.tsx` — 9 rutas reales: `SERVICE_CONTENT`, `useSeo` por ruta, `Service` + `BreadcrumbList`, otros servicios, `Cta`, `Contact`. Slug inválido → «Servicio no encontrado» con `noindex`.
+- `src/pages/ServiceLanding.tsx` — 9 rutas reales: `SERVICE_CONTENT`, `useSeo` por ruta, `Service` + `BreadcrumbList`, otros servicios, `Cta`, `Contact`. Hero con imagen opcional (`SERVICE_CONTENT[slug].image`) a sangre, como fondo de toda la sección, con overlay y `Header` transparente (patrón `solid={!content.image}`); sin `image`, solo texto y `Header` sólido. Slug inválido → «Servicio no encontrado» con `noindex`.
 - `src/pages/BlogIndex.tsx` / `BlogPost.tsx` — diseño editorial de revista: *masthead*, artículo destacado, hero de portada (o variante tipográfica sin imagen), rail lateral, capitular, figuras con pie, citas y relacionados. Consumen `GET /api/blog*`, `useSeo` y `BlogPosting` con imagen absoluta.
 - `src/components/BlogCard/BlogCard.tsx` — tarjeta compartida por el índice y los relacionados, con portada opcional.
 - `src/lib/markdown.ts` — `renderMarkdown()` y `stripFrontmatter()`; renderer de `Marked` que produce `<figure>/<figcaption>` y `DOMPurify` con allowlist de `src` (`/media/<clave>`) y sin `srcset`. Reusado por `BlogPost.tsx` y la vista previa de `AdminBlog.tsx`.
@@ -76,7 +76,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/components/<Sección>/` — 9 secciones con su `.tsx` y `.css` (sin `Tracking/`). **`Contact/Contact.tsx` es funcional**: estados, consentimiento, honeypot, Turnstile, `aria-live`.
 - `src/styles/variables.css` — tokens (`#EF7B21`, Inter, espaciado, sombras, radios, breakpoint 768px).
 - `src/styles/global.css` — Inter, reset, utilidades (`.container`, `.btn*`, `.section-*`).
-- `public/images/` — `logo1.svg` (Serfletar), `logo2.svg` (SFT), `transporte-carga-terrestre-colombia.webp` (Hero).
+- `public/images/` — `logo1.svg` (Serfletar), `logo2.svg` (SFT), `transporte-carga-terrestre-colombia.webp` (Hero del home) y las 5 imágenes de landing: `servicio-carga-masiva.webp`, `distribucion-corporativa.webp`, `desembalaje-contenedores-itr.webp`, `servicios-integrales-carga.webp` y `vehiculo-con-conductor.webp`.
 - `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (18 URLs). Dominio canónico `https://serfletar.com/`.
 - `index.html` — meta de fallback, canonical, JSON-LD `Organization` con `email` y sin teléfono.
 - `eslint.config.js` — flat config, `globalIgnores(['dist'])`.
