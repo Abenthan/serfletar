@@ -1,13 +1,19 @@
 # Progreso del proyecto — Serfletar
 
-> Acta de estado · 2026-11-25 (revisión: **navbar por ruta (A3), 404 con Header/Footer, ajuste de espaciado en `/nosotros` y actualización de contenido desde el portafolio**; antes F8 técnico en curso: backups con volúmenes, auditoría y limpieza, cambio de alcance B0–B4, blog editorial con imágenes, cierre de F7, F6 con `/admin/blog`, `zod` v4.6.7, smoke test F1, `diseño.md`, ajustes de frontend, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
+> Acta de estado · 2026-12-03 (revisión: **heroes con imagen en las 5 landings, push de los 17 commits y despliegue verificado a producción**; antes navbar por ruta (A3), 404 con Header/Footer, espaciado de `/nosotros`, actualización de contenido desde el portafolio y F8 técnico en curso: backups con volúmenes, auditoría y limpieza, blog editorial con imágenes, cierre de F7, F6 con `/admin/blog`, `zod` v4.6.7, smoke test F1, `diseño.md`, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
 > Antes de tocar código: `agents.md`, **`diseño.md` (norma obligatoria)**, `Frontend/AGENTS.md`, `borradores/README.md` y `C:\Users\Usuario\.opencode\plan\plan.md` (plan canónico único).
 
 ## Reanudación — primera comprobación de la próxima sesión
 
-**Punto de pausa: 2026-11-25.** Todo el trabajo está **commiteado localmente** en `main` (ver `git log -3 --oneline`); **NO se ha hecho push**. `origin` = `https://github.com/Abenthan/serfletar.git` y `main` va **16 commits por delante** → **decidir el push al reanudar**. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+**Punto de pausa: 2026-12-03.** Todo el trabajo está **commiteado y pusheado**: `main` = `origin/main` = **`b4473ce`**. El sitio está **desplegado en producción** (`sfttransportes.com`, Hostinger VPS + Caddy) y verificado. `origin` = `https://github.com/Abenthan/serfletar.git`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
-**Último commit (esta sesión)**:
+**Último commit (`b4473ce`) — heroes con imagen en las 5 landings**:
+- Imagen a sangre de toda la sección (`service-hero--media`), overlay y `Header` transparente vía `SERVICE_CONTENT[slug].image`; sin imagen el hero sigue siendo solo texto.
+- WebP limpios 1600×900 sin metadatos para las 5 landings + `og:image` y JSON-LD `Service`.
+- **Despliegue a producción hecho el 2026-12-03**: repo del VPS actualizado a `b4473ce`, build en `/var/www/serfletar/Frontend/dist`, Caddy apuntando a ese `dist` y recargado. Verificado: 5 landings y 5 imágenes `200`, bundle `index-B12Kxubj.js`.
+- Documentación actualizada (`diseño.md`, `Frontend/AGENTS.md`, `server.md`, esta acta y `prompt_imagenes.md`). Ver sección «Heroes con imagen y despliegue a producción (2026-12-03)».
+
+**Commit `ddc3caf`** (sesión anterior):
 - **Navbar por ruta (A3)**: `DARK_HERO_PATHS` + `useLocation()` + prop `solid` en `Header`; transparente solo en `/`, sólido en el resto. `BlogPost` recupera el transparente cuando el artículo tiene portada (B5).
 - **404 con `Header` y `Footer`** (layout compartido de `diseño.md` §2).
 - Documentación viva actualizada (`diseño.md`, `agents.md`, `Frontend/AGENTS.md`, esta acta).
@@ -51,7 +57,7 @@
 **Trabajo de esta sesión: YA COMMITEADO.** Ver las secciones «Navbar por ruta y 404 (2026-11-25)», «Ajuste de `/nosotros` (2026-11-25)», «Actualización de contenido desde el portafolio (2026-11-24)» y «F8 técnico — cierre parcial (2026-11-24)». **La BD dev y el `.md` suelto siguen sin tocar**, por decisión del cliente.
 
 **Siguiente trabajo (en orden)**:
-1. Decidir el **push** de los 16 commits locales (ya está todo commiteado).
+1. ✅ **Push y despliegue hechos** (2026-12-03): `main` = `origin/main` = `b4473ce`, producción en `/var/www/serfletar/Frontend/dist`. En cada cambio: `git push` + actualizar el VPS con los comandos de `server.md` §5.
 2. Cerrar lo que queda de **F8**: smoke test en `:8086`, decisión sobre prerender y contraste AA.
 3. Resolver los flecos de contenido: artículo `03-modalidades-dta-y-otm.md`, «Tecnología de rastreo», y decidir si se añade Buenaventura a cobertura y la sección de clientes a `/nosotros`.
 4. Decidir si se **restaura la BD dev** y qué hacer con el `.md` suelto de `borradores/` (ambos son trabajo del cliente; hoy sin tocar).
@@ -297,6 +303,23 @@ Los 5 artículos aprobados se copiaron de `borradores/blog/` a `DB/seeds/blog/` 
 
 **Validación**: `lint` ✅ · `build` ✅ (Vite 8.3.8, 63 módulos) · reglas confirmadas fuera del `@media` en el CSS compilado.
 
+## Heroes con imagen y despliegue a producción (2026-12-03)
+
+**Heroes de las 5 landings**: `ServiceLanding.tsx` soporta `SERVICE_CONTENT[slug].image` (`{ src, alt }`): la imagen cubre toda la sección como fondo a sangre (`service-hero--media`), con overlay y `Header` transparente; sin `image`, el hero es solo texto. Se añadieron las 5 imágenes con sus `alt` aprobados:
+`servicio-carga-masiva.webp`, `distribucion-corporativa.webp`, `desembalaje-contenedores-itr.webp`, `servicios-integrales-carga.webp` y `vehiculo-con-conductor.webp` (WebP limpios 1600×900, calidad 85, solo chunk `VP8`, sin metadatos; en `Frontend/public/images/`). Cada imagen alimenta también `og:image` y el `image` del JSON-LD `Service`.
+
+**Producción (Hostinger VPS, Caddy)**: el repo del servidor estaba en `8166e2a` (estructura plana anterior). Se actualizó con `git fetch origin && git reset --hard origin/main` a `b4473ce`; `npm ci && npm run build` en `/var/www/serfletar/Frontend` (Node `v22.23.5`); el `Caddyfile` pasó de `root * /var/www/serfletar/dist` a `root * /var/www/serfletar/Frontend/dist` (backup previo) y `systemctl reload caddy` → `CADDY_OK`. **`server.md` quedó actualizado** con la ruta nueva y los comandos de deploy.
+
+**Verificado en producción**: las 5 landings `200`; las 5 imágenes `200 image/webp`; bundle `index-B12Kxubj.js`; captura real de `/servicios/vehiculo-con-conductor` con hero a sangre y header transparente. `npm audit` del build reporta 1 vulnerabilidad crítica en dependencias de desarrollo (no afecta el estático servido); Caddy avisó que el `Caddyfile` no está formateado (solo estilo).
+
+**Comandos de deploy (con el Caddyfile ya apuntando a `Frontend/dist`)**:
+
+```bash
+cd /var/www/serfletar && git fetch origin && git reset --hard origin/main
+cd /var/www/serfletar/Frontend && npm ci && npm run build
+systemctl reload caddy
+```
+
 ## Actualización de contenido desde el portafolio (2026-11-24)
 
 > El cliente confirmó que el **Portafolio Serfletar Actualizado** (PDF de 12 páginas) es la fuente más reciente de la empresa. Cambios aprobados y aplicados **sin tocar la BD dev ni el `.md` suelto de `borradores/`**. Todo quedó **commiteado localmente** (sin push) el 2026-11-25.
@@ -422,6 +445,7 @@ docker compose -f docker-compose.prod.yml up --build -d
 - Windows PowerShell 5.1: **`&&` no es válido** → `;` + `$LASTEXITCODE`. Los scripts npm sí lo usan vía `cmd.exe`. Además, al pasar JSON a `curl.exe` hay que usar `-d "@archivo"`: las comillas se pierden en la línea de comandos.
 - **`bash` en este equipo es WSL2**, no Git Bash: las rutas Windows van por `/mnt/c/…` y `/mnt/d/…`, y `docker` no está en el PATH de WSL (sí `docker.exe` por interop). Para ejecutar los `.sh` que llaman a Docker desde WSL hace falta un shim `docker` → `docker.exe`. `.gitattributes` fija `eol=lf` en los `.sh` porque `core.autocrlf=true` rompería bash con CRLF.
 - Docker CLI 29 / Compose v5 / daemon operativo. Siempre `-f`; no hay `docker-compose.yml` por defecto.
+- **SSH al VPS (`179.197.85.143`)**: el puerto 22 está filtrado por el firewall de Hostinger para IPs no autorizadas (80/443 sí abren). El despliegue del 2026-12-03 se hizo desde la **terminal del navegador de hPanel**. Para desplegar por SSH hay que añadir la IP de origen (`191.156.35.17` en esa sesión) como regla de entrada TCP 22. El usuario `root` es `srv2102989`.
 - `.env.example` es la plantilla tracked; `.env` y `.env.prod` están gitignorados. **Sustituir todos los `CHANGE_ME` de `.env.prod` y servir HTTPS antes de desplegar**.
 - En **desarrollo**, sin claves de Resend/Turnstile el backend **omite envío y verificación con warning**; en **producción falla cerrado** (no se puede desplegar sin ellas).
 - En dev `server.ts` no falla si las migraciones fallan y `/api/health` hace solo `SELECT 1`: verificar `schema_migrations` (deben estar `001_init.sql`, `002_denuncias.sql` y `003_blog_media.sql`).
@@ -439,7 +463,7 @@ docker compose -f docker-compose.prod.yml up --build -d
 
 ## Siguiente paso recomendado
 
-1. Decidir el **push** de los 16 commits locales (todo ya está commiteado) y cerrar F8 con el smoke test en `:8086` y la decisión sobre prerender.
+1. ✅ **Push y despliegue hechos** (2026-12-03). Seguir con F8: smoke test en `:8086` y decisión sobre prerender. En cada cambio, `git push` y actualizar el VPS con `server.md` §5.
 2. Resolver los flecos de contenido (artículo DTA/OTM, «Tecnología de rastreo», Buenaventura y clientes en `/nosotros`).
 3. Aportar las **claves de Resend y Turnstile** y verificar el DNS → el formulario de contacto y el aviso de denuncias envían correos de verdad (criterio F2 «llega el correo», aún abierto en modo degradado).
 4. **B5** (imágenes reales), **revisión de jurídica**, sustituir los `CHANGE_ME` de `.env.prod`, servir HTTPS y desplegar.
