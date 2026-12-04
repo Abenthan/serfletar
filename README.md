@@ -24,7 +24,9 @@ Desde la **raíz**, siempre con `-f`:
 docker compose -f docker-compose.dev.yml up --build -d --wait
 ```
 
-Comprobaciones: `http://localhost:5173` (Vite) y `http://localhost:5173/api/health` → `{"ok":true,"db":"up"}`. En dev se publican `:5173`, `:3000` y `:5432`; en producción solo `:8086` y la BD queda en red interna.
+Comprobaciones: `http://localhost:5173` (Vite) y `http://localhost:5173/api/health` → `{"ok":true,"db":"up"}`. En dev se publican `:5173`, `:3000` y `:5432`; en producción el frontend publica solo `127.0.0.1:8086` (Caddy delante) y la BD queda en red interna.
+
+**Producción**: VPS Hostinger con Docker Compose y Caddy. El frontend se compila dentro de la imagen nginx; para actualizar, en el servidor: `git fetch origin`, `git reset --hard origin/main` y `docker compose -f docker-compose.prod.yml up -d --build --wait`. No se hace `npm run build` en el host. Ver `server.md`.
 
 ```bash
 # Frontend/
@@ -48,8 +50,8 @@ Cada copia produce el `.dump` de PostgreSQL y dos `.tar.gz` con los volúmenes d
 
 ## Estado
 
-F0–F7 y el rediseño editorial del blog (B0–B4) están **implementados y validados**: **5 landings vigentes** (portafolio actualizado), sección de 10 clientes, formulario de contacto, blog con panel `/admin/blog`, canal de denuncias con `/admin/denuncias`, sitemap dinámico y SEO por ruta. **F8 está en curso** (auditoría, backups y cierre).
+F0–F7 y el rediseño editorial del blog (B0–B4) están **implementados y validados**: **5 landings vigentes** (portafolio actualizado), sección de 10 clientes, formulario de contacto, blog con panel `/admin/blog`, canal de denuncias con `/admin/denuncias`, sitemap dinámico y SEO por ruta. **Producción está desplegada** (Docker Compose + Caddy) con **Resend y Turnstile activos** y contacto verificado de extremo a extremo. **F8 está casi cerrado**: faltan backups programados, B5, jurídica y la decisión de prerender.
 
-Antes de desplegar en producción faltan, y dependen del cliente: claves de **Resend** y **Turnstile** con el DNS de `sfttransportes.com` verificado, las **imágenes reales del blog** (B5), la **revisión final de jurídica** del canal de denuncias, las redes sociales y sustituir los `CHANGE_ME` de `.env.prod` sirviendo HTTPS. Sin las claves, en desarrollo el backend omite envío/verificación con *warning*, pero **en producción falla cerrado**.
+Pendientes que dependen del cliente: **imágenes reales del blog** (B5), **revisión final de jurídica** del canal de denuncias, redes sociales, confirmación de entrega en M365 y recuperar el DNS de `serfletar.com` para devolverlo como canónico (hoy el canónico temporal es `https://sfttransportes.com`).
 
 `.env.example` es la única plantilla versionada; `.env` y `.env.prod` están gitignorados. **Nunca** versionar claves ni pedirlas por chat.

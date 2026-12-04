@@ -76,22 +76,24 @@ Dos stacks Compose en la raíz (siempre con `-f`):
 cp .env.example .env
 docker compose -f docker-compose.dev.yml up --build -d --wait
 
-cp .env.example .env.prod    # sustituir TODOS los CHANGE_ME
-docker compose -f docker-compose.prod.yml up --build -d
+cp .env.example .env.prod    # generar secretos propios; en el VPS ya está configurado
+docker compose -f docker-compose.prod.yml up --build -d --wait
 ```
 
 | | Desarrollo | Producción |
 |---|---|---|
-| Frontend | Vite `:5173` | nginx `:8086` |
+| Frontend | Vite `:5173` | nginx `127.0.0.1:8086` (Caddy delante) |
 | API | `tsx watch` `:3000` | `node dist/server.js` (interno) |
 | Postgres | `:5432` publicado | solo red interna |
 | Volumen | `pgdata_dev` | `pgdata` |
 
-`.env` y `.env.prod` están gitignorados. En producción activar HTTPS (`COOKIE_SECURE=true`). `nginx.conf` proxía `/api/` y `/sitemap.xml` y hace de fallback del SPA.
+`.env` y `.env.prod` están gitignorados. En producción activar HTTPS (`COOKIE_SECURE=true`). `nginx.conf` proxía `/api/`, `/media/` y `/sitemap.xml` y hace de fallback del SPA.
+
+**Producción real** (VPS Hostinger, `/var/www/serfletar`): Caddy → `reverse_proxy 127.0.0.1:8086`. El frontend se compila dentro de la imagen nginx; para actualizar, `git fetch origin`, `git reset --hard origin/main` y `docker compose -f docker-compose.prod.yml up -d --build --wait`. Ver `server.md`.
 
 ## Confirmaciones del cliente (2026-11-20)
 
-- **Dominio del sitio**: `serfletar.com` (`https://serfletar.com`).
+- **Dominio del sitio**: `serfletar.com` (`https://serfletar.com`); **canónico temporal `https://sfttransportes.com`** desde 2026-12-04 mientras no haya acceso al DNS de `serfletar.com`.
 - **Correos**: `comercial@serfletar.com` (contacto) y `victor.vasquez@serfletar.com` (denuncias; responsable Víctor Vásquez, coordinador administrativo).
 - **WhatsApp**: `+57 301 385 06 85`; retirado el teléfono fijo.
 - **Cifras y textos**: confirmados y aprobados.
@@ -101,7 +103,7 @@ docker compose -f docker-compose.prod.yml up --build -d
 - **Canal de denuncias**: anonimato permitido, aviso redactado, retención sugerida y publicación autorizadas.
 - **Satrack**: retirado del alcance actual.
 
-> En desarrollo, sin claves de Resend/Turnstile el backend omite envío y verificación con warning; en producción **falla cerrado**.
+> En desarrollo, sin claves de Resend/Turnstile el backend omite envío y verificación con warning; en producción **ya están configuradas** (2026-12-04) y el flujo E2E está verificado.
 
 ## Pendientes
 

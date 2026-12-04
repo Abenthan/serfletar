@@ -1,17 +1,27 @@
 # Progreso del proyecto — Serfletar
 
-> Acta de estado · 2026-12-03 (revisión: **heroes con imagen en las 5 landings, push de los 17 commits y despliegue verificado a producción**; antes navbar por ruta (A3), 404 con Header/Footer, espaciado de `/nosotros`, actualización de contenido desde el portafolio y F8 técnico en curso: backups con volúmenes, auditoría y limpieza, blog editorial con imágenes, cierre de F7, F6 con `/admin/blog`, `zod` v4.6.7, smoke test F1, `diseño.md`, desbloqueo de F0 e implementación de F2/F3/F5/F6 público)
+> Acta de estado · 2026-12-04 (revisión: **backend desplegado en producción con Docker Compose, Resend/Turnstile configurados y formulario de contacto verificado de extremo a extremo**; antes heroes con imagen en las 5 landings, navbar por ruta (A3), 404 con Header/Footer, portafolio actualizado y F8 técnico en curso)
 > Antes de tocar código: `agents.md`, **`diseño.md` (norma obligatoria)**, `Frontend/AGENTS.md`, `borradores/README.md` y `C:\Users\Usuario\.opencode\plan\plan.md` (plan canónico único).
 
 ## Reanudación — primera comprobación de la próxima sesión
 
-**Punto de pausa: 2026-12-03.** Todo el trabajo está **commiteado y pusheado**: `main` = `origin/main` = **`b4473ce`**. El sitio está **desplegado en producción** (`sfttransportes.com`, Hostinger VPS + Caddy) y verificado. `origin` = `https://github.com/Abenthan/serfletar.git`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+**Punto de pausa: 2026-12-04.** Todo el trabajo está **commiteado y pusheado**: `main` = `origin/main` = **`303a74b`**. Producción (`sfttransportes.com`, Hostinger VPS) corre **Docker Compose** (frontend nginx + API + PostgreSQL) detrás de Caddy, con **Resend y Turnstile configurados**, y el **formulario de contacto verificado de extremo a extremo** (fila en `contactos` + correo aceptado por Resend). `origin` = `https://github.com/Abenthan/serfletar.git`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
-**Último commit (`b4473ce`) — heroes con imagen en las 5 landings**:
+**Commit `b4473ce` — heroes con imagen en las 5 landings**:
 - Imagen a sangre de toda la sección (`service-hero--media`), overlay y `Header` transparente vía `SERVICE_CONTENT[slug].image`; sin imagen el hero sigue siendo solo texto.
 - WebP limpios 1600×900 sin metadatos para las 5 landings + `og:image` y JSON-LD `Service`.
 - **Despliegue a producción hecho el 2026-12-03**: repo del VPS actualizado a `b4473ce`, build en `/var/www/serfletar/Frontend/dist`, Caddy apuntando a ese `dist` y recargado. Verificado: 5 landings y 5 imágenes `200`, bundle `index-B12Kxubj.js`.
 - Documentación actualizada (`diseño.md`, `Frontend/AGENTS.md`, `server.md`, esta acta y `prompt_imagenes.md`). Ver sección «Heroes con imagen y despliegue a producción (2026-12-03)».
+
+**Producción con backend (2026-12-04)** — commit `303a74b`:
+- **Docker en el VPS** (Ubuntu 26.04.1 LTS) instalado desde apt: `docker.io 29.1.3`, `docker-compose-v2 2.40.3`, `docker-buildx 0.30.1`. El intento previo con `get.docker.com` falló porque se ejecutó por error en Git Bash de Windows, no en el servidor.
+- **`docker-compose.prod.yml`**: frontend nginx + API + PostgreSQL 16; el frontend publica **`127.0.0.1:8086`** y Caddy hace `reverse_proxy` con `X-Real-IP`. `COOKIE_SECURE=true` y HTTPS de Caddy.
+- **`.env.prod` generado en el VPS** (600, fuera de git) con `POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRET` y `ADMIN_PASSWORD` nuevos. Admins: `serfletar.nube@gmail.com` y `sig@serfletar.com`; 5 artículos sembrados.
+- **Resend**: dominio `sfttransportes.com` verificado (MX `send` → `feedback.forge.rmta.net`, SPF en `send`, DKIM `resend._domainkey`, DMARC `p=none`). **Turnstile** con `sfttransportes.com`, `www` y `localhost`.
+- **Formulario verificado E2E**: `POST /api/contactos` real → fila en `contactos` (`78cc7283…`) y log `correo enviado` a `comercial@serfletar.com`. Un POST con token Turnstile inválido devuelve `400` sin insertar.
+- **Dominio**: `SITE_URL`, canonical, `og:url`, JSON-LD, `robots.txt` y sitemap usan **`https://sfttransportes.com`** mientras no haya acceso al DNS de `serfletar.com`; al recuperarlo, `serfletar.com` vuelve a ser el canónico.
+- **`Frontend/nginx.conf`**: reenvía `X-Forwarded-For`/`X-Real-IP` de Caddy sin añadir el salto de nginx, para que el rate-limit y Turnstile usen la IP real.
+- **`submitContact`**: exige `application/json`; una respuesta HTML ya no se interpreta como envío exitoso.
 
 **Commit `ddc3caf`** (sesión anterior):
 - **Navbar por ruta (A3)**: `DARK_HERO_PATHS` + `useLocation()` + prop `solid` en `Header`; transparente solo en `/`, sólido en el resto. `BlogPost` recupera el transparente cuando el artículo tiene portada (B5).
@@ -30,13 +40,13 @@
 
 **NO incluido, trabajo del cliente — no tocar sin preguntar**: el archivo untracked `borradores/02-distribucion-corporativa-valle-de-aburra.md` y los cambios en la BD dev descritos más abajo.
 
-**Validación ya hecha (no repetir)**: `lint` + `build` frontend ✅ (Vite 8.3.8, **63 módulos**) · `build` + `test` backend ✅ **37/37** · `npm audit` completo y `--omit=dev` ✅ **0 vulnerabilidades** · `docker compose … config -q` dev/prod ✅ · `health` ✅ · E2E de F7 y B1–B4 ✅ (con limpieza: 0 datos de prueba) · ciclo backup/restore de BD + 2 volúmenes ✅ · sitemap con **12 `<loc>`** en dev ✅ · `/nosotros` y los 10 logos servidos ✅. El `api` dev corre con `zod@4.6.7`; si cambian dependencias, usar `--renew-anon-volumes` (`agents.md` §4). Solo revalidar si cambia la infraestructura o llegan las claves.
+**Validación ya hecha (no repetir)**: `lint` + `build` frontend ✅ (Vite 8.3.8, **63 módulos**) · `build` + `test` backend ✅ **37/37** · `npm audit` completo y `--omit=dev` ✅ **0 vulnerabilidades** · `docker compose … config -q` dev/prod ✅ · `health` ✅ · E2E de F7 y B1–B4 ✅ (con limpieza: 0 datos de prueba) · ciclo backup/restore de BD + 2 volúmenes ✅ · sitemap con **12 `<loc>`** en dev y **14 en producción** ✅ · `/nosotros` y los 10 logos servidos ✅ · **contacto E2E en producción ✅ (2026-12-04)**. El `api` dev corre con `zod@4.6.7`; si cambian dependencias, usar `--renew-anon-volumes` (`agents.md` §4). Solo revalidar si cambia la infraestructura.
 
-**Entorno vivo**: stack **dev** (`serfletar-dev`) con 3 contenedores `Up` (`db` healthy). Vite `:5173`, API `:3000`, Postgres `:5432`. Migraciones aplicadas: `001_init.sql`, `002_denuncias.sql` y **`003_blog_media.sql`**. Volúmenes `denuncia_adjuntos_dev` y **`blog_media_dev`** (0 ficheros tras la limpieza). El stack prod está **bajado**; su volumen `pgdata` se conserva. `docker compose -f … config -q` valida en dev y prod.
+**Entorno vivo**: stack **dev** (`serfletar-dev`) con 3 contenedores `Up` (`db` healthy). Vite `:5173`, API `:3000`, Postgres `:5432`. Migraciones aplicadas: `001_init.sql`, `002_denuncias.sql` y **`003_blog_media.sql`**. Volúmenes `denuncia_adjuntos_dev` y **`blog_media_dev`** (0 ficheros tras la limpieza). **Producción** (`serfletar-prod`) en el VPS con 3 contenedores `healthy`: frontend en `127.0.0.1:8086`, API y DB solo en la red interna. `docker compose -f … config -q` valida en dev y prod.
 
 > ⚠️ **Estado de la BD dev (trabajo del cliente, NO restaurar sin preguntar)**: durante la revisión local se eliminó el post `distribucion-corporativa-valle-de-aburra` y se pasó a `draft` `modalidades-dta-y-otm` (24-11 11:36). Quedan **4 posts (3 publicados + 1 borrador)**, 0 contactos, 0 denuncias, 0 imágenes en `blog_media`. Por eso el sitemap devuelve **12 `<loc>`** ahora; el sitemap es **9 rutas fijas + N artículos publicados** (14 con los 5 aprobados). Los `.md` de `DB/seeds/blog/` siguen intactos en disco. Para restaurar: `npm run seed:blog` (reinserta el seed borrado) y republicar el borrador desde `/admin/blog`.
 
-**Claves externas: AÚN NO CONFIGURADAS.** `.env` y `.env.prod` están sincronizados con `.env.example` (18 claves, sin BOM, sin las `SMTP_*` legacy): `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` **existen pero están vacías**; `MAIL_FROM` usa el valor de plantilla. En **dev** el backend omite envío/verificación con warning (modo degradado); en **prod falla cerrado** → **no desplegar**. El widget de Turnstile no se renderiza hasta que exista la site key. `.env.prod` conserva 4 `CHANGE_ME` (`POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`).
+**Claves externas: CONFIGURADAS EN PRODUCCIÓN (2026-12-04).** El `.env.prod` del VPS tiene `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` reales (nunca versionadas) y secretos propios generados en el servidor. El dominio `sfttransportes.com` está verificado en Resend (SPF/DKIM/DMARC propagados) y el widget de Turnstile cubre `sfttransportes.com`, `www` y `localhost`. **En local** `.env` sigue con las claves vacías (modo degradado con warning) y `.env.prod` local conserva secretos propios sin claves externas. En producción ya **no** falla cerrado. Pendiente confirmar que M365 de `serfletar.com` entregue el remitente `no-reply@sfttransportes.com` en la bandeja (puede requerir regla de transporte).
 
 **Imágenes**: los **10 logos de clientes** ya están (WebP extraídos del portafolio) y **las 5 landings de servicio** usan imagen como fondo a sangre de toda la sección: `servicio-carga-masiva.webp`, `distribucion-corporativa.webp`, `desembalaje-contenedores-itr.webp`, `servicios-integrales-carga.webp` y `vehiculo-con-conductor.webp` (imagen opcional por `SERVICE_CONTENT[slug].image`, con overlay y `Header` transparente). **B5 sigue pendiente**: el diseño de revista del blog degrada a hero y tarjetas **tipográficos**; los 5 artículos aprobados siguen sin portada. **No usar placeholders**.
 
@@ -45,25 +55,26 @@
 1. `git status -sb` + `git log -1 --oneline` para confirmar el punto de pausa.
 2. `docker info` y `docker compose -f docker-compose.dev.yml ps`.
 3. `curl.exe -s http://localhost:5173/api/health` → `{"ok":true,"db":"up"}`.
-4. **Si el cliente ya dejó las claves en `.env` / `.env.prod`, recrear el contenedor** (el `env_file` se lee al crearlo; un `restart` NO basta). Al cambiar `env_file`, Compose recrea también `db`; el volumen nombrado conserva los datos:
+4. **En producción las claves ya están puestas.** Si cambian, editar `/var/www/serfletar/.env.prod` y recrear el API (el `env_file` se lee al crear el contenedor; `restart` no basta):
    ```bash
-   docker compose -f docker-compose.dev.yml up -d --force-recreate api
+   docker compose -f docker-compose.prod.yml up -d --force-recreate api
    ```
-5. Comprobar `GET /api/config` → debe devolver la site key, y hacer un `POST /api/contactos` real para verificar que **llega el correo** a `comercial@serfletar.com` (criterio F2 pendiente de cerrar). Borrar después el registro de prueba.
-6. Si las claves siguen sin estar, seguir en modo degradado y avanzar con código que no dependa de ellas.
+5. Comprobar en el VPS `curl -s http://127.0.0.1:8086/api/config` → site key, y `docker compose logs api` → `correo enviado`. El E2E de contacto en producción ya está verificado (2026-12-04); borrar los contactos de prueba que queden.
+6. Pendiente inmediato: programar backups, confirmar entrega en M365 y revisar jurídica de denuncias.
 
 > **No repetir** el smoke test de F1, la validación de F2/F3/F5/F6/F7/B0–B4 ni la migración a `zod` v4: están hechas y registradas más abajo. Solo revalidar si cambia la infraestructura o llegan las claves.
 
-**Trabajo de esta sesión: YA COMMITEADO.** Ver las secciones «Navbar por ruta y 404 (2026-11-25)», «Ajuste de `/nosotros` (2026-11-25)», «Actualización de contenido desde el portafolio (2026-11-24)» y «F8 técnico — cierre parcial (2026-11-24)». **La BD dev y el `.md` suelto siguen sin tocar**, por decisión del cliente.
+**Trabajo de esta sesión: COMMITEADO Y DESPLEGADO.** Commit `303a74b`, ver «Producción con backend (2026-12-04)». **La BD dev y el `.md` suelto siguen sin tocar**, por decisión del cliente.
 
 **Siguiente trabajo (en orden)**:
-1. ✅ **Push y despliegue hechos** (2026-12-03): `main` = `origin/main` = `b4473ce`, producción en `/var/www/serfletar/Frontend/dist`. En cada cambio: `git push` + actualizar el VPS con los comandos de `server.md` §5.
-2. Cerrar lo que queda de **F8**: smoke test en `:8086`, decisión sobre prerender y contraste AA.
-3. Resolver los flecos de contenido: artículo `03-modalidades-dta-y-otm.md`, «Tecnología de rastreo», y decidir si se añade Buenaventura a cobertura y la sección de clientes a `/nosotros`.
-4. Decidir si se **restaura la BD dev** y qué hacer con el `.md` suelto de `borradores/` (ambos son trabajo del cliente; hoy sin tocar).
-5. **B5**: recibir imágenes reales WebP sin metadatos, `alt` y pies de foto; re-subir los 5 artículos con portada desde `/admin/blog`.
-6. Claves **Resend/Turnstile** + DNS (`sfttransportes.com`) y aviso al admin M365; sustituir los 4 `CHANGE_ME` de `.env.prod` y servir HTTPS.
-7. **Revisión final de jurídica** del aviso de denuncias y activación del canal en producción.
+1. ✅ **Backend desplegado en producción** (2026-12-04): `main` = `origin/main` = `303a74b`, Docker Compose + Caddy, claves activas y contacto E2E verificado. En cada cambio: `git push` + `git pull` en el VPS + `docker compose -f docker-compose.prod.yml up -d --build --wait` (ver `server.md` §5).
+2. **Backups programados**: cron diario de `DB/backup/backup.sh` + retención de 30 días; probar un restore en una BD temporal.
+3. **Entrega de correo**: confirmar que `comercial@serfletar.com` recibe `no-reply@sfttransportes.com`; si cae en cuarentena, pedir al admin de M365 una regla de transporte/remitentes seguros.
+4. **Revisión final de jurídica** del aviso de denuncias antes de difundir el canal (el backend ya está activo).
+5. Cerrar **F8**: decisión sobre prerender, contraste AA y smoke test final ya cubierto; **B5** sigue pendiente de imágenes reales del cliente.
+6. Recuperar el acceso al DNS de `serfletar.com` y volver a ponerlo como canónico (`SITE_URL`, canonical, JSON-LD, robots y sitemap).
+7. Reiniciar el VPS en ventana de mantenimiento para cargar el kernel pendiente (`7.0.0-44`).
+8. Resolver flecos de contenido: artículo `03-modalidades-dta-y-otm.md`, «Tecnología de rastreo», Buenaventura y clientes en `/nosotros`; decidir sobre la BD dev y el `.md` suelto de `borradores/` (trabajo del cliente).
 
 ## Resumen
 
@@ -75,23 +86,23 @@ Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Fronte
 
 | Fase | Estado | Nota |
 |---|---|---|
-| **F0** Confirmaciones | ✅ **Desbloqueado** | Solo quedan claves/verificación externas y redes |
+| **F0** Confirmaciones | ✅ **Desbloqueado** | Claves Resend/Turnstile y DNS resueltos; quedan redes sociales y el canonical final `serfletar.com` |
 | **F1** Cimiento backend/DB | ✅ | Smoke test OK en dev + prod |
 | **F4** Router SPA + SEO | ✅ | `lint`/`build` OK |
-| Compose dev/prod | ✅ | Ambos levantan los 3 servicios |
-| **F2** API de contacto | ✅ | `POST /api/contactos` con Resend, Zod, rate-limit, honeypot y Turnstile |
+| Compose dev/prod | ✅ | Dev local y **prod en el VPS con Docker** (2026-12-04) |
+| **F2** API de contacto | ✅ | `POST /api/contactos` con Resend, Zod, rate-limit, honeypot y Turnstile. **E2E real en producción verificado (2026-12-04)** |
 | **F3** Frontend de contacto | ✅ | `lib/api.ts` + `Contact.tsx` funcional con estados, consentimiento y `aria-live` |
 | **F5** 5 landings | ✅ | Estructura + **textos del portafolio actualizado** aplicados desde `SERVICE_CONTENT` (4 landings retiradas el 2026-11-24) |
 | **F6** Blog opción C | ✅ **Cerrado** | 5 artículos publicados, `GET /api/blog*`, `BlogIndex`/`BlogPost`, `BlogPosting`, sitemap dinámico y **`/admin/blog` + `/api/admin/posts`** (publicación `.md` sin deploy) |
 | **F7** Denuncias | ✅ **Cerrado** | Radicado, anonimato, adjuntos, consulta de estado, panel `/admin/denuncias`, auditoría inmutable y retención por anonimización. Ver sección F7 |
-| **F8** Cierre/auditoría | 🔶 **En curso** | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, ortografía, limpieza, `og:image`, espaciado de `/nosotros` y **navbar por ruta + 404** corregidos. Faltan claves, B5, jurídica, prerender (decisión) y smoke test en `:8086` |
+| **F8** Cierre/auditoría | 🔶 **Casi cerrado** | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, ortografía, limpieza, `og:image`, espaciado de `/nosotros`, **navbar por ruta + 404** corregidos y **smoke test en producción ✅ (2026-12-04)**. Faltan B5 (imágenes reales), revisión jurídica, prerender (decisión), backups programados y confirmación de entrega en M365 |
 | **Portafolio (2026-11-24)** | ✅ | 5 servicios vigentes, misión/visión, «Paqueteo», 10 clientes y `SERVICE_CONTENT` con el detalle real. Enfoque B2B mantenido y teléfonos sin cambios |
 
 ## Decisiones de F0 (2026-11-20)
 
 | Ítem | Decisión |
 |---|---|
-| Dominio del sitio | `serfletar.com` → `https://serfletar.com` |
+| Dominio del sitio | `serfletar.com` → `https://serfletar.com`; **temporalmente** `https://sfttransportes.com` como canónico (2026-12-04) mientras no haya acceso al DNS de `serfletar.com` |
 | Correo de contacto | `comercial@serfletar.com` (`CONTACT_TO_EMAIL`) |
 | Correo de denuncias | `victor.vasquez@serfletar.com` (`REPORT_TO_EMAIL`) — responsable: Víctor Vásquez, coordinador administrativo |
 | WhatsApp | `+57 301 385 06 85`; teléfono fijo retirado |
@@ -105,7 +116,7 @@ Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Fronte
 
 ### Modelo de correo
 
-Un **solo remitente** `no-reply@sfttransportes.com` envía a ambos destinatarios; `Reply-To` es el correo del visitante. No se crean buzones nuevos. `SITE_URL` (`serfletar.com`) sigue siendo el canonical/SEO; `sfttransportes.com` es **solo** el dominio de envío.
+Un **solo remitente** `no-reply@sfttransportes.com` envía a ambos destinatarios; `Reply-To` es el correo del visitante. No se crean buzones nuevos. **Mientras no haya acceso al DNS de `serfletar.com`**, `SITE_URL` y el canonical/SEO usan `https://sfttransportes.com` (decisión temporal 2026-12-04); al recuperar el DNS, `serfletar.com` vuelve a ser el canónico y `sfttransportes.com` queda **solo** como dominio de envío.
 
 ## Implementación F2/F3/F5/F6 (2026-11-20)
 
@@ -320,6 +331,8 @@ cd /var/www/serfletar/Frontend && npm ci && npm run build
 systemctl reload caddy
 ```
 
+> ⚠️ **Superado el 2026-12-04**: producción ya no sirve `Frontend/dist` con Caddy. Ahora es Docker Compose (nginx + API + PostgreSQL) con Caddy como `reverse_proxy` a `127.0.0.1:8086`; el despliegue se hace con `docker compose -f docker-compose.prod.yml up -d --build --wait`. Ver «Producción con backend (2026-12-04)» y `server.md` §5.
+
 ## Actualización de contenido desde el portafolio (2026-11-24)
 
 > El cliente confirmó que el **Portafolio Serfletar Actualizado** (PDF de 12 páginas) es la fuente más reciente de la empresa. Cambios aprobados y aplicados **sin tocar la BD dev ni el `.md` suelto de `borradores/`**. Todo quedó **commiteado localmente** (sin push) el 2026-11-25.
@@ -390,7 +403,7 @@ systemctl reload caddy
 
 ### Queda para cerrar F8
 
-Smoke test final en `:8086` (stack prod), decisión sobre prerender y contraste AA, y todo lo que depende del cliente: claves + DNS, B5, jurídica, redes, `CHANGE_ME`, HTTPS y rebranding.
+Backups programados con retención, decisión sobre prerender y contraste AA, y lo que depende del cliente: confirmación de entrega en M365, B5, jurídica, redes y recuperar el DNS de `serfletar.com`. El smoke test en producción **ya está hecho** (2026-12-04).
 
 ## Borradores
 
@@ -437,17 +450,19 @@ npm run retention:denuncias   # en prod: node dist/db/anonymizeExpired.js
 
 # Stacks (desde la RAÍZ, siempre con -f)
 docker compose -f docker-compose.dev.yml up --build -d --wait
-docker compose -f docker-compose.prod.yml up --build -d
+docker compose -f docker-compose.prod.yml up --build -d --wait
 ```
+
+> En producción (VPS), el despliegue se hace desde el repo del servidor: `git fetch origin` + `git reset --hard origin/main` + `docker compose -f docker-compose.prod.yml up -d --build --wait` (ver `server.md` §5).
 
 ## Entorno y límites conocidos
 
 - Windows PowerShell 5.1: **`&&` no es válido** → `;` + `$LASTEXITCODE`. Los scripts npm sí lo usan vía `cmd.exe`. Además, al pasar JSON a `curl.exe` hay que usar `-d "@archivo"`: las comillas se pierden en la línea de comandos.
 - **`bash` en este equipo es WSL2**, no Git Bash: las rutas Windows van por `/mnt/c/…` y `/mnt/d/…`, y `docker` no está en el PATH de WSL (sí `docker.exe` por interop). Para ejecutar los `.sh` que llaman a Docker desde WSL hace falta un shim `docker` → `docker.exe`. `.gitattributes` fija `eol=lf` en los `.sh` porque `core.autocrlf=true` rompería bash con CRLF.
-- Docker CLI 29 / Compose v5 / daemon operativo. Siempre `-f`; no hay `docker-compose.yml` por defecto.
-- **SSH al VPS (`179.197.85.143`)**: el puerto 22 está filtrado por el firewall de Hostinger para IPs no autorizadas (80/443 sí abren). El despliegue del 2026-12-03 se hizo desde la **terminal del navegador de hPanel**. Para desplegar por SSH hay que añadir la IP de origen (`191.156.35.17` en esa sesión) como regla de entrada TCP 22. El usuario `root` es `srv2102989`.
-- `.env.example` es la plantilla tracked; `.env` y `.env.prod` están gitignorados. **Sustituir todos los `CHANGE_ME` de `.env.prod` y servir HTTPS antes de desplegar**.
-- En **desarrollo**, sin claves de Resend/Turnstile el backend **omite envío y verificación con warning**; en **producción falla cerrado** (no se puede desplegar sin ellas).
+- Docker CLI 29.1.3 / Compose 2.40.3 / Buildx 0.30.1 en el VPS (Ubuntu 26.04.1 LTS), instalados desde apt. Siempre `-f`; no hay `docker-compose.yml` por defecto.
+- **SSH al VPS (`179.197.85.143`)**: el puerto 22 está filtrado por el firewall de Hostinger para IPs no autorizadas (80/443 sí abren). El despliegue del 2026-12-04 se hizo desde la **terminal del navegador de hPanel**. Para entrar por SSH hay que añadir la IP de origen como regla de entrada TCP 22. Hostname `srv2102989`, usuario `root`, repo en `/var/www/serfletar`.
+- `.env.example` es la plantilla tracked; `.env` y `.env.prod` están gitignorados. El `.env.prod` del VPS ya tiene secretos propios y las claves de Resend/Turnstile (`600`, fuera de git); **no quedan `CHANGE_ME` en producción**.
+- En **desarrollo**, sin claves de Resend/Turnstile el backend **omite envío y verificación con warning**; en **producción** ya están puestas y el flujo E2E está verificado (2026-12-04).
 - En dev `server.ts` no falla si las migraciones fallan y `/api/health` hace solo `SELECT 1`: verificar `schema_migrations` (deben estar `001_init.sql`, `002_denuncias.sql` y `003_blog_media.sql`).
 - **Sitemap dinámico**: 9 rutas fijas + N artículos `published`. El número de `<loc>` cambia al publicar/despublicar; no es una cifra fija (14 con los 5 aprobados, 12 con el estado actual de la BD dev).
 - **Imágenes del blog**: ruta pública `/media/<clave>` (no `/api/`, bloqueado por `robots.txt`). Biblioteca global en `blog_media`; borrar una imagen en uso devuelve `409`. `blog_media` y `denuncia_adjuntos` **ya entran** en el backup/restore (F8, probado): cada copia genera `.dump` + dos `.tar.gz` y el restore vacía los volúmenes antes de extraer.
@@ -463,7 +478,9 @@ docker compose -f docker-compose.prod.yml up --build -d
 
 ## Siguiente paso recomendado
 
-1. ✅ **Push y despliegue hechos** (2026-12-03). Seguir con F8: smoke test en `:8086` y decisión sobre prerender. En cada cambio, `git push` y actualizar el VPS con `server.md` §5.
-2. Resolver los flecos de contenido (artículo DTA/OTM, «Tecnología de rastreo», Buenaventura y clientes en `/nosotros`).
-3. Aportar las **claves de Resend y Turnstile** y verificar el DNS → el formulario de contacto y el aviso de denuncias envían correos de verdad (criterio F2 «llega el correo», aún abierto en modo degradado).
-4. **B5** (imágenes reales), **revisión de jurídica**, sustituir los `CHANGE_ME` de `.env.prod`, servir HTTPS y desplegar.
+1. ✅ **Backend desplegado en producción** (2026-12-04): commit `303a74b`, Docker Compose + Caddy, Resend/Turnstile activos y contacto E2E verificado. En cada cambio, `git push` y actualizar el VPS con `server.md` §5.
+2. **Backups programados**: cron diario con retención de 30 días y prueba de restore en BD temporal.
+3. **Entrega de correo**: confirmar que `comercial@serfletar.com` recibe `no-reply@sfttransportes.com`; si cae en cuarentena, pedir regla de transporte en M365.
+4. **Revisión de jurídica** del aviso de denuncias antes de difundir el canal (el backend ya está activo).
+5. **B5** (imágenes reales del blog), contraste AA y decisión sobre prerender.
+6. Recuperar el DNS de `serfletar.com` y devolverlo como canónico; reiniciar el VPS para el kernel pendiente (`7.0.0-44`).

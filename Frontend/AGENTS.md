@@ -11,7 +11,7 @@ Sitio corporativo multipágina de **Serfletar S.A.S.** (transporte de carga terr
 - **Diseño**: **`diseño.md`** (raíz) es la **norma obligatoria** para landings, `/nosotros` y blog. `agents.md` también lo exige.
 - **Contenido aprobado**: `SERVICE_CONTENT` (5 landings vigentes según el portafolio), la sección de 10 clientes y los 5 artículos de `DB/seeds/blog/` están aprobados y aplicados. `borradores/` es el registro de lo aprobado. Misión/Visión vienen del portafolio (2026-11-24); los teléfonos del PDF **no** se adoptaron.
 - **Rebranding**: `serfletar.com` y `sfttransportes.com` son la misma empresa; Serfletar → **SFT**. Explica el flip del logo y el dominio de envío.
-- **Estado**: F1, F4, compose, **F2, F3, F5, F6 (público + `/admin/blog`) y F7 (denuncias + `/admin/denuncias`)** implementados; **F8 en curso** (backups con volúmenes, auditoría y limpieza). `npm run lint` y `npm run build` pasan y `npm audit` completo está en 0. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
+- **Estado**: F1, F4, compose, **F2, F3, F5, F6 (público + `/admin/blog`) y F7 (denuncias + `/admin/denuncias`)** implementados; **producción desplegada** en el VPS (Docker Compose + Caddy) con Resend/Turnstile activos y contacto E2E verificado (2026-12-04). **F8 casi cerrado** (backups programados, B5, jurídica y prerender pendientes). `npm run lint` y `npm run build` pasan y `npm audit` completo está en 0. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
 > ✅ **Deuda ortográfica resuelta en F8**: los textos de `Hero`, `Header`, `Services`, `WhyChooseUs` y `About` se corrigieron y se centralizaron en `siteData.ts` (`HERO`, `HEADER`, `SERVICES_SECTION`, `WHY_SECTION` y `ABOUT`). Todo texto visible nuevo debe vivir en `siteData.ts`, con acentos correctos.
 
@@ -37,22 +37,24 @@ Dos compose en la raíz, siempre con `-f`:
 
 ```bash
 docker compose -f docker-compose.dev.yml up --build -d --wait
-docker compose -f docker-compose.prod.yml up --build -d
+docker compose -f docker-compose.prod.yml up --build -d --wait
 ```
+
+**Producción corre en el VPS** (`179.197.85.143`, `/var/www/serfletar`): Caddy hace `reverse_proxy` a `127.0.0.1:8086`, donde publica nginx. El frontend se compila **dentro de la imagen**; nunca ejecutar `npm run build` en el host ni recargar Caddy para desplegar. Actualización: `git fetch origin` + `git reset --hard origin/main` + `docker compose -f docker-compose.prod.yml up -d --build --wait` (ver `server.md` §5).
 
 | | dev | prod |
 |---|---|---|
-| Frontend | Vite `:5173` | nginx `dist/` `:8086` |
+| Frontend | Vite `:5173` | nginx `dist/` en `127.0.0.1:8086` (Caddy delante) |
 | API | `tsx watch` `:3000` | `node dist/server.js` (interno) |
 | Postgres | `:5432` publicado | solo red interna |
 | Volumen | `pgdata_dev` | `pgdata` |
-| Env | `.env` / `development` | `.env.prod` / `production` |
+| Env | `.env` / `development` | `.env.prod` / `production` (en el VPS, `600`) |
 
 En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera de Docker `vite.config.ts` usa `http://localhost:3000`. Bind mounts con volúmenes anónimos para `/app/node_modules` y `CHOKIDAR_USEPOLLING=true` (Windows).
 
 > ⚠️ **Volumen anónimo de `node_modules`**: si aparece `Failed to resolve import "dompurify"` (o `marked`, `react`, etc.) en Vite dentro del contenedor, el volumen está desactualizado aunque la imagen tenga el paquete. Renovarlo con `docker compose -f docker-compose.dev.yml up -d --force-recreate --renew-anon-volumes --wait`. Aplica igual que en el backend tras cambiar dependencias.
 
-`.env.example` es la plantilla tracked; `.env`/`.env.prod` están gitignorados. **Sustituir todos los `CHANGE_ME` de `.env.prod` y servir HTTPS antes de desplegar**; añadir además `RESEND_API_KEY` y las claves de Turnstile. Los scripts `DB/backup/*.sh` aceptan `COMPOSE_FILE`.
+`.env.example` es la plantilla tracked; `.env`/`.env.prod` están gitignorados. **En producción ya está desplegado y con las claves puestas** (Resend/Turnstile, 2026-12-04); en local `.env` sigue sin claves externas (modo degradado). Los scripts `DB/backup/*.sh` aceptan `COMPOSE_FILE`.
 
 ## Estructura
 
@@ -77,7 +79,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/styles/variables.css` — tokens (`#EF7B21`, Inter, espaciado, sombras, radios, breakpoint 768px).
 - `src/styles/global.css` — Inter, reset, utilidades (`.container`, `.btn*`, `.section-*`).
 - `public/images/` — `logo1.svg` (Serfletar), `logo2.svg` (SFT), `transporte-carga-terrestre-colombia.webp` (Hero del home) y las 5 imágenes de landing: `servicio-carga-masiva.webp`, `distribucion-corporativa.webp`, `desembalaje-contenedores-itr.webp`, `servicios-integrales-carga.webp` y `vehiculo-con-conductor.webp`.
-- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (18 URLs). Dominio canónico `https://serfletar.com/`.
+- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (9 rutas fijas + N artículos publicados; **14 URLs en producción**). Canonical **temporal** `https://sfttransportes.com/` hasta recuperar el DNS de `serfletar.com`.
 - `index.html` — meta de fallback, canonical, JSON-LD `Organization` con `email` y sin teléfono.
 - `eslint.config.js` — flat config, `globalIgnores(['dist'])`.
 - `tsconfig.json` — referencias a `tsconfig.app.json` / `tsconfig.node.json`; `noUnusedLocals`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `jsx: react-jsx` → usar `import type` / `type`.
@@ -136,7 +138,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 ## Contenido y datos del cliente
 
-- **Confirmados**: `comercial@serfletar.com`, `+57 301 385 06 85`, `Carrera 46 #32-90, Medellín`, dominio `https://serfletar.com`, 5 servicios vigentes, +15 años. **Sin `COMPANY.phone`** (los teléfonos del portafolio **no** se adoptaron).
+- **Confirmados**: `comercial@serfletar.com`, `+57 301 385 06 85`, `Carrera 46 #32-90, Medellín`, 5 servicios vigentes, +15 años. Dominio canónico **temporal** `https://sfttransportes.com` (2026-12-04); `serfletar.com` vuelve a serlo cuando se recupere su DNS. **Sin `COMPANY.phone`** (los teléfonos del portafolio **no** se adoptaron).
 - **Cifras confirmadas**: `+15 años`, `+100 vehículos`, `100% territorio`, `24/7`.
 - Correo de denuncias: `victor.vasquez@serfletar.com` (Víctor Vásquez, coordinador administrativo).
 - **No inventar datos**: los borradores ya están aprobados y aplicados; no añadir clientes, certificaciones ni cifras nuevas.
@@ -144,7 +146,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 ### Estado actual / pendientes
 
 - **Todas las páginas son reales**; `PlaceholderPage` solo queda para el 404 y usos futuros.
-- **Claves externas pendientes**: `RESEND_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` y verificación DNS de `sfttransportes.com` (SPF/DKIM/DMARC). Sin ellas, dev omite envío/verificación con warning; **prod falla cerrado** para contacto y denuncias.
+- **Claves externas configuradas en producción** (2026-12-04): `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` reales en el `.env.prod` del VPS, dominio `sfttransportes.com` verificado en Resend (SPF/DKIM/DMARC) y contacto E2E verificado. En local siguen vacías (dev omite envío/verificación con warning). Pendiente confirmar que M365 de `serfletar.com` entrega `no-reply@sfttransportes.com`.
 - **Revisión final de jurídica** del aviso de confidencialidad antes de activar el canal en producción.
 - **B5 pendiente (cliente)**: aportar imágenes reales WebP sin metadatos, `alt` y pies de foto, y re-subir los 5 artículos con portada desde `/admin/blog`. Hoy el diseño degrada a hero/tarjetas tipográficos; **no usar placeholders**.
 - **Redes sociales**: 4 enlaces `href="#"`, pendientes.

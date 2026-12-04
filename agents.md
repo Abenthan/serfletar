@@ -28,9 +28,9 @@ Rediseño del sitio de **Serfletar S.A.S.** (transporte de carga y logística, C
 | *(raíz)* | Compose dev/prod, PostgreSQL 16, `.env.example`, `PROGRESO.md`, `agents.md`, `diseño.md`, `borradores/` |
 
 - **Repo git en la raíz**. Idioma español (Colombia) con acentos.
-- Red: prod solo `:8086`; dev `:5173`, `:3000`, `:5432`.
+- Red: prod solo `:8086` (en el VPS, **`127.0.0.1`** con Caddy delante); dev `:5173`, `:3000`, `:5432`.
 - **Rebranding en curso**: `serfletar.com` y `sfttransportes.com` son **la misma empresa**; Serfletar → **SFT**. Explica el flip del logo y que el correo salga por `sfttransportes.com`.
-- **No confundir**: `SITE_URL=https://serfletar.com` (canonical/SEO) ≠ dominio de envío `sfttransportes.com`.
+- **No confundir**: `SITE_URL` es el canonical/SEO y el dominio de envío es `sfttransportes.com`. **Hoy `SITE_URL=https://sfttransportes.com`** (canónico temporal desde 2026-12-04, mientras no haya acceso al DNS de `serfletar.com`); al recuperarlo, vuelve `https://serfletar.com`.
 
 ## 3. Reglas inviolables
 
@@ -66,9 +66,11 @@ docker compose -f docker-compose.dev.yml up -d --build --force-recreate --renew-
 
 Comprobaciones: `:8086/api/health` → `{"ok":true,"db":"up"}`; `:5432` inaccesible en prod; Vite `:5173` en dev.
 
+**Producción = VPS Hostinger** (`179.197.85.143`, `/var/www/serfletar`): Caddy (`80/443`, TLS automático) → `reverse_proxy 127.0.0.1:8086` → nginx → `/api` al contenedor `api`. El frontend se compila dentro de la imagen. Despliegue: `git fetch origin` + `git reset --hard origin/main` + `docker compose -f docker-compose.prod.yml up -d --build --wait`. **No** hacer `npm run build` en el host. Ver `server.md` §3–§5.
+
 | | dev | prod |
 |---|---|---|
-| Frontend | Vite `:5173` | nginx `dist/` `:8086` |
+| Frontend | Vite `:5173` | nginx `dist/` en `127.0.0.1:8086` |
 | API | `tsx watch` `:3000` | `node dist/server.js` (interno) |
 | Postgres | `:5432` publicado | solo red interna |
 | Volumen | `pgdata_dev` | `pgdata` |
@@ -136,32 +138,32 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 - `nginx.conf`: `try_files`, `proxy_pass /api/` y `/sitemap.xml`, headers, gzip.
 - `pages.css`: estilos de landings, formulario y blog, con `prefers-reduced-motion`.
 
-## 8. Estado y fases (2026-11-25)
+## 8. Estado y fases (2026-12-04)
 
 | Fase | Estado |
 |---|---|
 | **F0** | ✅ Desbloqueado |
 | **F1 / F4 / Compose** | ✅ |
-| **F2** API de contacto | ✅ |
+| **F2** API de contacto | ✅ **E2E real en producción (2026-12-04)** |
 | **F3** Frontend de contacto | ✅ |
 | **F5** 5 landings | ✅ (textos del portafolio actualizado) |
 | **F6** Blog | ✅ Público + `/admin/blog` (publicación `.md` sin deploy) |
 | **F7** Denuncias | ✅ Radicado, anonimato, adjuntos, panel admin, auditoría y retención |
 | **B0–B4** Blog editorial | ✅ Diseño de revista + biblioteca de imágenes `/media/` sin deploy; **B5 (imágenes reales) pendiente del cliente** |
-| **F8** Cierre | 🔶 En curso | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, deuda ortográfica corregida, limpieza de assets, `og:image`, espaciado de `/nosotros`, navbar por ruta y 404 corregidos. Faltan claves, B5, jurídica, prerender (decisión) y smoke test en `:8086` |
+| **F8** Cierre | 🔶 Casi cerrado | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, deuda ortográfica corregida, limpieza de assets, `og:image`, espaciado de `/nosotros`, navbar por ruta y 404 corregidos, **smoke test en producción ✅ (2026-12-04)**. Faltan B5, jurídica, prerender (decisión), backups programados y entrega en M365 |
 
-**Decisiones F0**: dominio `serfletar.com`; `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com`; **Turnstile sí**; redes pendientes; aval legal concedido.
+**Decisiones F0**: dominio `serfletar.com` (**canónico temporal hoy: `sfttransportes.com`** hasta recuperar su DNS); `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com` (verificado, claves puestas en producción); **Turnstile sí**; redes pendientes; aval legal concedido.
 
 **Decisiones B0**: imágenes por volumen + `GET /media/<clave>` (no `/api/` por `robots.txt`), biblioteca global reutilizable, diseño de revista con degradación tipográfica sin portada, sin placeholders.
 
 **Decisiones del portafolio (2026-11-24)**: el PDF «Portafolio Serfletar Actualizado» es la fuente más reciente. Solo **5 servicios vigentes** (retirados DTA, OTM, contenedores vacíos y póliza de amparo); **Misión/Visión** reemplazadas por las del PDF; sección de **10 clientes** con logos WebP; «Paqueteo» y «profesionales integrales en logística» incorporados; **enfoque B2B** mantenido (sin B2C); **teléfonos y WhatsApp sin cambios** (los del sitio son los correctos); descartados `604 322 5344`, `301 781 7691` y el placeholder `www.sitioincreible.com`. El sitemap pasa a **9 rutas fijas + N publicados**. Ver `borradores/README.md`.
 
-**Orden recomendado**: terminar F8 técnico → claves Resend/Turnstile + DNS → revisión de jurídica → imágenes reales (B5) → sustituir `CHANGE_ME`, HTTPS y smoke test final en `:8086`.
+**Orden recomendado**: cerrar F8 técnico → backups programados + confirmación de entrega en M365 → revisión de jurídica → imágenes reales (B5) → recuperar DNS de `serfletar.com` y devolverlo como canónico.
 
 ## 9. Trampas conocidas
 
-- **Claves aún no configuradas**: sin `RESEND_API_KEY` ni `TURNSTILE_SECRET_KEY`, en dev se omite envío/verificación con warning; **en prod falla cerrado**. Hay que verificar `sfttransportes.com` (SPF/DKIM/DMARC) y avisar al admin M365 de `serfletar.com` para que permita el remitente externo.
-- `.env.prod` sigue con `CHANGE_ME` y `COOKIE_SECURE=true`: no desplegar sin sustituirlos y servir HTTPS.
+- **Claves externas ya configuradas en producción** (2026-12-04): Resend y Turnstile activos en el `.env.prod` del VPS, dominio `sfttransportes.com` verificado (SPF/DKIM/DMARC) y contacto E2E probado. En **local** siguen vacías: en dev se omite envío/verificación con warning; **en prod falla cerrado** si faltan. Pendiente confirmar que M365 de `serfletar.com` entrega `no-reply@sfttransportes.com` (posible regla de transporte).
+- `.env.prod` del VPS: secretos propios generados en el servidor, `600`, fuera de git. **No** quedan `CHANGE_ME` en producción; `COOKIE_SECURE=true` exige HTTPS (Caddy).
 - **`npm audit` completo: 0 vulnerabilidades** en Frontend (tras `npm audit fix` en F8, sin `--force`) y `--omit=dev`: 0 en Backend. En dev, si cambia una dependencia hay que reconstruir con `--renew-anon-volumes`: el volumen anónimo de `/app/node_modules` conserva la versión anterior y provoca errores en runtime.
 - En dev `server.ts` no falla si migraciones fallan y `/api/health` hace solo `SELECT 1`: verificar `schema_migrations` (`001_init.sql`, `002_denuncias.sql` y `003_blog_media.sql`).
 - En imagen prod no hay `tsx`: `node dist/db/*.js`.
