@@ -18,11 +18,14 @@ export async function submitContact(payload: ContactPayload): Promise<ContactRes
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  const body = (await response.json().catch(() => ({}))) as {
+  const isJson = (response.headers.get('content-type') ?? '').includes('application/json');
+  const body = (isJson ? await response.json().catch(() => ({})) : {}) as {
     message?: string;
     id?: string | null;
   };
-  if (!response.ok) throw new Error(body.message ?? 'No se pudo enviar el mensaje');
+  if (!response.ok || !isJson) {
+    throw new Error(body.message ?? 'No se pudo enviar el mensaje');
+  }
   return { ok: true, id: body.id ?? null };
 }
 

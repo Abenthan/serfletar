@@ -8,7 +8,7 @@ import { homeAnchor } from '../lib/anchors';
 import { useSeo } from '../lib/seo';
 import './pages.css';
 
-const SITE_URL = 'https://serfletar.com';
+const SITE_URL = 'https://sfttransportes.com';
 const HERO_IMAGE = `${SITE_URL}/images/transporte-carga-terrestre-colombia.webp`;
 
 export default function ServiceLanding() {

@@ -10,7 +10,7 @@ import { renderMarkdown } from '../lib/markdown';
 import { useSeo } from '../lib/seo';
 import './pages.css';
 
-const SITE_URL = 'https://serfletar.com';
+const SITE_URL = 'https://sfttransportes.com';
 type LoadState = 'loading' | 'ready' | 'error';
 
 function formatDate(value: string | null): string {

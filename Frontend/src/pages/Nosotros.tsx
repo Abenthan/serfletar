@@ -11,7 +11,7 @@ export default function Nosotros() {
     title: NOSOTROS.title,
     description: NOSOTROS.description,
     path: '/nosotros',
-    image: 'https://serfletar.com/images/transporte-carga-terrestre-colombia.webp',
+    image: 'https://sfttransportes.com/images/transporte-carga-terrestre-colombia.webp',
     jsonLd: organizationJsonLd,
   });
 
