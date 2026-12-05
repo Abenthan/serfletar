@@ -18,6 +18,9 @@ const publishedPaths = [
   '/nosotros',
   '/blog',
   '/denuncias',
+  '/legal/sarlaft',
+  '/legal/codigo-de-etica',
+  '/legal/politica-de-tratamiento-de-datos',
   ...serviceSlugs.map((slug) => `/servicios/${slug}`),
 ];
 

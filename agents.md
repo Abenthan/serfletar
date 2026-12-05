@@ -86,7 +86,7 @@ Comprobaciones: `:8086/api/health` → `{"ok":true,"db":"up"}`; `:5432` inaccesi
 - Zod en fronteras, consultas parametrizadas, `asyncHandler` + `HttpError`, `errorHandler` `{ error, message, details }`.
 - `app.ts` monta `app.set('trust proxy', 1)` (**no quitar**), helmet, cors(`SITE_URL`), `express.json({limit:'100kb'})`, cookie-parser y:
   - `GET /api/health`
-  - `GET /sitemap.xml` → **9 rutas fijas + N artículos publicados** (14 con los 5 aprobados); consulta `posts` y **tolera fallo de BD**
+  - `GET /sitemap.xml` → **12 rutas fijas + N artículos publicados** (17 con los 5 aprobados); consulta `posts` y **tolera fallo de BD**
   - `GET /media/:key` → imagen del blog (público, caché inmutable); **no** bajo `/api/` porque `robots.txt` lo bloquea
   - `GET /api/config` → `{ turnstileSiteKey }` (solo clave pública)
   - `POST /api/contactos` → Zod + rate-limit(10/15 min) + honeypot + Turnstile + `INSERT` (`ip_hash` SHA-256, consentimiento con timestamp) + Resend → `201 {ok,id}`
@@ -119,7 +119,8 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 
 > **`diseño.md` es la norma**. Convenciones en `Frontend/AGENTS.md`.
 
-- Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`; admin y 404 con `noindex`. El 404 monta `Header`/`Footer` como el resto de rutas públicas.
+- Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/legal/:slug`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`; admin y 404 con `noindex`. El 404 monta `Header`/`Footer` como el resto de rutas públicas.
+- `LegalDocument.tsx`: `/legal/:slug` con `Header`/`Footer`, `useSeo` y JSON-LD `WebPage` + `BreadcrumbList`; visor de PDF embebido, descarga y navegación entre los 3 documentos (`LEGAL_DOCUMENTS` en `siteData.ts`). Los PDF viven en `public/legal/`.
 - **Navbar por ruta**: `Header` es transparente solo en las rutas de `DARK_HERO_PATHS` (hoy `/`); en el resto arranca con el estado sólido `.header--scrolled` para que los enlaces blancos no sean ilegibles sobre fondos claros. `BlogPost` usa `solid={!coverUrl}` para volver al transparente cuando el artículo tiene portada (B5). Consumo de `useLocation()`, sin estilos nuevos.
 - `Home.tsx`: `Hero → Services → WhyChooseUs → Clients → Coverage → Cta → Contact`.
 - `Clients.tsx`: sección de los 10 clientes del portafolio (`CLIENTS` / `CLIENTS_SECTION` en `siteData.ts`); logos WebP en `public/images/clientes/`.
@@ -156,7 +157,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 
 **Decisiones B0**: imágenes por volumen + `GET /media/<clave>` (no `/api/` por `robots.txt`), biblioteca global reutilizable, diseño de revista con degradación tipográfica sin portada, sin placeholders.
 
-**Decisiones del portafolio (2026-11-24)**: el PDF «Portafolio Serfletar Actualizado» es la fuente más reciente. Solo **5 servicios vigentes** (retirados DTA, OTM, contenedores vacíos y póliza de amparo); **Misión/Visión** reemplazadas por las del PDF; sección de **10 clientes** con logos WebP; «Paqueteo» y «profesionales integrales en logística» incorporados; **enfoque B2B** mantenido (sin B2C); **teléfonos y WhatsApp sin cambios** (los del sitio son los correctos); descartados `604 322 5344`, `301 781 7691` y el placeholder `www.sitioincreible.com`. El sitemap pasa a **9 rutas fijas + N publicados**. Ver `borradores/README.md`.
+**Decisiones del portafolio (2026-11-24)**: el PDF «Portafolio Serfletar Actualizado» es la fuente más reciente. Solo **5 servicios vigentes** (retirados DTA, OTM, contenedores vacíos y póliza de amparo); **Misión/Visión** reemplazadas por las del PDF; sección de **10 clientes** con logos WebP; «Paqueteo» y «profesionales integrales en logística» incorporados; **enfoque B2B** mantenido (sin B2C); **teléfonos y WhatsApp sin cambios** (los del sitio son los correctos); descartados `604 322 5344`, `301 781 7691` y el placeholder `www.sitioincreible.com`. El sitemap pasa a **12 rutas fijas + N publicados**. Ver `borradores/README.md`.
 
 **Orden recomendado**: cerrar F8 técnico → backups programados + confirmación de entrega en M365 → revisión de jurídica → imágenes reales (B5) → recuperar DNS de `serfletar.com` y devolverlo como canónico.
 
@@ -170,7 +171,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 - En dev `:3000` expuesto: `X-Forwarded-For` falsificado puede evadir rate-limit (solo dev).
 - SPA: `<title>` estático hasta `useSeo`; prerender en F8.
 - **Retención de denuncias**: no borrar filas de `denuncias` ni de `denuncia_eventos`; usar `POST /api/admin/denuncias/:id/anonimizar` o `npm run retention:denuncias`.
-- **Imágenes del blog**: servir siempre por `/media/` (no `/api/`, que `robots.txt` bloquea); el borrado de `blog_media` devuelve `409` si un artículo referencia la clave. El sitemap es **9 rutas fijas + N publicados**: el número de `<loc>` cambia al publicar/despublicar.
+- **Imágenes del blog**: servir siempre por `/media/` (no `/api/`, que `robots.txt` bloquea); el borrado de `blog_media` devuelve `409` si un artículo referencia la clave. El sitemap es **12 rutas fijas + N publicados**: el número de `<loc>` cambia al publicar/despublicar.
 - Los 4 enlaces de redes del footer son `href="#"`.
 - Deuda ortográfica **corregida en F8**: `Hero`, `Header`, `Services`, `WhyChooseUs` y `About`; los textos se centralizaron en `siteData.ts` (`HERO`, `HEADER`, `SERVICES_SECTION`, `WHY_SECTION`, `ABOUT`). Al añadir texto visible, hacerlo siempre desde `siteData.ts`.
 - `Frontend/src/assets/*` y `public/icons.svg` se eliminaron en F8 (sin referencias). `.gitattributes` evita que `core.autocrlf=true` rompa los `.sh` en Windows.

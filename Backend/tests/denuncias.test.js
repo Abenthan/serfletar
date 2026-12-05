@@ -97,11 +97,14 @@ test('GET /api/denuncias/:radicado con formato invalido devuelve 400', async () 
   });
 });
 
-test('GET /sitemap.xml incluye /denuncias', async () => {
+test('GET /sitemap.xml incluye /denuncias y las rutas legales', async () => {
   await withServer(async (base) => {
     const response = await fetch(`${base}/sitemap.xml`);
     const text = await response.text();
     assert.match(text, /<loc>[^<]*\/denuncias<\/loc>/);
+    assert.match(text, /<loc>[^<]*\/legal\/sarlaft<\/loc>/);
+    assert.match(text, /<loc>[^<]*\/legal\/codigo-de-etica<\/loc>/);
+    assert.match(text, /<loc>[^<]*\/legal\/politica-de-tratamiento-de-datos<\/loc>/);
   });
 });
 

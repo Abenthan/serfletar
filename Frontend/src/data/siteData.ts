@@ -320,12 +320,89 @@ export const NOSOTROS = {
     'Serfletar S.A.S.: más de 15 años de experiencia en transporte de carga terrestre a nivel nacional. Conoce nuestra historia, misión, visión y valores.',
 } as const;
 
+export const LEGAL = {
+  label: 'Legal',
+  navTitle: 'Documentos legales',
+  notFoundTitle: 'Documento no encontrado',
+  notFoundDescription: 'El documento que buscas no existe o ha cambiado de ubicación.',
+  downloadLabel: 'Descargar PDF',
+  openLabel: 'Abrir en una pestaña nueva',
+  viewerHint:
+    'Si el visor no carga, descarga el PDF o ábrelo en una pestaña nueva. También puedes consultar el documento desde tu lector de PDF preferido.',
+  fallbackText: 'Tu navegador no puede mostrar el PDF aquí.',
+  fallbackHint: 'Descarga el documento para leerlo en tu dispositivo.',
+  denunciasTitle: '¿Necesitas radicar una denuncia?',
+  denunciasText: 'Reporta presuntas irregularidades de forma anónima o confidencial.',
+  denunciasCta: 'Ir al canal de denuncias',
+  backLabel: 'Volver al inicio',
+} as const;
+
+export const LEGAL_DOCUMENTS = [
+  {
+    slug: 'sarlaft',
+    label: 'SARLAFT',
+    title: 'Manual SARLAFT, anticorrupción y soborno',
+    metaTitle: 'Manual SARLAFT | Serfletar S.A.S.',
+    description:
+      'Consulta el Manual SARLAFT de Serfletar S.A.S.: administración de riesgos de lavado de activos, financiación del terrorismo y prevención de la corrupción y el soborno.',
+    code: 'MN-05',
+    version: '01',
+    date: '15/01/2026',
+    file: '/legal/sarlaft.pdf',
+    summary: [
+      'Serfletar S.A.S. adopta el Sistema de Administración de Riesgos de Lavado de Activos, Financiación del Terrorismo y Financiación de la Proliferación de Armas de Destrucción Masiva (SARLAFT), junto con las políticas de prevención de los actos de corrupción y soborno.',
+      'El manual es de obligatorio cumplimiento para el representante legal, los empleados, clientes, contratistas y proveedores, y aplica a todos los procesos internos de la organización.',
+      'Incluye el marco legal y conceptual, la política integral, las políticas anticorrupción, de conflictos de interés, de protección al denunciante, de contratación estatal, donaciones y gastos, así como las funciones de la estructura organizacional.',
+    ],
+    contact: null,
+  },
+  {
+    slug: 'codigo-de-etica',
+    label: 'Código de ética',
+    title: 'Código de ética y comportamiento',
+    metaTitle: 'Código de ética y comportamiento | Serfletar S.A.S.',
+    description:
+      'Consulta el Código de Ética y Comportamiento de Serfletar S.A.S.: valores, principios, conductas esperadas y gestión de conflictos de interés.',
+    code: 'IT-48',
+    version: '00',
+    date: '12/08/2025',
+    file: '/legal/codigo-de-etica.pdf',
+    summary: [
+      'El Código de Ética y Comportamiento establece los valores y principios que orientan las actuaciones de Serfletar S.A.S. y de sus colaboradores.',
+      'Define las conductas esperadas, las conductas prohibidas, los lineamientos para la gestión de conflictos de interés y las funciones del Comité de Ética y Conducta.',
+      'Su incumplimiento puede dar lugar a sanciones laborales, sin perjuicio de las acciones civiles y penales a que haya lugar.',
+    ],
+    contact: null,
+  },
+  {
+    slug: 'politica-de-tratamiento-de-datos',
+    label: 'Política de tratamiento de datos',
+    title: 'Política de tratamiento de datos personales',
+    metaTitle: 'Política de tratamiento de datos | Serfletar S.A.S.',
+    description:
+      'Consulta la Política de Tratamiento de Datos Personales de Serfletar S.A.S., conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013.',
+    code: null,
+    version: '2',
+    date: '22/01/2026',
+    file: '/legal/politica-de-tratamiento-de-datos.pdf',
+    summary: [
+      'Esta política establece los lineamientos para el tratamiento legítimo, seguro, controlado y transparente de los datos personales de clientes, proveedores, empleados, contratistas y demás terceros relacionados con Serfletar S.A.S.',
+      'Desarrolla los principios rectores, las finalidades del tratamiento, los derechos de los titulares, los deberes de la empresa y el procedimiento para consultas, reclamos o solicitudes.',
+      'Se adopta en cumplimiento de la Constitución Política de Colombia, la Ley 1581 de 2012 y el Decreto 1377 de 2013.',
+    ],
+    contact: {
+      label: 'Consultas y reclamos sobre datos personales',
+      email: 'sig@serfletar.com',
+    },
+  },
+] as const;
+
 export const CONTACT = {
   title: 'Contacto',
   subtitle: 'Estamos listos para atender tu consulta o solicitud de servicio.',
   consentLabel: 'Autorizo el tratamiento de mis datos personales',
   consentLinkLabel: 'Política de tratamiento de datos',
-  consentLink: 'https://serfletar.com/wp-content/uploads/2026/02/POLITICA-DE-TRATAMIENTO-DE-DATOS.pdf',
+  consentLink: '/legal/politica-de-tratamiento-de-datos',
   consentRequired: 'Debes autorizar el tratamiento de datos para enviar el mensaje.',
   sendingText: 'Enviando tu mensaje…',
   successTitle: '¡Mensaje enviado!',
@@ -444,9 +521,9 @@ export const FOOTER = {
     { label: 'Vehículo de Carga con Tripulación', href: '/servicios/vehiculo-con-conductor' },
   ],
   legal: [
-    { label: 'SARLAFT', href: 'https://serfletar.com/wp-content/uploads/2026/02/SARLAFT.pdf', external: true },
-    { label: 'Código de ética', href: 'https://serfletar.com/wp-content/uploads/2026/02/codigo-de-etica.pdf', external: true },
-    { label: 'Política de tratamiento de datos', href: 'https://serfletar.com/wp-content/uploads/2026/02/POLITICA-DE-TRATAMIENTO-DE-DATOS.pdf', external: true },
+    { label: 'SARLAFT', href: '/legal/sarlaft', external: false },
+    { label: 'Código de ética', href: '/legal/codigo-de-etica', external: false },
+    { label: 'Política de tratamiento de datos', href: '/legal/politica-de-tratamiento-de-datos', external: false },
     { label: 'Formulario de denuncias', href: '/denuncias', external: false },
   ],
   copyright: `© ${new Date().getFullYear()} Serfletar S.A.S. Todos los derechos reservados.`,

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { CONTACT, COMPANY } from '../../data/siteData';
 import { submitContact } from '../../lib/api';
 import { useTurnstile } from '../../lib/turnstile';
@@ -148,9 +148,13 @@ export default function Contact() {
                 <input id="contact-consentimiento" name="consentimiento" type="checkbox" required />
                 <span>
                   {CONTACT.consentLabel}. Consulta nuestra{' '}
-                  <a href={CONTACT.consentLink} target="_blank" rel="noopener noreferrer">
+                  <Link
+                    to={CONTACT.consentLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {CONTACT.consentLinkLabel}
-                  </a>
+                  </Link>
                   .
                 </span>
               </label>

@@ -41,7 +41,7 @@ Monorepo con tres raíces: `Frontend/` (este proyecto), `Backend/` (API Express 
 | `GET /api/blog*` | ✅ solo `published`, con `image` e `image_alt` |
 | `BlogIndex` / `BlogPost` | ✅ diseño editorial de revista, `useSeo`, `BlogPosting` con imagen absoluta, Markdown sanitizado con figuras y pies |
 | `GET /media/:key` | ✅ imágenes del blog servidas desde volumen, caché inmutable |
-| `GET /sitemap.xml` | ✅ 9 rutas fijas + N artículos publicados (14 con los 5 aprobados) |
+| `GET /sitemap.xml` | ✅ 12 rutas fijas + N artículos publicados (17 con los 5 aprobados) |
 | `/api/admin/posts` + `GET /api/admin/session` | ✅ `requireAdmin`, `multer` + `gray-matter` + Zod, HTML crudo eliminado |
 | `AdminBlog` | ✅ guardia de sesión, listado, edición, `draft/published`, borrado, vista previa y biblioteca de imágenes |
 | `GET/POST/DELETE /api/admin/media` | ✅ allowlist MIME + magic bytes, biblioteca global con guardia de referencias |

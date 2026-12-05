@@ -59,12 +59,13 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 ## Estructura
 
 - `src/main.tsx` — `createRoot` + `StrictMode`; importa `index.css`.
-- `src/App.tsx` — `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`.
+- `src/App.tsx` — `BrowserRouter` + `Routes` + `ScrollManager`. Rutas: `/`, `/nosotros`, `/servicios/:slug`, `/blog`, `/blog/:slug`, `/denuncias`, `/legal/:slug`, `/admin/login`, `/admin/blog`, `/admin/denuncias`, `*`.
 - `src/pages/Home.tsx` — `Header → main(Hero, Services, WhyChooseUs, Clients, Coverage, Cta, Contact) → Footer`. Sin `About` ni `Tracking`.
 - `src/components/Header/Header.tsx` — `useLocation()` + `DARK_HERO_PATHS` deciden si el navbar arranca **transparente** (solo `/`) o **sólido** (resto); prop opcional `solid` para que `BlogPost` recupere el transparente con portada. El estado sólido reutiliza `.header--scrolled` (fondo blanco, enlaces y burger oscuros). El scroll siempre fuerza sólido.
 - `src/components/Clients/Clients.tsx` — sección de los 10 clientes del portafolio, con logos WebP en `public/images/clientes/`, `alt` y `loading="lazy"`. Datos en `CLIENTS` / `CLIENTS_SECTION`.
 - `src/pages/Nosotros.tsx` — reutiliza `About` + `Cta`, `useSeo`, JSON-LD `Organization`.
 - `src/pages/ServiceLanding.tsx` — 9 rutas reales: `SERVICE_CONTENT`, `useSeo` por ruta, `Service` + `BreadcrumbList`, otros servicios, `Cta`, `Contact`. Hero con imagen opcional (`SERVICE_CONTENT[slug].image`) a sangre, como fondo de toda la sección, con overlay y `Header` transparente (patrón `solid={!content.image}`); sin `image`, solo texto y `Header` sólido. Slug inválido → «Servicio no encontrado» con `noindex`.
+- `src/pages/LegalDocument.tsx` — `/legal/:slug`: `Header`/`Footer`, `useSeo` y JSON-LD `WebPage` + `BreadcrumbList`. Muestra los 3 documentos legales (`LEGAL_DOCUMENTS` en `siteData.ts`) con resumen, metadatos (código/versión/fecha), visor de PDF embebido (`<object>`), descarga y apertura en pestaña nueva. Los PDF están en `public/legal/`. Slug inválido → «Documento no encontrado» con `noindex`.
 - `src/pages/BlogIndex.tsx` / `BlogPost.tsx` — diseño editorial de revista: *masthead*, artículo destacado, hero de portada (o variante tipográfica sin imagen), rail lateral, capitular, figuras con pie, citas y relacionados. Consumen `GET /api/blog*`, `useSeo` y `BlogPosting` con imagen absoluta.
 - `src/components/BlogCard/BlogCard.tsx` — tarjeta compartida por el índice y los relacionados, con portada opcional.
 - `src/lib/markdown.ts` — `renderMarkdown()` y `stripFrontmatter()`; renderer de `Marked` que produce `<figure>/<figcaption>` y `DOMPurify` con allowlist de `src` (`/media/<clave>`) y sin `srcset`. Reusado por `BlogPost.tsx` y la vista previa de `AdminBlog.tsx`.
@@ -79,7 +80,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/styles/variables.css` — tokens (`#EF7B21`, Inter, espaciado, sombras, radios, breakpoint 768px).
 - `src/styles/global.css` — Inter, reset, utilidades (`.container`, `.btn*`, `.section-*`).
 - `public/images/` — `logo1.svg` (Serfletar), `logo2.svg` (SFT), `transporte-carga-terrestre-colombia.webp` (Hero del home) y las 5 imágenes de landing: `servicio-carga-masiva.webp`, `distribucion-corporativa.webp`, `desembalaje-contenedores-itr.webp`, `servicios-integrales-carga.webp` y `vehiculo-con-conductor.webp`.
-- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (9 rutas fijas + N artículos publicados; **14 URLs en producción**). Canonical **temporal** `https://sfttransportes.com/` hasta recuperar el DNS de `serfletar.com`.
+- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (12 rutas fijas + N artículos publicados; **17 URLs en producción**). Canonical **temporal** `https://sfttransportes.com/` hasta recuperar el DNS de `serfletar.com`.
 - `index.html` — meta de fallback, canonical, JSON-LD `Organization` con `email` y sin teléfono.
 - `eslint.config.js` — flat config, `globalIgnores(['dist'])`.
 - `tsconfig.json` — referencias a `tsconfig.app.json` / `tsconfig.node.json`; `noUnusedLocals`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `jsx: react-jsx` → usar `import type` / `type`.
@@ -91,7 +92,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 - Express + TS por capas, Zod en fronteras, `pino`, `helmet`, `cors`, `cookie-parser`, error handler centralizado.
 - **Auth compartida**: `admin_users` + JWT en cookie `httpOnly` `admin_token`, `requireAdmin`, `POST /api/admin/login`.
-- Endpoints: `GET /api/health`, `GET /api/config` (site key pública de Turnstile), `POST /api/contactos`, `POST /api/denuncias`, `GET /api/denuncias/:radicado`, `GET /api/blog`, `GET /api/blog/:slug`, `GET /media/:key` (público, caché inmutable), `GET /sitemap.xml` (**9 rutas fijas + N artículos publicados**), `POST /api/admin/login`, `GET /api/admin/session`, `POST /api/admin/logout`, `GET/POST/PUT/DELETE /api/admin/posts`, `GET/POST/DELETE /api/admin/media`, `GET /api/admin/denuncias`, `PATCH /api/admin/denuncias/:id/estado`, `POST /api/admin/denuncias/:id/anonimizar`, `GET /api/admin/denuncias/:id/adjuntos/:key` y `GET /api/admin/contactos` (todos `/api/admin/*` protegidos con `requireAdmin`). Tests backend **37/37**.
+- Endpoints: `GET /api/health`, `GET /api/config` (site key pública de Turnstile), `POST /api/contactos`, `POST /api/denuncias`, `GET /api/denuncias/:radicado`, `GET /api/blog`, `GET /api/blog/:slug`, `GET /media/:key` (público, caché inmutable), `GET /sitemap.xml` (**12 rutas fijas + N artículos publicados**), `POST /api/admin/login`, `GET /api/admin/session`, `POST /api/admin/logout`, `GET/POST/PUT/DELETE /api/admin/posts`, `GET/POST/DELETE /api/admin/media`, `GET /api/admin/denuncias`, `PATCH /api/admin/denuncias/:id/estado`, `POST /api/admin/denuncias/:id/anonimizar`, `GET /api/admin/denuncias/:id/adjuntos/:key` y `GET /api/admin/contactos` (todos `/api/admin/*` protegidos con `requireAdmin`). Tests backend **37/37**.
 - `POST /api/contactos`: Zod, rate-limit, honeypot, Turnstile, `ip_hash`, consentimiento con timestamp y correo por **Resend** (un solo remitente `no-reply@sfttransportes.com`; `CONTACT_TO_EMAIL=comercial@serfletar.com`, `REPORT_TO_EMAIL=victor.vasquez@serfletar.com`). Sin claves, en dev omite con warning y en prod **falla cerrado**.
 - `DB/` solo SQL: `001_init.sql`, `002_denuncias.sql`, `003_blog_media.sql`, `DB/seeds/blog/*.md` (**5 artículos aprobados**), backups. Datos en vivo en volúmenes Docker (`pgdata*`, `denuncia_adjuntos*`, `blog_media*`). `posts` tiene `image` e `image_alt`; `blog_media` es la biblioteca global de imágenes.
 - `npm run seed:blog` excluye `README.md` y es idempotente.
@@ -119,7 +120,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - Cada página llama `useSeo()` con `title`, `description`, `path` y opcionalmente `image`, `type`, `noindex`, `jsonLd`. Admin y 404 → `noindex`.
 - JSON-LD: `Organization` (home/nosotros), `Service` + `BreadcrumbList` (landings), `BlogPosting` (posts).
 - `index.html` mantiene meta de fallback; prerender se evalúa en F8.
-- `FOOTER.servicesLinks` son `{label, href}` con las 9 rutas; `SERVICES[].slug` es la fuente. `FOOTER.legal[3]` (`/denuncias`) es interno.
+- `FOOTER.servicesLinks` son `{label, href}` con las 9 rutas; `SERVICES[].slug` es la fuente. Los 4 enlaces de `FOOTER.legal` son internos: `/legal/sarlaft`, `/legal/codigo-de-etica`, `/legal/politica-de-tratamiento-de-datos` y `/denuncias`.
 - `nginx.conf` con `try_files` permite recargar rutas profundas sin 404.
 
 ### Rotación temporal de logo (rebranding a SFT)

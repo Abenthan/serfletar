@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import Header from '../components/Header/Header';
 import Footer from '../components/Footer/Footer';
 import { DENUNCIAS } from '../data/siteData';
@@ -263,13 +264,13 @@ export default function Denuncias() {
                   />
                   <span>
                     {DENUNCIAS.form.consentLabel}. Consulta nuestra{' '}
-                    <a
-                      href={DENUNCIAS.form.consentLink}
+                    <Link
+                      to={DENUNCIAS.form.consentLink}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
                       {DENUNCIAS.form.consentLinkLabel}
-                    </a>
+                    </Link>
                     .
                   </span>
                 </label>

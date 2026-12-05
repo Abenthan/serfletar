@@ -105,7 +105,7 @@ Footer
 - `BlogPost.tsx`: hero de portada a sangre (o **variante tipográfica** cuando no hay imagen), rail lateral con tags, cuerpo con capitular, figuras con pie, citas destacadas, artículos relacionados y `Cta`. `useSeo` con `type: 'article'`, `og:image` **absoluta** y JSON-LD **`BlogPosting`** con imagen absoluta.
 - `lib/markdown.ts`: instancia propia de `Marked` cuyo renderer de `image` genera `<figure><img><figcaption>`; `DOMPurify` con allowlist que solo admite `src` de `/media/<clave>` y elimina `srcset`. El HTML crudo sigue eliminándose en el backend (`stripRawHtml`), pero la sintaxis Markdown de imágenes se conserva.
 - Estilos en `pages.css` (`.blog__*`, `.blog-post__*`, `.post-*`) con tokens, breakpoint 768 px y `prefers-reduced-motion`. **Sin `loading="lazy"` en la portada (LCP)**: `fetchPriority="high"`; interiores con `lazy` + `decoding="async"`.
-- El sitemap añade `/blog`, `/denuncias` y los `/blog/<slug>` publicados (**9 rutas fijas + N artículos**; 14 con los 5 aprobados).
+- El sitemap añade `/blog`, `/denuncias`, las 3 rutas legales y los `/blog/<slug>` publicados (**12 rutas fijas + N artículos**; 17 con los 5 aprobados).
 - **`/admin/blog`**: panel propio con login compartido, subida de `.md` (`POST/PUT/DELETE /api/admin/posts`), `draft/published`, vista previa, listado y **biblioteca de imágenes**. Publica **sin deploy**; el sitemap dinámico se actualiza solo.
 
 ### Imágenes (B0–B4, aprobado el 2026-11-24)
@@ -161,6 +161,10 @@ Footer
 - Formulario: tipo, descripción, anonimato, contacto opcional, adjuntos, consentimiento enlazado al PDF legal, honeypot y Turnstile (`lib/turnstile.ts` compartido con `Contact.tsx`). Estados con `aria-live="polite"`.
 - Al enviar muestra el **radicado**; la consulta devuelve solo estado y fechas. Registrada en `App.tsx` y en el sitemap; el enlace ya existía en `FOOTER.legal[3]`.
 - **`/admin/denuncias`** es un panel propio con `noindex` y sin Header/Footer (como `/admin/blog` y `/admin/login`): guardia de sesión, filtros, detalle, descarga de evidencias, cambio de estado, anonimización y contactos. Reutiliza los estilos `.admin__*`.
+
+### Vistas legales (2026-12-05)
+
+`/legal/:slug` (`LegalDocument.tsx`) sirve los 3 documentos legales aprobados: SARLAFT, Código de ética y Política de tratamiento de datos. Sigue el layout `Header / main / Footer`, `useSeo` con JSON-LD `WebPage` + `BreadcrumbList`, hero con metadatos (código, versión, fecha) y layout de dos columnas: navegación lateral entre documentos y visor de PDF embebido con descarga. Los PDF originales viven en `public/legal/` y se sirven desde el propio sitio; `FOOTER.legal` y los consentimientos de `Contact`/`Denuncias` apuntan a estas rutas internas. Contenido en `LEGAL_DOCUMENTS` (`siteData.ts`), sin inventar datos.
 
 ## 10. Checklist para una página nueva
 

@@ -6,6 +6,7 @@ import ServiceLanding from './pages/ServiceLanding';
 import BlogIndex from './pages/BlogIndex';
 import BlogPost from './pages/BlogPost';
 import Denuncias from './pages/Denuncias';
+import LegalDocument from './pages/LegalDocument';
 import AdminLogin from './pages/AdminLogin';
 import AdminBlog from './pages/AdminBlog';
 import AdminDenuncias from './pages/AdminDenuncias';
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/blog" element={<BlogIndex />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/denuncias" element={<Denuncias />} />
+        <Route path="/legal/:slug" element={<LegalDocument />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/blog" element={<AdminBlog />} />
         <Route path="/admin/denuncias" element={<AdminDenuncias />} />
