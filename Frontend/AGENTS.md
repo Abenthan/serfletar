@@ -82,6 +82,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `public/images/` — `logo1.svg` (Serfletar), `logo2.svg` (SFT), `transporte-carga-terrestre-colombia.webp` (Hero del home) y las 5 imágenes de landing: `servicio-carga-masiva.webp`, `distribucion-corporativa.webp`, `desembalaje-contenedores-itr.webp`, `servicios-integrales-carga.webp` y `vehiculo-con-conductor.webp`.
 - `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (12 rutas fijas + N artículos publicados; **17 URLs en producción**). Canonical `https://serfletar.com/` (URL única en `COMPANY.siteUrl`, exportada como `SITE_URL` en `src/lib/seo.ts`).
 - `index.html` — meta de fallback, canonical, JSON-LD `Organization` con `email` y sin teléfono.
+- Favicon (2026-12-11): «S» blanca de `logo1.svg` sobre cuadrado naranja `#EF7B21`. Archivos en `public/`: `favicon.svg`, `favicon.ico` (16/32/48), `apple-touch-icon.png` (180, sin transparencia), `icon-192.png`, `icon-512.png` y `site.webmanifest`. Si cambia el logo, regenerarlos desde el mismo trazado.
 - `eslint.config.js` — flat config, `globalIgnores(['dist'])`.
 - `tsconfig.json` — referencias a `tsconfig.app.json` / `tsconfig.node.json`; `noUnusedLocals`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `jsx: react-jsx` → usar `import type` / `type`.
 - `skills-lock.json` / `.agents/skills/` — 10 skills locales; consultar antes de cambios de UI/SEO.
