@@ -1,16 +1,8 @@
 import { Link } from 'react-router-dom';
 import { BLOG } from '../../data/siteData';
 import type { BlogPostSummary } from '../../lib/api';
+import { formatPostDate, themeLabel } from '../../lib/blog';
 import '../../pages/pages.css';
-
-function formatDate(value: string | null): string {
-  if (!value) return '';
-  return new Date(value).toLocaleDateString('es-CO', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-}
 
 type BlogCardProps = {
   post: BlogPostSummary;
@@ -18,6 +10,8 @@ type BlogCardProps = {
 };
 
 export default function BlogCard({ post, featured = false }: BlogCardProps) {
+  const theme = themeLabel(post.service_slug);
+
   return (
     <li className={`blog__card ${featured ? 'blog__card--featured' : ''}`}>
       <Link to={`/blog/${post.slug}`} className="blog__card-link">
@@ -32,7 +26,11 @@ export default function BlogCard({ post, featured = false }: BlogCardProps) {
         ) : (
           <span className="blog__card-media blog__card-media--empty" aria-hidden="true" />
         )}
-        <span className="blog__card-date">{formatDate(post.published_at)}</span>
+        {theme ? <span className="blog__card-theme">{theme}</span> : null}
+        <span className="blog__card-date">
+          {formatPostDate(post.published_at)}
+          {post.reading_minutes ? ` · ${post.reading_minutes} ${BLOG.readingTime}` : ''}
+        </span>
         <h2 className="blog__card-title">{post.title}</h2>
         <p className="blog__card-excerpt">{post.excerpt}</p>
         {post.tags.length > 0 ? (

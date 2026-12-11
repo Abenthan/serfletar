@@ -173,6 +173,7 @@ slug: "como-elegir-transporte-carga-masiva"
 date: 2026-12-11
 author: "Equipo Serfletar"
 excerpt: "Tres criterios para elegir bien: volumen, cobertura y disponibilidad."
+servicio: "transporte-carga-masiva"
 tags: [transporte, carga masiva]
 ---
 
@@ -190,7 +191,8 @@ Otro párrafo con **negrita** y *cursiva*.
 | `date` | No | Fecha de publicación (`AAAA-MM-DD`). Si no se pone, se usa la fecha del día. |
 | `author` | No | Autor. Por defecto, «Equipo Serfletar». |
 | `excerpt` | No | Resumen de una o dos frases. Aparece en el listado del blog y en Google. **Recomendado.** |
-| `tags` | No | Etiquetas entre corchetes, separadas por comas. |
+| `servicio` | No, pero **recomendado** | Tema del artículo: define en qué filtro del blog aparece y enlaza a la página del servicio. Debe ser exactamente uno de: `transporte-carga-masiva`, `distribucion-corporativa`, `desembalaje-contenedores-itr`, `servicios-integrales-carga`, `vehiculo-con-conductor`. Otro valor hace que se rechace el artículo. Sin este campo, el artículo solo aparece en «Todos». |
+| `tags` | No | Etiquetas entre corchetes, separadas por comas, con tildes correctas. Se usan en el buscador del blog. |
 
 Para la portada no hace falta escribir nada en la cabecera: se elige con el selector del formulario (ver [5.3](#53-imágenes)).
 

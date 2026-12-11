@@ -99,6 +99,22 @@ test('POST /api/admin/posts con frontmatter incompleto devuelve 400', async () =
   });
 });
 
+test('POST /api/admin/posts con servicio desconocido devuelve 400', async () => {
+  await withServer(async (base) => {
+    const response = await fetch(`${base}/api/admin/posts`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: authCookie() },
+      body: JSON.stringify({
+        status: 'draft',
+        body_md: '---\ntitle: "Prueba"\nslug: "prueba"\nservicio: "dta-otm"\n---\n\nContenido de prueba.',
+      }),
+    });
+    assert.equal(response.status, 400);
+    const body = await response.json();
+    assert.ok(body.details?.fieldErrors?.servicio);
+  });
+});
+
 test('POST /api/admin/logout limpia la cookie de sesion', async () => {
   await withServer(async (base) => {
     const response = await fetch(`${base}/api/admin/logout`, { method: 'POST' });

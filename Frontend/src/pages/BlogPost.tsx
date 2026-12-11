@@ -6,20 +6,12 @@ import BlogCard from '../components/BlogCard/BlogCard';
 import Cta from '../components/CTA/CTA';
 import { BLOG } from '../data/siteData';
 import { getBlogPost, getBlogPosts, type BlogPostDetail, type BlogPostSummary } from '../lib/api';
+import { formatPostDate, themeLabel } from '../lib/blog';
 import { renderMarkdown } from '../lib/markdown';
 import { SITE_URL, useSeo } from '../lib/seo';
 import './pages.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
-
-function formatDate(value: string | null): string {
-  if (!value) return '';
-  return new Date(value).toLocaleDateString('es-CO', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-}
 
 function absoluteImage(image: string | null): string {
   if (!image) return '';
@@ -77,15 +69,19 @@ export default function BlogPost() {
     getBlogPosts()
       .then((result) => {
         const others = result.filter((item) => item.slug !== post.slug);
-        const shared = others.filter((item) =>
-          item.tags.some((tag) => post.tags.includes(tag)),
+        const sameTheme = post.service_slug
+          ? others.filter((item) => item.service_slug === post.service_slug)
+          : [];
+        const shared = others.filter(
+          (item) => !sameTheme.includes(item) && item.tags.some((tag) => post.tags.includes(tag)),
         );
-        const rest = others.filter((item) => !shared.includes(item));
-        setRelated([...shared, ...rest].slice(0, 3));
+        const rest = others.filter((item) => !sameTheme.includes(item) && !shared.includes(item));
+        setRelated([...sameTheme, ...shared, ...rest].slice(0, 3));
       })
       .catch(() => setRelated([]));
   }, [post]);
 
+  const theme = post ? themeLabel(post.service_slug) : '';
   const html = useMemo(() => (post ? renderMarkdown(post.body_md) : ''), [post]);
 
   return (
@@ -123,13 +119,33 @@ export default function BlogPost() {
                 {post.excerpt ? <p className="post-hero__lead">{post.excerpt}</p> : null}
                 <div className="post-hero__byline">
                   <span>{post.author || 'Equipo Serfletar'}</span>
-                  <span>{formatDate(post.published_at)}</span>
+                  <span>{formatPostDate(post.published_at)}</span>
+                  {post.reading_minutes ? (
+                    <span>
+                      {post.reading_minutes} {BLOG.readingTime}
+                    </span>
+                  ) : null}
                 </div>
               </div>
             </section>
 
             <article className="container post-article">
               <aside className="post-rail" aria-label={BLOG.tagsLabel}>
+                {theme ? (
+                  <>
+                    <p className="post-rail__label">{BLOG.themeLabel}</p>
+                    <Link
+                      to={`/blog?tema=${post.service_slug}`}
+                      className="post-rail__theme"
+                      aria-label={`${BLOG.themeMore}: ${theme}`}
+                    >
+                      {theme}
+                    </Link>
+                    <Link to={`/servicios/${post.service_slug}`} className="post-rail__back">
+                      {BLOG.themeService} →
+                    </Link>
+                  </>
+                ) : null}
                 <p className="post-rail__label">{BLOG.tagsLabel}</p>
                 {post.tags.length > 0 ? (
                   <ul className="post-rail__tags">

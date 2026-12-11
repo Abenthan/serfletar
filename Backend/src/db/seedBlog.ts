@@ -34,8 +34,8 @@ async function main(): Promise<void> {
       continue;
     }
     await pool.query(
-      `INSERT INTO posts (slug, title, excerpt, body_md, author, image, tags, status, published_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'published', COALESCE($8::timestamptz, now()))
+      `INSERT INTO posts (slug, title, excerpt, body_md, author, image, tags, status, published_at, service_slug)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'published', COALESCE($8::timestamptz, now()), $9)
        ON CONFLICT (slug) DO NOTHING`,
       [
         String(data.slug),
@@ -46,6 +46,7 @@ async function main(): Promise<void> {
         data.image ? String(data.image) : null,
         Array.isArray(data.tags) ? data.tags.map(String) : [],
         data.date ?? null,
+        typeof data.servicio === 'string' ? data.servicio : '',
       ],
     );
     processed += 1;

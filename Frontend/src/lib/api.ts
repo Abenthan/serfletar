@@ -45,6 +45,8 @@ export type BlogPostSummary = {
   author: string;
   image: string | null;
   image_alt: string;
+  service_slug: string;
+  reading_minutes: number;
   tags: string[];
   published_at: string | null;
   updated_at: string;
@@ -88,6 +90,7 @@ export type AdminPost = {
   author: string;
   image: string | null;
   image_alt: string;
+  service_slug: string;
   tags: string[];
   status: 'draft' | 'published';
   published_at: string | null;

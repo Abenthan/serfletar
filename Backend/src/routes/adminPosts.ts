@@ -22,6 +22,7 @@ type PostRow = {
   author: string;
   image: string | null;
   image_alt: string;
+  service_slug: string;
   tags: string[];
   status: PostStatus;
   published_at: Date | null;
@@ -36,6 +37,7 @@ type ParsedPost = {
   author: string;
   image: string | null;
   imageAlt: string;
+  serviceSlug: string;
   tags: string[];
   status: PostStatus;
   date: string | null;
@@ -45,7 +47,7 @@ export const adminPostsRouter = Router();
 
 const MAX_BODY_BYTES = 512 * 1024;
 const POST_COLUMNS =
-  'slug, title, excerpt, body_md, author, image, image_alt, tags, status, published_at, updated_at';
+  'slug, title, excerpt, body_md, author, image, image_alt, service_slug, tags, status, published_at, updated_at';
 
 const allowedMime = new Set([
   'text/markdown',
@@ -129,6 +131,7 @@ function parsePostRequest(req: Request): ParsedPost {
     author: data.author,
     image: data.image || null,
     imageAlt: data.image_alt,
+    serviceSlug: data.servicio,
     tags: data.tags,
     status: status.data,
     date: normalizeDate(data.date),
@@ -156,9 +159,9 @@ adminPostsRouter.post(
     const post = parsePostRequest(req);
     const result = await pool.query<PostRow>(
       `INSERT INTO posts
-         (slug, title, excerpt, body_md, author, image, image_alt, tags, status, published_at)
+         (slug, title, excerpt, body_md, author, image, image_alt, tags, status, published_at, service_slug)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,
-               CASE WHEN $9 = 'published' THEN COALESCE($10::timestamptz, now()) ELSE NULL END)
+               CASE WHEN $9 = 'published' THEN COALESCE($10::timestamptz, now()) ELSE NULL END, $11)
        ON CONFLICT (slug) DO NOTHING
        RETURNING ${POST_COLUMNS}`,
       [
@@ -172,6 +175,7 @@ adminPostsRouter.post(
         post.tags,
         post.status,
         post.date,
+        post.serviceSlug,
       ],
     );
     if (!result.rowCount) throw new HttpError(409, 'Ya existe un articulo con ese slug');
@@ -201,6 +205,7 @@ adminPostsRouter.put(
                 WHEN $9 = 'published' THEN COALESCE(published_at, $10::timestamptz, now())
                 ELSE published_at
               END,
+              service_slug = $11,
               updated_at = now()
         WHERE slug = $1
         RETURNING ${POST_COLUMNS}`,
@@ -215,6 +220,7 @@ adminPostsRouter.put(
         post.tags,
         post.status,
         post.date,
+        post.serviceSlug,
       ],
     );
     if (!result.rowCount) throw new HttpError(404, 'Articulo no encontrado');

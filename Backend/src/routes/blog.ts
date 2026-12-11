@@ -10,6 +10,8 @@ type PostRow = {
   author: string;
   image: string | null;
   image_alt: string;
+  service_slug: string;
+  reading_minutes: number;
   tags: string[];
   published_at: Date | null;
   updated_at: Date;
@@ -17,11 +19,16 @@ type PostRow = {
 
 export const blogRouter = Router();
 
+const READING_MINUTES = `GREATEST(1, CEIL(
+  COALESCE(array_length(regexp_split_to_array(btrim(body_md), '\\s+'), 1), 0) / 200.0
+))::int AS reading_minutes`;
+
 blogRouter.get(
   '/',
   asyncHandler(async (_req, res) => {
     const result = await pool.query<PostRow>(
-      `SELECT slug, title, excerpt, author, image, image_alt, tags, published_at, updated_at
+      `SELECT slug, title, excerpt, author, image, image_alt, service_slug, ${READING_MINUTES},
+              tags, published_at, updated_at
          FROM posts
         WHERE status = 'published'
         ORDER BY published_at DESC NULLS LAST`,
@@ -34,7 +41,8 @@ blogRouter.get(
   '/:slug',
   asyncHandler(async (req, res) => {
     const result = await pool.query<PostRow>(
-      `SELECT slug, title, excerpt, body_md, author, image, image_alt, tags, published_at, updated_at
+      `SELECT slug, title, excerpt, body_md, author, image, image_alt, service_slug, ${READING_MINUTES},
+              tags, published_at, updated_at
          FROM posts
         WHERE slug = $1 AND status = 'published'`,
       [req.params.slug],

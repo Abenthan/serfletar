@@ -499,9 +499,32 @@ export const BLOG = {
   loadingText: 'Cargando contenido…',
   errorText: 'No se pudo cargar el contenido. Inténtalo de nuevo más tarde.',
   emptyText: 'Aún no hay artículos publicados.',
+  searchLabel: 'Buscar',
+  searchPlaceholder: 'Buscar por título, resumen o etiqueta',
+  sortLabel: 'Ordenar',
+  sortNewest: 'Más recientes',
+  sortOldest: 'Más antiguos',
+  themesLabel: 'Filtrar por servicio',
+  allThemes: 'Todos',
+  resultsOne: 'artículo',
+  resultsMany: 'artículos',
+  noResultsText: 'No encontramos artículos con esos filtros.',
+  clearFilters: 'Limpiar filtros',
+  readingTime: 'min de lectura',
+  themeLabel: 'Servicio',
+  themeMore: 'Más artículos de este servicio',
+  themeService: 'Conocer el servicio',
   notFoundTitle: 'Artículo no encontrado',
   notFoundDescription: 'El artículo que buscas no existe o ha cambiado de ubicación.',
 } as const;
+
+export const BLOG_THEMES = [
+  { slug: 'transporte-carga-masiva', label: 'Carga masiva' },
+  { slug: 'distribucion-corporativa', label: 'Distribución corporativa' },
+  { slug: 'desembalaje-contenedores-itr', label: 'Contenedores ITR' },
+  { slug: 'servicios-integrales-carga', label: 'Servicios integrales' },
+  { slug: 'vehiculo-con-conductor', label: 'Vehículo con conductor' },
+] as const;
 
 export const FOOTER = {
   description:

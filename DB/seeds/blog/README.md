@@ -31,6 +31,7 @@ Cuerpo del artículo en **Markdown**.
 | `excerpt` | no | Listado y meta description |
 | `image` | no | Portada: `/media/<clave>` (o URL absoluta); alimenta `og:image`, JSON-LD y el hero |
 | `image_alt` | no | Texto alternativo de la portada |
+| `servicio` | no | Tema/filtro del blog: uno de los 5 slugs de servicio vigentes (`posts.service_slug`) |
 | `tags` | no | Lista de etiquetas |
 
 ## Imágenes en el cuerpo y portada

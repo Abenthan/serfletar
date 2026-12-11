@@ -5,7 +5,8 @@ date: 2026-11-20
 modified: 2026-11-20
 author: "Equipo Serfletar"
 excerpt: "Disponibilidad, variedad de vehículos y continuidad: cómo la flota propia y fidelizada de Serfletar responde a operaciones logísticas exigentes."
-tags: [flota, transporte, logistica]
+servicio: "vehiculo-con-conductor"
+tags: [flota, transporte, logística]
 ---
 
 # Por qué una flota propia y fidelizada reduce riesgos en tu operación

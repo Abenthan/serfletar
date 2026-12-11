@@ -5,7 +5,8 @@ date: 2026-11-20
 modified: 2026-11-20
 author: "Equipo Serfletar"
 excerpt: "Volumen, cobertura y disponibilidad: tres criterios para elegir el aliado que moverá tus grandes volúmenes de mercancía a nivel nacional."
-tags: [transporte, carga masiva, logistica]
+servicio: "transporte-carga-masiva"
+tags: [transporte, carga masiva, logística]
 ---
 
 # Cómo elegir el transporte de carga masiva para tu operación

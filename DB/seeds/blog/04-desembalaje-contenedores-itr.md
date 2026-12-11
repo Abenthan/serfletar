@@ -5,7 +5,8 @@ date: 2026-11-20
 modified: 2026-11-20
 author: "Equipo Serfletar"
 excerpt: "La importación no termina cuando el contenedor llega: personal capacitado, orden y continuidad del transporte en el desembalaje ITR."
-tags: [ITR, contenedores, importacion, logistica]
+servicio: "desembalaje-contenedores-itr"
+tags: [ITR, contenedores, importación, logística]
 ---
 
 # Desembalaje de contenedores (ITR): qué implica para tu importación

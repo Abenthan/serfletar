@@ -125,6 +125,7 @@ title: "Título del artículo"
 slug: "titulo-del-articulo"
 author: "Equipo Serfletar"
 excerpt: "Resumen del artículo."
+servicio: "slug-del-servicio"
 tags: [etiqueta uno, etiqueta dos, etiqueta tres]
 ---
 
@@ -137,7 +138,14 @@ Reglas de cada campo:
 - author: siempre "Equipo Serfletar".
 - excerpt: una o dos frases de 140 a 160 caracteres que resuman el beneficio
   para el lector (se usa en Google y en el listado del blog).
-- tags: de 3 a 5 etiquetas en minúsculas, entre corchetes y separadas por comas.
+- servicio: el servicio con el que más se relaciona el artículo. Escribe
+  EXACTAMENTE uno de estos cinco valores (es el filtro del blog):
+  transporte-carga-masiva, distribucion-corporativa,
+  desembalaje-contenedores-itr, servicios-integrales-carga,
+  vehiculo-con-conductor. Cualquier otro valor hace que el sistema
+  rechace el archivo.
+- tags: de 3 a 5 etiquetas en minúsculas, con tildes correctas, entre
+  corchetes y separadas por comas.
 - NO añadas los campos date, image ni image_alt: se completan al subirlo.
 
 Después de la cabecera, deja una línea en blanco y escribe el cuerpo en Markdown.
@@ -202,17 +210,20 @@ BLOQUE 3 · VERIFICACIÓN
 - [ ] Los enlaces internos funcionan (compruébalos en la vista previa).
 - [ ] La imagen no tiene texto, logos, matrículas ni caras reconocibles, y pesa menos de 4 MB.
 - [ ] La portada está elegida y tiene texto alternativo.
+- [ ] El campo `servicio` es uno de los cinco valores (define en qué filtro del blog aparece).
 - [ ] Una persona del área responsable leyó el artículo completo.
 
 **Artículos existentes** (para no repetir temas):
 
-| Título | Dirección |
-|---|---|
-| Cómo elegir el transporte de carga masiva para tu operación | `/blog/como-elegir-transporte-carga-masiva` |
-| Distribución corporativa: claves para entregas puntuales en el Valle de Aburrá | `/blog/distribucion-corporativa-valle-de-aburra` |
-| Modalidades DTA y OTM: cuándo usar cada una en tu cadena logística | `/blog/modalidades-dta-y-otm` (habla de servicios retirados; pendiente decidir si se mantiene) |
-| Desembalaje de contenedores (ITR): qué implica para tu importación | `/blog/desembalaje-contenedores-itr` |
-| Por qué una flota propia y fidelizada reduce riesgos en tu operación | `/blog/flota-propia-y-fidelizada` |
+| Título | Dirección | Servicio |
+|---|---|---|
+| Cómo elegir el transporte de carga masiva para tu operación | `/blog/como-elegir-transporte-carga-masiva` | `transporte-carga-masiva` |
+| Distribución corporativa: claves para entregas puntuales en el Valle de Aburrá | `/blog/distribucion-corporativa-valle-de-aburra` | `distribucion-corporativa` |
+| Modalidades DTA y OTM: cuándo usar cada una en tu cadena logística | `/blog/modalidades-dta-y-otm` | — (servicios retirados; pendiente decidir si se mantiene) |
+| Desembalaje de contenedores (ITR): qué implica para tu importación | `/blog/desembalaje-contenedores-itr` | `desembalaje-contenedores-itr` |
+| Por qué una flota propia y fidelizada reduce riesgos en tu operación | `/blog/flota-propia-y-fidelizada` | `vehiculo-con-conductor` |
+| Retiro y descontenerización de contenedores (ITR) | `/blog/retiro-descontenerizacion-contenedores-itr-como-coordinarlo` | `desembalaje-contenedores-itr` |
+| Carga extradimensionada: qué evaluar antes de un transporte especial | `/blog/carga-extradimensionada-que-evaluar-antes-transporte-especial` | `servicios-integrales-carga` |
 
 > Actualiza esta tabla cada vez que se publique un artículo nuevo. Si cambian los servicios o las cifras de la empresa, actualiza también la sección 1 del prompt.
 

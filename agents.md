@@ -98,7 +98,7 @@ Comprobaciones: `:8086/api/health` → `{"ok":true,"db":"up"}`; `:5432` inaccesi
 - **Sin `nodemailer`**: Resend por `fetch` a `https://api.resend.com/emails`. `services/mailer.ts` y `services/turnstile.ts` **omiten con warning en desarrollo si faltan claves y fallan cerrado en producción**.
 - `env.ts`: `CONTACT_TO_EMAIL`, `REPORT_TO_EMAIL`, `MAIL_FROM`, `DENUNCIAS_STORAGE_DIR`, `BLOG_MEDIA_DIR`, `RESEND_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
 - Auth compartida reusada por F6/F7; `requireAdmin` deja el payload en `res.locals.admin`; migrador propio con `schema_migrations`.
-- Tests `node --test`: **37/37** (`health.test.js`, `contacto.test.js`, `adminPosts.test.js`, `denuncias.test.js`, `blogMedia.test.js`, `markdown.test.js`).
+- Tests `node --test`: **38/38** (`health.test.js`, `contacto.test.js`, `adminPosts.test.js`, `denuncias.test.js`, `blogMedia.test.js`, `markdown.test.js`).
 - Retención: `npm run retention:denuncias` (prod: `node dist/db/anonymizeExpired.js`) anonimiza casos cerrados hace 12 meses.
 
 Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME, adjuntos fuera del webroot, **sanitizar Markdown**, no loguear contenido sensible (IP en hash). **`denuncia_eventos` es inmutable**: la retención se hace por anonimización, no borrando la fila.
@@ -109,6 +109,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 - `001_init.sql`: `schema_migrations`, `admin_users`, `contactos`, `denuncias`, `denuncia_eventos` (**inmutable**), `denuncia_adjuntos`, `posts`.
 - `002_denuncias.sql`: secuencia `denuncia_radicado_seq`, columnas de contacto/consentimiento/retención en `denuncias` e índices.
 - `003_blog_media.sql`: tabla `blog_media` (biblioteca global de imágenes) y columna `posts.image_alt`.
+- `004_blog_temas.sql`: columna `posts.service_slug` (tema del blog), asignación de los artículos existentes y tildes de etiquetas.
 - `posts`: `slug` PK, `status draft|published`, `body_md`. **5 artículos publicados** desde `DB/seeds/blog/*.md` (`seed:blog` → `count: 5`).
 - `seedBlog.ts` excluye `README.md` y cuenta solo procesados.
 - ⚠️ `denuncia_eventos.denuncia_id` tiene `ON DELETE RESTRICT` y trigger inmutable → retención de denuncias por **anonimización**, no borrado. Ver `borradores/aviso-confidencialidad.md`.
@@ -130,7 +131,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 - `Denuncias.tsx`: aviso aprobado, anonimato, adjuntos, radicado, consulta de estado y `aria-live`.
 - `AdminDenuncias.tsx`: panel con filtro, detalle, descarga de evidencias, cambio de estado, anonimización y contactos.
 - `ServiceLanding.tsx`: usa `SERVICE_CONTENT` (5 textos del portafolio), `useSeo` por ruta, JSON-LD `Service` + `BreadcrumbList`.
-- `BlogIndex`/`BlogPost`: diseño editorial de revista (masthead, destacado, hero de portada o variante tipográfica, rail, capitular, figuras con pie, relacionados); `useSeo` y `BlogPosting` con imagen absoluta; `BlogCard` compartido.
+- `BlogIndex`/`BlogPost`: diseño editorial de revista (masthead, destacado, hero de portada o variante tipográfica, rail, capitular, figuras con pie, relacionados); `useSeo` y `BlogPosting` con imagen absoluta; `BlogCard` compartido. `/blog` tiene buscador sin tildes, orden y filtro por los 5 servicios (`BLOG_THEMES`), sincronizados en la URL (`?tema=&q=&orden=`); el tema sale del frontmatter `servicio` → `posts.service_slug` (`004_blog_temas.sql`, validado contra los 5 slugs) y la API calcula `reading_minutes`.
 - `lib/markdown.ts`: renderer de `Marked` → `<figure>/<figcaption>` y `DOMPurify` con allowlist de `src` (`/media/<clave>`), sin `srcset`.
 - `AdminBlog.tsx`: biblioteca de imágenes (`/api/admin/media`), inserción en el `.md`, selector de portada y `image_alt`.
 - Enlaces internos `<Link to={homeAnchor()}>`; externos `rel="noopener noreferrer"`. Nunca `<a href="#...">`.

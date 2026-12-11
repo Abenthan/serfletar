@@ -7,6 +7,12 @@
 
 **Punto de pausa: 2026-12-04.** Todo el trabajo está **commiteado y pusheado**: `main` = `origin/main` = **`303a74b`**. Producción (`sfttransportes.com`, Hostinger VPS) corre **Docker Compose** (frontend nginx + API + PostgreSQL) detrás de Caddy, con **Resend y Turnstile configurados**, y el **formulario de contacto verificado de extremo a extremo** (fila en `contactos` + correo aceptado por Resend). `origin` = `https://github.com/Abenthan/serfletar.git`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
+**Blog con filtros (2026-12-11)**:
+- `/blog`: filtro por los 5 servicios (solo aparecen los que tienen artículos), buscador sin tildes (título, resumen, etiquetas), orden recientes/antiguos, contador de resultados, «Limpiar filtros», tiempo de lectura en tarjetas y artículo, y `Cta` al final. Estado en la URL (`?tema=&q=&orden=`); canonical sigue en `/blog`.
+- Frontmatter `servicio` (validado contra los 5 slugs) → `posts.service_slug` (`DB/migrations/004_blog_temas.sql`, que también asigna el tema a los artículos existentes y corrige las tildes de sus etiquetas). El artículo muestra su servicio en el rail con enlace al filtro y a la landing; los relacionados priorizan el mismo servicio.
+- `flota-propia-y-fidelizada` quedó en `vehiculo-con-conductor` (asignación a confirmar con el cliente); DTA/OTM sin tema (solo en «Todos»); `carga-extradimensionada-…` en `servicios-integrales-carga`.
+- Validado: `lint` + `build` frontend ✅ y `build` + `test` backend ✅ **38/38**.
+
 **Vistas legales (2026-12-05)**:
 - Los 3 PDF (SARLAFT, Código de ética y Política de tratamiento de datos) se copiaron a `Frontend/public/legal/` y se sirven desde el propio sitio, sin depender de `serfletar.com/wp-content/`.
 - Nueva ruta `/legal/:slug` (`LegalDocument.tsx`): `Header`/`Footer`, `useSeo` con JSON-LD `WebPage` + `BreadcrumbList`, metadatos (código, versión, fecha), resumen, navegación entre documentos, visor de PDF embebido y descarga. Datos en `LEGAL_DOCUMENTS` (`siteData.ts`).

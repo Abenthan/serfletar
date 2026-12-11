@@ -33,6 +33,7 @@ function toMarkdown(post: AdminPost): string {
   lines.push(`excerpt: ${JSON.stringify(post.excerpt)}`);
   if (post.image) lines.push(`image: ${JSON.stringify(post.image)}`);
   if (post.image_alt) lines.push(`image_alt: ${JSON.stringify(post.image_alt)}`);
+  if (post.service_slug) lines.push(`servicio: ${JSON.stringify(post.service_slug)}`);
   if (post.tags.length) {
     lines.push(`tags: [${post.tags.map((tag) => JSON.stringify(tag)).join(', ')}]`);
   }

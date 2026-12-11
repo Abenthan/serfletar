@@ -5,7 +5,8 @@ date: 2026-11-20
 modified: 2026-11-20
 author: "Equipo Serfletar"
 excerpt: "Rutas eficientes, vehículos adecuados y coordinación: lo que define que tu distribución urbana y metropolitana llegue a tiempo."
-tags: [distribucion, logistica, Valle de Aburra]
+servicio: "distribucion-corporativa"
+tags: [distribución, logística, Valle de Aburrá]
 ---
 
 # Distribución corporativa: claves para entregas puntuales en el Valle de Aburrá
