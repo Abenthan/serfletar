@@ -1,16 +1,17 @@
 import { useEffect } from 'react';
+import { COMPANY } from '../data/siteData';
 
-const SITE_URL = 'https://sfttransportes.com';
+export const SITE_URL = COMPANY.siteUrl;
 const JSONLD_ID = 'seo-jsonld';
 
 export const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  '@id': 'https://sfttransportes.com/#organization',
+  '@id': `${SITE_URL}/#organization`,
   name: 'Serfletar S.A.S.',
   alternateName: 'Serfletar',
-  url: 'https://sfttransportes.com',
-  image: 'https://sfttransportes.com/images/transporte-carga-terrestre-colombia.webp',
+  url: SITE_URL,
+  image: `${SITE_URL}/images/transporte-carga-terrestre-colombia.webp`,
   description:
     'Transporte de carga terrestre a nivel nacional en Colombia: carga masiva, semi masiva, paqueteo, distribución corporativa y retiro y descontenerización de contenedores (ITR). Más de 15 años de experiencia.',
   email: 'comercial@serfletar.com',

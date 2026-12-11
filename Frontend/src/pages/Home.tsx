@@ -7,7 +7,7 @@ import Coverage from '../components/Coverage/Coverage';
 import Cta from '../components/CTA/CTA';
 import Contact from '../components/Contact/Contact';
 import Footer from '../components/Footer/Footer';
-import { organizationJsonLd, useSeo } from '../lib/seo';
+import { organizationJsonLd, SITE_URL, useSeo } from '../lib/seo';
 
 export default function Home() {
   useSeo({
@@ -15,7 +15,7 @@ export default function Home() {
     description:
       'Serfletar S.A.S. - Transporte de carga terrestre a nivel nacional en Colombia. Carga masiva, semi masiva, paqueteo, distribución corporativa y retiro y descontenerización de contenedores (ITR). Más de 15 años de experiencia.',
     path: '/',
-    image: 'https://sfttransportes.com/images/transporte-carga-terrestre-colombia.webp',
+    image: `${SITE_URL}/images/transporte-carga-terrestre-colombia.webp`,
     jsonLd: organizationJsonLd,
   });
 

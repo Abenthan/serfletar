@@ -80,7 +80,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/styles/variables.css` — tokens (`#EF7B21`, Inter, espaciado, sombras, radios, breakpoint 768px).
 - `src/styles/global.css` — Inter, reset, utilidades (`.container`, `.btn*`, `.section-*`).
 - `public/images/` — `logo1.svg` (Serfletar), `logo2.svg` (SFT), `transporte-carga-terrestre-colombia.webp` (Hero del home) y las 5 imágenes de landing: `servicio-carga-masiva.webp`, `distribucion-corporativa.webp`, `desembalaje-contenedores-itr.webp`, `servicios-integrales-carga.webp` y `vehiculo-con-conductor.webp`.
-- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (12 rutas fijas + N artículos publicados; **17 URLs en producción**). Canonical **temporal** `https://sfttransportes.com/` hasta recuperar el DNS de `serfletar.com`.
+- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (12 rutas fijas + N artículos publicados; **17 URLs en producción**). Canonical `https://serfletar.com/` (URL única en `COMPANY.siteUrl`, exportada como `SITE_URL` en `src/lib/seo.ts`).
 - `index.html` — meta de fallback, canonical, JSON-LD `Organization` con `email` y sin teléfono.
 - `eslint.config.js` — flat config, `globalIgnores(['dist'])`.
 - `tsconfig.json` — referencias a `tsconfig.app.json` / `tsconfig.node.json`; `noUnusedLocals`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `jsx: react-jsx` → usar `import type` / `type`.
@@ -139,7 +139,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 ## Contenido y datos del cliente
 
-- **Confirmados**: `comercial@serfletar.com`, `+57 301 385 06 85`, `Carrera 46 #32-90, Medellín`, 5 servicios vigentes, +15 años. Dominio canónico **temporal** `https://sfttransportes.com` (2026-12-04); `serfletar.com` vuelve a serlo cuando se recupere su DNS. **Sin `COMPANY.phone`** (los teléfonos del portafolio **no** se adoptaron).
+- **Confirmados**: `comercial@serfletar.com`, `+57 301 385 06 85`, `Carrera 46 #32-90, Medellín`, 5 servicios vigentes, +15 años. Dominio canónico `https://serfletar.com` (desde 2026-12-11); `sfttransportes.com` redirige 301 y solo se usa como remitente de correo. **Sin `COMPANY.phone`** (los teléfonos del portafolio **no** se adoptaron).
 - **Cifras confirmadas**: `+15 años`, `+100 vehículos`, `100% territorio`, `24/7`.
 - Correo de denuncias: `victor.vasquez@serfletar.com` (Víctor Vásquez, coordinador administrativo).
 - **No inventar datos**: los borradores ya están aprobados y aplicados; no añadir clientes, certificaciones ni cifras nuevas.

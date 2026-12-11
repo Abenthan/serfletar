@@ -2,10 +2,9 @@ import { Link, useParams } from 'react-router-dom';
 import Header from '../components/Header/Header';
 import Footer from '../components/Footer/Footer';
 import { LEGAL, LEGAL_DOCUMENTS } from '../data/siteData';
-import { useSeo } from '../lib/seo';
+import { SITE_URL, useSeo } from '../lib/seo';
 import './pages.css';
 
-const SITE_URL = 'https://sfttransportes.com';
 
 export default function LegalDocument() {
   const { slug } = useParams();

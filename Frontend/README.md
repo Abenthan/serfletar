@@ -93,7 +93,7 @@ docker compose -f docker-compose.prod.yml up --build -d --wait
 
 ## Confirmaciones del cliente (2026-11-20)
 
-- **Dominio del sitio**: `serfletar.com` (`https://serfletar.com`); **canónico temporal `https://sfttransportes.com`** desde 2026-12-04 mientras no haya acceso al DNS de `serfletar.com`.
+- **Dominio del sitio**: `serfletar.com` (`https://serfletar.com`), canónico desde 2026-12-11. `www.serfletar.com` y `sfttransportes.com` redirigen 301 a él.
 - **Correos**: `comercial@serfletar.com` (contacto) y `victor.vasquez@serfletar.com` (denuncias; responsable Víctor Vásquez, coordinador administrativo).
 - **WhatsApp**: `+57 301 385 06 85`; retirado el teléfono fijo.
 - **Cifras y textos**: confirmados y aprobados.

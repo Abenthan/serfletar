@@ -25,7 +25,7 @@
 - **`.env.prod` generado en el VPS** (600, fuera de git) con `POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRET` y `ADMIN_PASSWORD` nuevos. Admins: `serfletar.nube@gmail.com` y `sig@serfletar.com`; 5 artículos sembrados.
 - **Resend**: dominio `sfttransportes.com` verificado (MX `send` → `feedback.forge.rmta.net`, SPF en `send`, DKIM `resend._domainkey`, DMARC `p=none`). **Turnstile** con `sfttransportes.com`, `www` y `localhost`.
 - **Formulario verificado E2E**: `POST /api/contactos` real → fila en `contactos` (`78cc7283…`) y log `correo enviado` a `comercial@serfletar.com`. Un POST con token Turnstile inválido devuelve `400` sin insertar.
-- **Dominio**: `SITE_URL`, canonical, `og:url`, JSON-LD, `robots.txt` y sitemap usan **`https://sfttransportes.com`** mientras no haya acceso al DNS de `serfletar.com`; al recuperarlo, `serfletar.com` vuelve a ser el canónico.
+- **Dominio**: `SITE_URL`, canonical, `og:url`, JSON-LD, `robots.txt` y sitemap usan **`https://serfletar.com`** (canónico desde 2026-12-11). Caddy redirige 301 `www.serfletar.com`, `sfttransportes.com` y `www.sfttransportes.com`. `sfttransportes.com` queda solo como dominio de envío.
 - **`Frontend/nginx.conf`**: reenvía `X-Forwarded-For`/`X-Real-IP` de Caddy sin añadir el salto de nginx, para que el rate-limit y Turnstile usen la IP real.
 - **`submitContact`**: exige `application/json`; una respuesta HTML ya no se interpreta como envío exitoso.
 
@@ -108,7 +108,7 @@ Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Fronte
 
 | Ítem | Decisión |
 |---|---|
-| Dominio del sitio | `serfletar.com` → `https://serfletar.com`; **temporalmente** `https://sfttransportes.com` como canónico (2026-12-04) mientras no haya acceso al DNS de `serfletar.com` |
+| Dominio del sitio | `serfletar.com` → `https://serfletar.com` (canónico desde 2026-12-11; del 2026-12-04 al 2026-12-11 lo fue temporalmente `sfttransportes.com`) |
 | Correo de contacto | `comercial@serfletar.com` (`CONTACT_TO_EMAIL`) |
 | Correo de denuncias | `victor.vasquez@serfletar.com` (`REPORT_TO_EMAIL`) — responsable: Víctor Vásquez, coordinador administrativo |
 | WhatsApp | `+57 301 385 06 85`; teléfono fijo retirado |
@@ -122,7 +122,7 @@ Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Fronte
 
 ### Modelo de correo
 
-Un **solo remitente** `no-reply@sfttransportes.com` envía a ambos destinatarios; `Reply-To` es el correo del visitante. No se crean buzones nuevos. **Mientras no haya acceso al DNS de `serfletar.com`**, `SITE_URL` y el canonical/SEO usan `https://sfttransportes.com` (decisión temporal 2026-12-04); al recuperar el DNS, `serfletar.com` vuelve a ser el canónico y `sfttransportes.com` queda **solo** como dominio de envío.
+Un **solo remitente** `no-reply@sfttransportes.com` envía a ambos destinatarios; `Reply-To` es el correo del visitante. No se crean buzones nuevos. Desde 2026-12-11 `SITE_URL` y el canonical/SEO usan `https://serfletar.com`; `sfttransportes.com` queda **solo** como dominio de envío (y redirige 301 al canónico).
 
 ## Implementación F2/F3/F5/F6 (2026-11-20)
 

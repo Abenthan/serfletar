@@ -10,7 +10,7 @@ export const COMPANY = {
   email: 'comercial@serfletar.com',
   address: 'Medellín, Antioquia, Colombia',
   addressFull: 'Carrera 46 #32-90, Medellín, Antioquia, Colombia',
-  siteUrl: 'https://sfttransportes.com',
+  siteUrl: 'https://serfletar.com',
   experienceYears: 15,
 } as const;
 

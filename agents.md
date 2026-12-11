@@ -30,7 +30,7 @@ Rediseño del sitio de **Serfletar S.A.S.** (transporte de carga y logística, C
 - **Repo git en la raíz**. Idioma español (Colombia) con acentos.
 - Red: prod solo `:8086` (en el VPS, **`127.0.0.1`** con Caddy delante); dev `:5173`, `:3000`, `:5432`.
 - **Rebranding en curso**: `serfletar.com` y `sfttransportes.com` son **la misma empresa**; Serfletar → **SFT**. Explica el flip del logo y que el correo salga por `sfttransportes.com`.
-- **No confundir**: `SITE_URL` es el canonical/SEO y el dominio de envío es `sfttransportes.com`. **Hoy `SITE_URL=https://sfttransportes.com`** (canónico temporal desde 2026-12-04, mientras no haya acceso al DNS de `serfletar.com`); al recuperarlo, vuelve `https://serfletar.com`.
+- **No confundir**: `SITE_URL` es el canonical/SEO y el dominio de envío es `sfttransportes.com`. **`SITE_URL=https://serfletar.com`** (canónico desde 2026-12-11). Caddy redirige 301 `www.serfletar.com`, `sfttransportes.com` y `www.sfttransportes.com` a `https://serfletar.com{uri}`. La URL del frontend vive solo en `COMPANY.siteUrl` (exportada como `SITE_URL` en `src/lib/seo.ts`).
 
 ## 3. Reglas inviolables
 
@@ -153,13 +153,13 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 | **B0–B4** Blog editorial | ✅ Diseño de revista + biblioteca de imágenes `/media/` sin deploy; **B5 (imágenes reales) pendiente del cliente** |
 | **F8** Cierre | 🔶 Casi cerrado | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, deuda ortográfica corregida, limpieza de assets, `og:image`, espaciado de `/nosotros`, navbar por ruta y 404 corregidos, **smoke test en producción ✅ (2026-12-04)**. Faltan B5, jurídica, prerender (decisión), backups programados y entrega en M365 |
 
-**Decisiones F0**: dominio `serfletar.com` (**canónico temporal hoy: `sfttransportes.com`** hasta recuperar su DNS); `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com` (verificado, claves puestas en producción); **Turnstile sí**; redes pendientes; aval legal concedido.
+**Decisiones F0**: dominio canónico `serfletar.com` (recuperado 2026-12-11; `sfttransportes.com` redirige y solo se usa para enviar correo); `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com` (verificado, claves puestas en producción); **Turnstile sí**; redes pendientes; aval legal concedido.
 
 **Decisiones B0**: imágenes por volumen + `GET /media/<clave>` (no `/api/` por `robots.txt`), biblioteca global reutilizable, diseño de revista con degradación tipográfica sin portada, sin placeholders.
 
 **Decisiones del portafolio (2026-11-24)**: el PDF «Portafolio Serfletar Actualizado» es la fuente más reciente. Solo **5 servicios vigentes** (retirados DTA, OTM, contenedores vacíos y póliza de amparo); **Misión/Visión** reemplazadas por las del PDF; sección de **10 clientes** con logos WebP; «Paqueteo» y «profesionales integrales en logística» incorporados; **enfoque B2B** mantenido (sin B2C); **teléfonos y WhatsApp sin cambios** (los del sitio son los correctos); descartados `604 322 5344`, `301 781 7691` y el placeholder `www.sitioincreible.com`. El sitemap pasa a **12 rutas fijas + N publicados**. Ver `borradores/README.md`.
 
-**Orden recomendado**: cerrar F8 técnico → backups programados + confirmación de entrega en M365 → revisión de jurídica → imágenes reales (B5) → recuperar DNS de `serfletar.com` y devolverlo como canónico.
+**Orden recomendado**: cerrar F8 técnico → backups programados + confirmación de entrega en M365 → revisión de jurídica → imágenes reales (B5).
 
 ## 9. Trampas conocidas
 

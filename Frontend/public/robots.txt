@@ -4,4 +4,4 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 
-Sitemap: https://sfttransportes.com/sitemap.xml
+Sitemap: https://serfletar.com/sitemap.xml

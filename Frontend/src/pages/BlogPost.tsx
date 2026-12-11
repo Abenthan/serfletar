@@ -7,10 +7,9 @@ import Cta from '../components/CTA/CTA';
 import { BLOG } from '../data/siteData';
 import { getBlogPost, getBlogPosts, type BlogPostDetail, type BlogPostSummary } from '../lib/api';
 import { renderMarkdown } from '../lib/markdown';
-import { useSeo } from '../lib/seo';
+import { SITE_URL, useSeo } from '../lib/seo';
 import './pages.css';
 
-const SITE_URL = 'https://sfttransportes.com';
 type LoadState = 'loading' | 'ready' | 'error';
 
 function formatDate(value: string | null): string {
