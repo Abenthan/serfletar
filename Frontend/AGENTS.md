@@ -10,7 +10,7 @@ Sitio corporativo multipágina de **Serfletar S.A.S.** (transporte de carga terr
 - **Idioma**: español (Colombia), acentos correctos. `index.html` declara `lang="es"`.
 - **Diseño**: **`diseño.md`** (raíz) es la **norma obligatoria** para landings, `/nosotros` y blog. `agents.md` también lo exige.
 - **Contenido aprobado**: `SERVICE_CONTENT` (5 landings vigentes según el portafolio), la sección de 10 clientes y los 5 artículos de `DB/seeds/blog/` están aprobados y aplicados. `borradores/` es el registro de lo aprobado. Misión/Visión vienen del portafolio (2026-11-24); los teléfonos del PDF **no** se adoptaron.
-- **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza.
+- **Empresa: Serfletar S.A.S.** (nombre histórico; los textos del sitio siguen usando «Serfletar»). **Dominio canónico: `sfttransportes.com`** por decisión de gerencia (2026-12-11), para posicionar SFT. `serfletar.com` y los `www` redirigen 301 a `https://sfttransportes.com{uri}`; el correo sale por `no-reply@sfttransportes.com`. No cambiar nombres visibles ni JSON-LD a SFT sin decisión expresa del cliente.
 - **Estado**: F1, F4, compose, **F2, F3, F5, F6 (público + `/admin/blog`) y F7 (denuncias + `/admin/denuncias`)** implementados; **producción desplegada** en el VPS (Docker Compose + Caddy) con Resend/Turnstile activos y contacto E2E verificado (2026-12-04). **F8 casi cerrado** (backups programados, B5, jurídica y prerender pendientes). `npm run lint` y `npm run build` pasan y `npm audit` completo está en 0. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
 > ✅ **Deuda ortográfica resuelta en F8**: los textos de `Hero`, `Header`, `Services`, `WhyChooseUs` y `About` se corrigieron y se centralizaron en `siteData.ts` (`HERO`, `HEADER`, `SERVICES_SECTION`, `WHY_SECTION` y `ABOUT`). Todo texto visible nuevo debe vivir en `siteData.ts`, con acentos correctos.
@@ -80,7 +80,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `src/styles/variables.css` — tokens (`#EF7B21`, Inter, espaciado, sombras, radios, breakpoint 768px).
 - `src/styles/global.css` — Inter, reset, utilidades (`.container`, `.btn*`, `.section-*`).
 - `public/images/` — `logo1.svg` (Serfletar), `logo2.svg` (SFT), `transporte-carga-terrestre-colombia.webp` (Hero del home) y las 5 imágenes de landing: `servicio-carga-masiva.webp`, `distribucion-corporativa.webp`, `desembalaje-contenedores-itr.webp`, `servicios-integrales-carga.webp` y `vehiculo-con-conductor.webp`.
-- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (12 rutas fijas + N artículos publicados; **17 URLs en producción**). Canonical `https://serfletar.com/` (URL única en `COMPANY.siteUrl`, exportada como `SITE_URL` en `src/lib/seo.ts`).
+- `public/robots.txt` — bloquea `/api/` y `/admin/`; **sitemap dinámico** vía Express (12 rutas fijas + N artículos publicados; **17 URLs en producción**). Canonical `https://sfttransportes.com/` (URL única en `COMPANY.siteUrl`, exportada como `SITE_URL` en `src/lib/seo.ts`).
 - `index.html` — meta de fallback, canonical, JSON-LD `Organization` con `email` y sin teléfono.
 - Favicon (2026-12-11): «S» blanca de `logo1.svg` sobre cuadrado naranja `#EF7B21`. Archivos en `public/`: `favicon.svg`, `favicon.ico` (16/32/48), `apple-touch-icon.png` (180, sin transparencia), `icon-192.png`, `icon-512.png` y `site.webmanifest`. Si cambia el logo, regenerarlos desde el mismo trazado.
 - `eslint.config.js` — flat config, `globalIgnores(['dist'])`.
@@ -140,7 +140,7 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 
 ## Contenido y datos del cliente
 
-- **Confirmados**: `comercial@serfletar.com`, `+57 301 385 06 85`, `Carrera 46 #32-90, Medellín`, 5 servicios vigentes, +15 años. Dominio canónico `https://serfletar.com` (desde 2026-12-11); `sfttransportes.com` redirige 301 y solo se usa como remitente de correo. **Sin `COMPANY.phone`** (los teléfonos del portafolio **no** se adoptaron).
+- **Confirmados**: `comercial@serfletar.com`, `+57 301 385 06 85`, `Carrera 46 #32-90, Medellín`, 5 servicios vigentes, +15 años. Dominio canónico `https://sfttransportes.com` (decisión de gerencia 2026-12-11); `serfletar.com` redirige 301. **Sin `COMPANY.phone`** (los teléfonos del portafolio **no** se adoptaron).
 - **Cifras confirmadas**: `+15 años`, `+100 vehículos`, `100% territorio`, `24/7`.
 - Correo de denuncias: `victor.vasquez@serfletar.com` (Víctor Vásquez, coordinador administrativo).
 - **No inventar datos**: los borradores ya están aprobados y aplicados; no añadir clientes, certificaciones ni cifras nuevas.

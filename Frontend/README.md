@@ -93,11 +93,11 @@ docker compose -f docker-compose.prod.yml up --build -d --wait
 
 ## Confirmaciones del cliente (2026-11-20)
 
-- **Dominio del sitio**: `serfletar.com` (`https://serfletar.com`), canónico desde 2026-12-11. `www.serfletar.com` y `sfttransportes.com` redirigen 301 a él.
+- **Dominio del sitio**: `https://sfttransportes.com` (canónico por decisión de gerencia, 2026-12-11). `serfletar.com`, `www.serfletar.com` y `www.sfttransportes.com` redirigen 301 a él.
 - **Correos**: `comercial@serfletar.com` (contacto) y `victor.vasquez@serfletar.com` (denuncias; responsable Víctor Vásquez, coordinador administrativo).
 - **WhatsApp**: `+57 301 385 06 85`; retirado el teléfono fijo.
 - **Cifras y textos**: confirmados y aprobados.
-- **Marcas**: **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza.
+- **Marcas**: **Empresa: Serfletar S.A.S.** (nombre histórico; los textos del sitio siguen usando «Serfletar»). **Dominio canónico: `sfttransportes.com`** por decisión de gerencia (2026-12-11), para posicionar SFT. `serfletar.com` y los `www` redirigen 301 a `https://sfttransportes.com{uri}`; el correo sale por `no-reply@sfttransportes.com`. No cambiar nombres visibles ni JSON-LD a SFT sin decisión expresa del cliente.
 - **Envío de correo**: **Resend** con remitente `no-reply@sfttransportes.com` (el cliente controla su DNS). Un solo remitente para ambos formularios; los destinatarios no cambian.
 - **CAPTCHA**: Cloudflare Turnstile (sí).
 - **Canal de denuncias**: anonimato permitido, aviso redactado, retención sugerida y publicación autorizadas.

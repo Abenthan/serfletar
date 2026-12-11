@@ -25,7 +25,7 @@
 - **`.env.prod` generado en el VPS** (600, fuera de git) con `POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRET` y `ADMIN_PASSWORD` nuevos. Admins: `serfletar.nube@gmail.com` y `sig@serfletar.com`; 5 artículos sembrados.
 - **Resend**: dominio `sfttransportes.com` verificado (MX `send` → `feedback.forge.rmta.net`, SPF en `send`, DKIM `resend._domainkey`, DMARC `p=none`). **Turnstile** con `sfttransportes.com`, `www` y `localhost`.
 - **Formulario verificado E2E**: `POST /api/contactos` real → fila en `contactos` (`78cc7283…`) y log `correo enviado` a `comercial@serfletar.com`. Un POST con token Turnstile inválido devuelve `400` sin insertar.
-- **Dominio**: `SITE_URL`, canonical, `og:url`, JSON-LD, `robots.txt` y sitemap usan **`https://serfletar.com`** (canónico desde 2026-12-11). Caddy redirige 301 `www.serfletar.com`, `sfttransportes.com` y `www.sfttransportes.com`. `sfttransportes.com` queda solo como dominio de envío.
+- **Dominio**: `SITE_URL`, canonical, `og:url`, JSON-LD, `robots.txt` y sitemap usan **`https://sfttransportes.com`** (canónico por decisión de gerencia, 2026-12-11). Caddy redirige 301 `serfletar.com`, `www.serfletar.com` y `www.sfttransportes.com`. Las redirecciones llevan `Cache-Control: max-age=604800` para que un cambio futuro no quede atrapado en la caché de los navegadores.
 - **`Frontend/nginx.conf`**: reenvía `X-Forwarded-For`/`X-Real-IP` de Caddy sin añadir el salto de nginx, para que el rate-limit y Turnstile usen la IP real.
 - **`submitContact`**: exige `application/json`; una respuesta HTML ya no se interpreta como envío exitoso.
 
@@ -78,7 +78,7 @@
 3. **Entrega de correo**: confirmar que `comercial@serfletar.com` recibe `no-reply@sfttransportes.com`; si cae en cuarentena, pedir al admin de M365 una regla de transporte/remitentes seguros.
 4. **Revisión final de jurídica** del aviso de denuncias antes de difundir el canal (el backend ya está activo).
 5. Cerrar **F8**: decisión sobre prerender, contraste AA y smoke test final ya cubierto; **B5** sigue pendiente de imágenes reales del cliente.
-6. Recuperar el acceso al DNS de `serfletar.com` y volver a ponerlo como canónico (`SITE_URL`, canonical, JSON-LD, robots y sitemap).
+6. ~~Recuperar el DNS de `serfletar.com`~~: hecho 2026-12-11; gerencia decidió mantener `sfttransportes.com` como canónico y `serfletar.com` redirige.
 7. Reiniciar el VPS en ventana de mantenimiento para cargar el kernel pendiente (`7.0.0-44`).
 8. Resolver flecos de contenido: artículo `03-modalidades-dta-y-otm.md`, «Tecnología de rastreo», Buenaventura y clientes en `/nosotros`; decidir sobre la BD dev y el `.md` suelto de `borradores/` (trabajo del cliente).
 
@@ -86,7 +86,7 @@
 
 Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Frontend/` (React 19 + Vite 8 + TS), `Backend/` (Node 22 + Express + TS), `DB/` (solo SQL). PostgreSQL 16 en Docker, repo git en la raíz.
 
-> **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza. (Aclarado por el cliente el 2026-12-11.) El flip 3D del header alterna ambas marcas.
+> **Empresa: Serfletar S.A.S.** (nombre histórico; los textos del sitio siguen usando «Serfletar»). **Dominio canónico: `sfttransportes.com`** por decisión de gerencia (2026-12-11), para posicionar SFT. `serfletar.com` y los `www` redirigen 301 a `https://sfttransportes.com{uri}`; el correo sale por `no-reply@sfttransportes.com`. No cambiar nombres visibles ni JSON-LD a SFT sin decisión expresa del cliente. (Aclarado por el cliente el 2026-12-11.) El flip 3D del header alterna ambas marcas.
 
 ## Estado de fases
 
@@ -108,7 +108,7 @@ Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Fronte
 
 | Ítem | Decisión |
 |---|---|
-| Dominio del sitio | `serfletar.com` → `https://serfletar.com` (canónico desde 2026-12-11; del 2026-12-04 al 2026-12-11 lo fue temporalmente `sfttransportes.com`) |
+| Dominio del sitio | `https://sfttransportes.com` (canónico por decisión de gerencia, 2026-12-11); `serfletar.com` redirige 301 |
 | Correo de contacto | `comercial@serfletar.com` (`CONTACT_TO_EMAIL`) |
 | Correo de denuncias | `victor.vasquez@serfletar.com` (`REPORT_TO_EMAIL`) — responsable: Víctor Vásquez, coordinador administrativo |
 | WhatsApp | `+57 301 385 06 85`; teléfono fijo retirado |
@@ -122,7 +122,7 @@ Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Fronte
 
 ### Modelo de correo
 
-Un **solo remitente** `no-reply@sfttransportes.com` envía a ambos destinatarios; `Reply-To` es el correo del visitante. No se crean buzones nuevos. Desde 2026-12-11 `SITE_URL` y el canonical/SEO usan `https://serfletar.com`; `sfttransportes.com` queda **solo** como dominio de envío (y redirige 301 al canónico).
+Un **solo remitente** `no-reply@sfttransportes.com` envía a ambos destinatarios; `Reply-To` es el correo del visitante. No se crean buzones nuevos. `SITE_URL` y el canonical/SEO usan `https://sfttransportes.com` (decisión de gerencia 2026-12-11), el mismo dominio del remitente; `serfletar.com` redirige 301.
 
 ## Implementación F2/F3/F5/F6 (2026-11-20)
 
@@ -489,4 +489,4 @@ docker compose -f docker-compose.prod.yml up --build -d --wait
 3. **Entrega de correo**: confirmar que `comercial@serfletar.com` recibe `no-reply@sfttransportes.com`; si cae en cuarentena, pedir regla de transporte en M365.
 4. **Revisión de jurídica** del aviso de denuncias antes de difundir el canal (el backend ya está activo).
 5. **B5** (imágenes reales del blog), contraste AA y decisión sobre prerender.
-6. Recuperar el DNS de `serfletar.com` y devolverlo como canónico; reiniciar el VPS para el kernel pendiente (`7.0.0-44`).
+6. Reiniciar el VPS para el kernel pendiente (`7.0.0-44`).

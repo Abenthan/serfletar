@@ -2,7 +2,7 @@
 
 Rediseño del sitio de **Serfletar S.A.S.** (transporte de carga terrestre y logística, Colombia, B2B) en un monorepo de tres raíces: `Frontend/` (React 19 + TS + Vite), `Backend/` (Node 22 + Express + TS) y `DB/` (solo SQL y scripts). PostgreSQL 16 en Docker. Repo git en la raíz.
 
-> **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza.
+> **Empresa: Serfletar S.A.S.** (nombre histórico; los textos del sitio siguen usando «Serfletar»). **Dominio canónico: `sfttransportes.com`** por decisión de gerencia (2026-12-11), para posicionar SFT. `serfletar.com` y los `www` redirigen 301 a `https://sfttransportes.com{uri}`; el correo sale por `no-reply@sfttransportes.com`. No cambiar nombres visibles ni JSON-LD a SFT sin decisión expresa del cliente.
 
 ## Documentación
 
@@ -52,6 +52,6 @@ Cada copia produce el `.dump` de PostgreSQL y dos `.tar.gz` con los volúmenes d
 
 F0–F7 y el rediseño editorial del blog (B0–B4) están **implementados y validados**: **5 landings vigentes** (portafolio actualizado), sección de 10 clientes, formulario de contacto, blog con panel `/admin/blog`, canal de denuncias con `/admin/denuncias`, sitemap dinámico y SEO por ruta. **Producción está desplegada** (Docker Compose + Caddy) con **Resend y Turnstile activos** y contacto verificado de extremo a extremo. **F8 está casi cerrado**: faltan backups programados, B5, jurídica y la decisión de prerender.
 
-Pendientes que dependen del cliente: **imágenes reales del blog** (B5), **revisión final de jurídica** del canal de denuncias, redes sociales, confirmación de entrega en M365. Dominio canónico: `https://serfletar.com` (desde 2026-12-11); `sfttransportes.com` redirige y solo se usa para enviar correo.
+Pendientes que dependen del cliente: **imágenes reales del blog** (B5), **revisión final de jurídica** del canal de denuncias, redes sociales, confirmación de entrega en M365. Dominio canónico: `https://sfttransportes.com` (decisión de gerencia 2026-12-11); `serfletar.com` redirige 301.
 
 `.env.example` es la única plantilla versionada; `.env` y `.env.prod` están gitignorados. **Nunca** versionar claves ni pedirlas por chat.

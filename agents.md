@@ -29,8 +29,8 @@ Rediseño del sitio de **Serfletar S.A.S.** (transporte de carga y logística, C
 
 - **Repo git en la raíz**. Idioma español (Colombia) con acentos.
 - Red: prod solo `:8086` (en el VPS, **`127.0.0.1`** con Caddy delante); dev `:5173`, `:3000`, `:5432`.
-- **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza. El flip del logo alterna ambas marcas; el JSON-LD declara `alternateName` «SFT Transportes» y «SFT».
-- **No confundir**: `SITE_URL` es el canonical/SEO y el dominio de envío es `sfttransportes.com`. **`SITE_URL=https://serfletar.com`** (canónico desde 2026-12-11). Caddy redirige 301 `www.serfletar.com`, `sfttransportes.com` y `www.sfttransportes.com` a `https://serfletar.com{uri}`. La URL del frontend vive solo en `COMPANY.siteUrl` (exportada como `SITE_URL` en `src/lib/seo.ts`).
+- **Empresa: Serfletar S.A.S.** (nombre histórico; los textos del sitio siguen usando «Serfletar»). **Dominio canónico: `sfttransportes.com`** por decisión de gerencia (2026-12-11), para posicionar SFT. `serfletar.com` y los `www` redirigen 301 a `https://sfttransportes.com{uri}`; el correo sale por `no-reply@sfttransportes.com`. No cambiar nombres visibles ni JSON-LD a SFT sin decisión expresa del cliente. El flip del logo alterna ambas marcas; el JSON-LD declara `alternateName` «SFT Transportes» y «SFT».
+- **No confundir**: `SITE_URL` es el canonical/SEO y el dominio de envío es `sfttransportes.com`. **`SITE_URL=https://sfttransportes.com`** (canónico definitivo por decisión de gerencia, 2026-12-11; ese mismo día `serfletar.com` lo fue unas horas). Caddy redirige 301 `serfletar.com`, `www.serfletar.com` y `www.sfttransportes.com` a `https://sfttransportes.com{uri}`. La URL del frontend vive solo en `COMPANY.siteUrl` (exportada como `SITE_URL` en `src/lib/seo.ts`).
 
 ## 3. Reglas inviolables
 
@@ -153,7 +153,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 | **B0–B4** Blog editorial | ✅ Diseño de revista + biblioteca de imágenes `/media/` sin deploy; **B5 (imágenes reales) pendiente del cliente** |
 | **F8** Cierre | 🔶 Casi cerrado | Backups (BD + 2 volúmenes) y restore probados, `npm audit` completo en 0, deuda ortográfica corregida, limpieza de assets, `og:image`, espaciado de `/nosotros`, navbar por ruta y 404 corregidos, **smoke test en producción ✅ (2026-12-04)**. Faltan B5, jurídica, prerender (decisión), backups programados y entrega en M365 |
 
-**Decisiones F0**: dominio canónico `serfletar.com` (recuperado 2026-12-11; `sfttransportes.com` redirige y solo se usa para enviar correo); `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com` (verificado, claves puestas en producción); **Turnstile sí**; redes pendientes; aval legal concedido.
+**Decisiones F0**: dominio canónico `sfttransportes.com` (decisión de gerencia 2026-12-11; `serfletar.com` redirige); `comercial@` / `victor.vasquez@`; WhatsApp `+57 301 385 06 85`; cifras confirmadas; textos aprobados; Satrack retirado; **Resend** con `sfttransportes.com` (verificado, claves puestas en producción); **Turnstile sí**; redes pendientes; aval legal concedido.
 
 **Decisiones B0**: imágenes por volumen + `GET /media/<clave>` (no `/api/` por `robots.txt`), biblioteca global reutilizable, diseño de revista con degradación tipográfica sin portada, sin placeholders.
 

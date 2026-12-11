@@ -2,7 +2,7 @@
 
 > **Norma obligatoria** para toda página nueva: landings de servicio, `/nosotros`, blog y cualquier otra ruta. `agents.md` (§1, §3, §7) exige seguirla.
 > Aprobada e **implementada el 2026-11-20** (panel `/admin/blog` el 2026-11-21; canal de denuncias el 2026-11-23; diseño editorial con imágenes el 2026-11-24). Describe el estado actual; lo que sigue pendiente (F8, imágenes reales y redes) se indica expresamente.
-> **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza. El flip del header (`logo1`/`logo2`) alterna ambas marcas; los textos usan «Serfletar».
+> **Empresa: Serfletar S.A.S.** (nombre histórico; los textos del sitio siguen usando «Serfletar»). **Dominio canónico: `sfttransportes.com`** por decisión de gerencia (2026-12-11), para posicionar SFT. `serfletar.com` y los `www` redirigen 301 a `https://sfttransportes.com{uri}`; el correo sale por `no-reply@sfttransportes.com`. No cambiar nombres visibles ni JSON-LD a SFT sin decisión expresa del cliente. El flip del header (`logo1`/`logo2`) alterna ambas marcas; los textos usan «Serfletar».
 
 ## 1. Principios
 
@@ -127,7 +127,7 @@ Footer
 | Correo | `comercial@serfletar.com` (`COMPANY.email`, `CONTACT_TO_EMAIL`) |
 | WhatsApp | `+57 301 385 06 85` → `wa.me/573013850685` |
 | Teléfono fijo | Retirado de `siteData.ts`, `Footer.tsx`, `Contact.tsx`, `seo.ts` e `index.html` |
-| Dominio sitio | `https://serfletar.com` (canonical) |
+| Dominio sitio | `https://sfttransportes.com` (canonical; `serfletar.com` redirige) |
 | Remitente correo | `no-reply@sfttransportes.com` (misma empresa; SFT es el nombre secundario) |
 
 `Contact.tsx` implementa: `name`/`required`/`type` en los 5 campos, estados `idle | sending | success | error` con `aria-live="polite"`, **checkbox de autorización** enlazado al PDF legal, `servicio_slug` oculto desde la landing, **honeypot**, y widget **Cloudflare Turnstile** cargado dinámicamente (la site key pública llega por `GET /api/config`). `lib/api.ts` aísla `submitContact()`.
