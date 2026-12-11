@@ -215,9 +215,11 @@ Para la portada no hace falta escribir nada en la cabecera: se elige con el sele
 1. Entra a https://sfttransportes.com/admin/blog y baja a **Nuevo artículo**.
 2. Elige una de estas dos formas:
    - **Escribirlo en el cuadro «Contenido del artículo»**, con la cabecera y el texto como en el ejemplo anterior, o
-   - **Adjuntar un archivo `.md`** en «Archivo .md». Si adjuntas un archivo, el cuadro de texto se ignora y la portada se toma de la cabecera del archivo.
-3. Si quieres, elige la **imagen de portada** y su **texto alternativo** (ver [5.3](#53-imágenes)).
-4. Pulsa **Vista previa** para ver cómo quedará el texto.
+   - **Adjuntar un archivo `.md`** en «Archivo .md». Si adjuntas un archivo, el cuadro de texto se ignora.
+3. Si quieres, elige la **imagen de portada** y su **texto alternativo** (ver [5.3](#53-imágenes)). También funciona con archivo adjunto: si no eliges ninguna, se conserva la portada que traiga el archivo.
+4. Pulsa **Vista previa** para ver cómo quedará el texto. Con un archivo adjunto, la vista previa está disponible después de guardarlo: pulsa **Editar** en el artículo y luego **Vista previa**.
+
+> **¿Quieres que una IA redacte el artículo?** Sigue `nuevo_blog.md`: contiene el prompt listo para copiar, que entrega el archivo `.md` y el prompt de la imagen de portada.
 5. En **Estado**, elige:
    - **Borrador**: se guarda, pero no se ve en el sitio.
    - **Publicado**: aparece en el blog de inmediato.

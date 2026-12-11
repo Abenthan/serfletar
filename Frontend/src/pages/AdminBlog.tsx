@@ -171,15 +171,19 @@ export default function AdminBlog() {
       notify('error', 'Adjunta un archivo .md o escribe el contenido del artículo.');
       return;
     }
+    if (file && !file.name.toLowerCase().endsWith('.md')) {
+      notify('error', 'El archivo debe tener extensión .md.');
+      return;
+    }
 
     const wasEditing = editingSlug;
     setSaveState('saving');
     setMessage('');
     try {
+      const source = file ? await file.text() : bodyText;
       const payload = {
-        body_md: file ? bodyText : applyCover(bodyText, coverKey, coverAlt),
+        body_md: file && !coverKey ? source : applyCover(source, coverKey, coverAlt),
         status,
-        ...(file ? { file } : {}),
       };
       if (wasEditing) await updateAdminPost(wasEditing, payload);
       else await createAdminPost(payload);
@@ -530,8 +534,9 @@ export default function AdminBlog() {
           <p className="admin__hint">
             El archivo debe incluir frontmatter con <code>title</code> y <code>slug</code> (solo
             minúsculas, números y guiones). El slug no se puede cambiar al editar. El HTML crudo se
-            elimina por seguridad y el contenido se sanitiza al mostrarse. Si adjuntas un archivo,
-            la portada se toma de su frontmatter.
+            elimina por seguridad y el contenido se sanitiza al mostrarse. Si adjuntas un archivo y
+            eliges una imagen de portada, se usa la elegida; si no eliges ninguna, se conserva la
+            del archivo.
           </p>
 
           <form className="page-form admin__form" onSubmit={handleSubmit}>
