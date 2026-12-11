@@ -222,8 +222,8 @@ BLOQUE 3 · VERIFICACIÓN
 | Modalidades DTA y OTM: cuándo usar cada una en tu cadena logística | `/blog/modalidades-dta-y-otm` | — (servicios retirados; pendiente decidir si se mantiene) |
 | Desembalaje de contenedores (ITR): qué implica para tu importación | `/blog/desembalaje-contenedores-itr` | `desembalaje-contenedores-itr` |
 | Por qué una flota propia y fidelizada reduce riesgos en tu operación | `/blog/flota-propia-y-fidelizada` | `vehiculo-con-conductor` |
-| Retiro y descontenerización de contenedores (ITR) | `/blog/retiro-descontenerizacion-contenedores-itr-como-coordinarlo` | `desembalaje-contenedores-itr` |
-| Carga extradimensionada: qué evaluar antes de un transporte especial | `/blog/carga-extradimensionada-que-evaluar-antes-transporte-especial` | `servicios-integrales-carga` |
+| Retiro y descontenerización de contenedores (ITR): cómo coordinarlo | `/blog/retiro-descontenerizacion-contenedores-itr-como-coordinarlo` | `desembalaje-contenedores-itr` |
+| Carga extradimensionada: qué evaluar antes del transporte | `/blog/carga-extradimensionada-que-evaluar-antes-transporte-especial` | `servicios-integrales-carga` |
 
 > Actualiza esta tabla cada vez que se publique un artículo nuevo. Si cambian los servicios o las cifras de la empresa, actualiza también la sección 1 del prompt.
 
