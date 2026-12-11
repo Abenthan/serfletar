@@ -11,6 +11,7 @@
 - `/blog`: filtro por los 5 servicios (solo aparecen los que tienen artículos), buscador sin tildes (título, resumen, etiquetas), orden recientes/antiguos, contador de resultados, «Limpiar filtros», tiempo de lectura en tarjetas y artículo, y `Cta` al final. Estado en la URL (`?tema=&q=&orden=`); canonical sigue en `/blog`.
 - Frontmatter `servicio` (validado contra los 5 slugs) → `posts.service_slug` (`DB/migrations/004_blog_temas.sql`, que también asigna el tema a los artículos existentes y corrige las tildes de sus etiquetas). El artículo muestra su servicio en el rail con enlace al filtro y a la landing; los relacionados priorizan el mismo servicio.
 - `flota-propia-y-fidelizada` quedó en `vehiculo-con-conductor` (asignación a confirmar con el cliente); DTA/OTM sin tema (solo en «Todos»); `carga-extradimensionada-…` en `servicios-integrales-carga`.
+- Encabezado de `/blog` compactado (H1 + subtítulo con los filtros dentro) y eliminado el artículo destacado: grid uniforme 3/2/1 columnas.
 - Validado: `lint` + `build` frontend ✅ y `build` + `test` backend ✅ **38/38**.
 
 **Vistas legales (2026-12-05)**:

@@ -65,7 +65,6 @@ export default function BlogIndex() {
   }, [posts, activeTheme, query, order]);
 
   const filtersActive = Boolean(activeTheme || query.trim());
-  const showFeatured = !filtersActive && order === 'recientes';
 
   const updateParam = (key: string, value: string) => {
     setSearchParams(
@@ -81,15 +80,75 @@ export default function BlogIndex() {
 
   const clearFilters = () => setSearchParams({});
 
+  const ready = state === 'ready' && posts.length > 0;
+
   return (
     <>
       <Header />
       <main className="page-main">
         <section className="blog-masthead">
           <div className="container">
-            <span className="section-label">Serfletar</span>
-            <h1 className="blog-masthead__title">{BLOG.indexTitle}</h1>
-            <p className="blog-masthead__subtitle">{BLOG.indexSubtitle}</p>
+            <div className="blog-masthead__head">
+              <h1 className="blog-masthead__title">{BLOG.indexTitle}</h1>
+              <p className="blog-masthead__subtitle">{BLOG.indexSubtitle}</p>
+            </div>
+
+            {ready ? (
+              <div className="blog-filters">
+                <div className="blog-filters__row">
+                  <label className="blog-filters__field blog-filters__field--search">
+                    <span className="blog-filters__label">{BLOG.searchLabel}</span>
+                    <input
+                      type="search"
+                      className="blog-filters__input"
+                      placeholder={BLOG.searchPlaceholder}
+                      value={query}
+                      onChange={(event) => updateParam('q', event.target.value)}
+                    />
+                  </label>
+                  <label className="blog-filters__field">
+                    <span className="blog-filters__label">{BLOG.sortLabel}</span>
+                    <select
+                      className="blog-filters__input"
+                      value={order}
+                      onChange={(event) =>
+                        updateParam('orden', event.target.value === 'antiguos' ? 'antiguos' : '')
+                      }
+                    >
+                      <option value="recientes">{BLOG.sortNewest}</option>
+                      <option value="antiguos">{BLOG.sortOldest}</option>
+                    </select>
+                  </label>
+                </div>
+
+                {availableThemes.length > 0 ? (
+                  <div className="blog-filters__themes" role="group" aria-label={BLOG.themesLabel}>
+                    <button
+                      type="button"
+                      className="blog-filters__chip"
+                      aria-pressed={!activeTheme}
+                      onClick={() => updateParam('tema', '')}
+                    >
+                      {BLOG.allThemes} <span className="blog-filters__count">{posts.length}</span>
+                    </button>
+                    {availableThemes.map((item) => (
+                      <button
+                        key={item.slug}
+                        type="button"
+                        className="blog-filters__chip"
+                        aria-pressed={activeTheme === item.slug}
+                        onClick={() =>
+                          updateParam('tema', activeTheme === item.slug ? '' : item.slug)
+                        }
+                      >
+                        {item.label}{' '}
+                        <span className="blog-filters__count">{themeCounts.get(item.slug)}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </section>
 
@@ -103,80 +162,21 @@ export default function BlogIndex() {
               <p className="blog__status">{BLOG.emptyText}</p>
             ) : null}
 
-            {state === 'ready' && posts.length > 0 ? (
+            {ready ? (
               <>
-                <div className="blog-filters">
-                  <div className="blog-filters__row">
-                    <label className="blog-filters__field blog-filters__field--search">
-                      <span className="blog-filters__label">{BLOG.searchLabel}</span>
-                      <input
-                        type="search"
-                        className="blog-filters__input"
-                        placeholder={BLOG.searchPlaceholder}
-                        value={query}
-                        onChange={(event) => updateParam('q', event.target.value)}
-                      />
-                    </label>
-                    <label className="blog-filters__field">
-                      <span className="blog-filters__label">{BLOG.sortLabel}</span>
-                      <select
-                        className="blog-filters__input"
-                        value={order}
-                        onChange={(event) =>
-                          updateParam('orden', event.target.value === 'antiguos' ? 'antiguos' : '')
-                        }
-                      >
-                        <option value="recientes">{BLOG.sortNewest}</option>
-                        <option value="antiguos">{BLOG.sortOldest}</option>
-                      </select>
-                    </label>
-                  </div>
-
-                  {availableThemes.length > 0 ? (
-                    <div className="blog-filters__themes" role="group" aria-label={BLOG.themesLabel}>
-                      <button
-                        type="button"
-                        className="blog-filters__chip"
-                        aria-pressed={!activeTheme}
-                        onClick={() => updateParam('tema', '')}
-                      >
-                        {BLOG.allThemes} <span className="blog-filters__count">{posts.length}</span>
-                      </button>
-                      {availableThemes.map((item) => (
-                        <button
-                          key={item.slug}
-                          type="button"
-                          className="blog-filters__chip"
-                          aria-pressed={activeTheme === item.slug}
-                          onClick={() =>
-                            updateParam('tema', activeTheme === item.slug ? '' : item.slug)
-                          }
-                        >
-                          {item.label}{' '}
-                          <span className="blog-filters__count">{themeCounts.get(item.slug)}</span>
-                        </button>
-                      ))}
-                    </div>
+                <p className="blog-filters__summary" aria-live="polite">
+                  {visible.length} {visible.length === 1 ? BLOG.resultsOne : BLOG.resultsMany}
+                  {filtersActive ? (
+                    <button type="button" className="blog-filters__clear" onClick={clearFilters}>
+                      {BLOG.clearFilters}
+                    </button>
                   ) : null}
-
-                  <p className="blog-filters__summary" aria-live="polite">
-                    {visible.length} {visible.length === 1 ? BLOG.resultsOne : BLOG.resultsMany}
-                    {filtersActive ? (
-                      <button type="button" className="blog-filters__clear" onClick={clearFilters}>
-                        {BLOG.clearFilters}
-                      </button>
-                    ) : null}
-                  </p>
-                </div>
+                </p>
 
                 {visible.length > 0 ? (
                   <ul className="blog__grid">
-                    {visible.map((post, index) => (
-                      <BlogCard
-                        key={post.slug}
-                        post={post}
-                        featured={showFeatured && index === 0}
-                      />
+                    {visible.map((post) => (
+                      <BlogCard key={post.slug} post={post} />
                     ))}
                   </ul>
                 ) : (

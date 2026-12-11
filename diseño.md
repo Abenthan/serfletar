@@ -101,7 +101,7 @@ Footer
 
 - **5 artículos aprobados** en `DB/seeds/blog/*.md`, publicados con `npm run seed:blog` (`status = published`).
 - `GET /api/blog` y `GET /api/blog/:slug` sirven solo `published` (incluyen `image` e `image_alt`).
-- `BlogIndex.tsx`: `page-main` + *masthead* editorial, primer artículo **destacado** a todo el ancho y grid de tarjetas `BlogCard` con portada, fecha, título, excerpt, tags y enlace.
+- `BlogIndex.tsx`: `page-main` + *masthead* compacto (H1, subtítulo, buscador, orden y filtro por servicio), contador de resultados y grid uniforme de tarjetas `BlogCard` (3/2/1 columnas, **sin destacado** desde 2026-12-11) con portada, fecha, título, excerpt, tags y enlace.
 - `BlogPost.tsx`: hero de portada a sangre (o **variante tipográfica** cuando no hay imagen), rail lateral con tags, cuerpo con capitular, figuras con pie, citas destacadas, artículos relacionados y `Cta`. `useSeo` con `type: 'article'`, `og:image` **absoluta** y JSON-LD **`BlogPosting`** con imagen absoluta.
 - `lib/markdown.ts`: instancia propia de `Marked` cuyo renderer de `image` genera `<figure><img><figcaption>`; `DOMPurify` con allowlist que solo admite `src` de `/media/<clave>` y elimina `srcset`. El HTML crudo sigue eliminándose en el backend (`stripRawHtml`), pero la sintaxis Markdown de imágenes se conserva.
 - Estilos en `pages.css` (`.blog__*`, `.blog-post__*`, `.post-*`) con tokens, breakpoint 768 px y `prefers-reduced-motion`. **Sin `loading="lazy"` en la portada (LCP)**: `fetchPriority="high"`; interiores con `lazy` + `decoding="async"`.

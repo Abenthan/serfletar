@@ -6,21 +6,20 @@ import '../../pages/pages.css';
 
 type BlogCardProps = {
   post: BlogPostSummary;
-  featured?: boolean;
 };
 
-export default function BlogCard({ post, featured = false }: BlogCardProps) {
+export default function BlogCard({ post }: BlogCardProps) {
   const theme = themeLabel(post.service_slug);
 
   return (
-    <li className={`blog__card ${featured ? 'blog__card--featured' : ''}`}>
+    <li className="blog__card">
       <Link to={`/blog/${post.slug}`} className="blog__card-link">
         {post.image ? (
           <img
             className="blog__card-media"
             src={post.image}
             alt={post.image_alt || post.title}
-            loading={featured ? undefined : 'lazy'}
+            loading="lazy"
             decoding="async"
           />
         ) : (
