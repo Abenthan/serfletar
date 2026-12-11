@@ -29,7 +29,7 @@ Rediseño del sitio de **Serfletar S.A.S.** (transporte de carga y logística, C
 
 - **Repo git en la raíz**. Idioma español (Colombia) con acentos.
 - Red: prod solo `:8086` (en el VPS, **`127.0.0.1`** con Caddy delante); dev `:5173`, `:3000`, `:5432`.
-- **Rebranding en curso**: `serfletar.com` y `sfttransportes.com` son **la misma empresa**; Serfletar → **SFT**. Explica el flip del logo y que el correo salga por `sfttransportes.com`.
+- **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza. El flip del logo alterna ambas marcas; el JSON-LD declara `alternateName` «SFT Transportes» y «SFT».
 - **No confundir**: `SITE_URL` es el canonical/SEO y el dominio de envío es `sfttransportes.com`. **`SITE_URL=https://serfletar.com`** (canónico desde 2026-12-11). Caddy redirige 301 `www.serfletar.com`, `sfttransportes.com` y `www.sfttransportes.com` a `https://serfletar.com{uri}`. La URL del frontend vive solo en `COMPANY.siteUrl` (exportada como `SITE_URL` en `src/lib/seo.ts`).
 
 ## 3. Reglas inviolables
@@ -175,7 +175,7 @@ Seguridad: rate-limit + honeypot en POST públicos, `multer` con allowlist MIME,
 - Los 4 enlaces de redes del footer son `href="#"`.
 - Deuda ortográfica **corregida en F8**: `Hero`, `Header`, `Services`, `WhyChooseUs` y `About`; los textos se centralizaron en `siteData.ts` (`HERO`, `HEADER`, `SERVICES_SECTION`, `WHY_SECTION`, `ABOUT`). Al añadir texto visible, hacerlo siempre desde `siteData.ts`.
 - `Frontend/src/assets/*` y `public/icons.svg` se eliminaron en F8 (sin referencias). `.gitattributes` evita que `core.autocrlf=true` rompa los `.sh` en Windows.
-- Logo: flip 3D transitorio por el rebranding a SFT.
+- Logo: flip 3D que alterna Serfletar y SFT (convivencia de marcas).
 
 ## 10. Checklist antes de cerrar un cambio
 

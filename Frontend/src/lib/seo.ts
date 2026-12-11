@@ -9,7 +9,7 @@ export const organizationJsonLd = {
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
   name: 'Serfletar S.A.S.',
-  alternateName: 'Serfletar',
+  alternateName: ['Serfletar', 'SFT Transportes', 'SFT'],
   url: SITE_URL,
   image: `${SITE_URL}/images/transporte-carga-terrestre-colombia.webp`,
   description:

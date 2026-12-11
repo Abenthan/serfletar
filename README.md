@@ -2,7 +2,7 @@
 
 Rediseño del sitio de **Serfletar S.A.S.** (transporte de carga terrestre y logística, Colombia, B2B) en un monorepo de tres raíces: `Frontend/` (React 19 + TS + Vite), `Backend/` (Node 22 + Express + TS) y `DB/` (solo SQL y scripts). PostgreSQL 16 en Docker. Repo git en la raíz.
 
-> **Rebranding en curso**: `serfletar.com` y `sfttransportes.com` son la misma empresa; Serfletar está siendo reemplazada por **SFT**. El flip 3D del logo es transitorio y el correo transaccional sale por `sfttransportes.com`. El sitio sigue publicándose como Serfletar.
+> **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza.
 
 ## Documentación
 

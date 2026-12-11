@@ -1,8 +1,8 @@
 # diseño.md — Guía de diseño (Serfletar)
 
 > **Norma obligatoria** para toda página nueva: landings de servicio, `/nosotros`, blog y cualquier otra ruta. `agents.md` (§1, §3, §7) exige seguirla.
-> Aprobada e **implementada el 2026-11-20** (panel `/admin/blog` el 2026-11-21; canal de denuncias el 2026-11-23; diseño editorial con imágenes el 2026-11-24). Describe el estado actual; lo que sigue pendiente (F8, imágenes reales, redes y rebranding) se indica expresamente.
-> **Rebranding en curso**: `serfletar.com` y `sfttransportes.com` son la misma empresa; Serfletar → **SFT**. El flip del header (`logo1`/`logo2`) es transitorio. Los textos mantienen «Serfletar» hasta que se cierre el cambio de marca.
+> Aprobada e **implementada el 2026-11-20** (panel `/admin/blog` el 2026-11-21; canal de denuncias el 2026-11-23; diseño editorial con imágenes el 2026-11-24). Describe el estado actual; lo que sigue pendiente (F8, imágenes reales y redes) se indica expresamente.
+> **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza. El flip del header (`logo1`/`logo2`) alterna ambas marcas; los textos usan «Serfletar».
 
 ## 1. Principios
 
@@ -128,7 +128,7 @@ Footer
 | WhatsApp | `+57 301 385 06 85` → `wa.me/573013850685` |
 | Teléfono fijo | Retirado de `siteData.ts`, `Footer.tsx`, `Contact.tsx`, `seo.ts` e `index.html` |
 | Dominio sitio | `https://serfletar.com` (canonical) |
-| Remitente correo | `no-reply@sfttransportes.com` (**mismo grupo**, rebranding a SFT) |
+| Remitente correo | `no-reply@sfttransportes.com` (misma empresa; SFT es el nombre secundario) |
 
 `Contact.tsx` implementa: `name`/`required`/`type` en los 5 campos, estados `idle | sending | success | error` con `aria-live="polite"`, **checkbox de autorización** enlazado al PDF legal, `servicio_slug` oculto desde la landing, **honeypot**, y widget **Cloudflare Turnstile** cargado dinámicamente (la site key pública llega por `GET /api/config`). `lib/api.ts` aísla `submitContact()`.
 
@@ -142,7 +142,7 @@ Corregidos: `Correo electrónico`, `Ubicación`, el crédito `Logística` del fo
 - `About` del home: movido a `/nosotros`.
 - **Clientes**: sección propia en el home (`Clients/`), con 10 logos reales extraídos del portafolio, en WebP, con `alt` descriptivo, `loading="lazy"` y `prefers-reduced-motion`. Datos en `CLIENTS` / `CLIENTS_SECTION` (`siteData.ts`).
 - 4 redes sociales: pendientes; los enlaces del footer siguen `href="#"`.
-- Logo: flip 3D transitorio por el rebranding a SFT.
+- Logo: flip 3D que alterna Serfletar y SFT (convivencia de marcas).
 
 ### Canal de denuncias (F7, implementado el 2026-11-23)
 

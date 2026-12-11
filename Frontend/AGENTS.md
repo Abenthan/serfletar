@@ -10,7 +10,7 @@ Sitio corporativo multipágina de **Serfletar S.A.S.** (transporte de carga terr
 - **Idioma**: español (Colombia), acentos correctos. `index.html` declara `lang="es"`.
 - **Diseño**: **`diseño.md`** (raíz) es la **norma obligatoria** para landings, `/nosotros` y blog. `agents.md` también lo exige.
 - **Contenido aprobado**: `SERVICE_CONTENT` (5 landings vigentes según el portafolio), la sección de 10 clientes y los 5 artículos de `DB/seeds/blog/` están aprobados y aplicados. `borradores/` es el registro de lo aprobado. Misión/Visión vienen del portafolio (2026-11-24); los teléfonos del PDF **no** se adoptaron.
-- **Rebranding**: `serfletar.com` y `sfttransportes.com` son la misma empresa; Serfletar → **SFT**. Explica el flip del logo y el dominio de envío.
+- **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza.
 - **Estado**: F1, F4, compose, **F2, F3, F5, F6 (público + `/admin/blog`) y F7 (denuncias + `/admin/denuncias`)** implementados; **producción desplegada** en el VPS (Docker Compose + Caddy) con Resend/Turnstile activos y contacto E2E verificado (2026-12-04). **F8 casi cerrado** (backups programados, B5, jurídica y prerender pendientes). `npm run lint` y `npm run build` pasan y `npm audit` completo está en 0. Ver `PROGRESO.md` y `agents.md`. Plan canónico único en `C:\Users\Usuario\.opencode\plan\plan.md`.
 
 > ✅ **Deuda ortográfica resuelta en F8**: los textos de `Hero`, `Header`, `Services`, `WhyChooseUs` y `About` se corrigieron y se centralizaron en `siteData.ts` (`HERO`, `HEADER`, `SERVICES_SECTION`, `WHY_SECTION` y `ABOUT`). Todo texto visible nuevo debe vivir en `siteData.ts`, con acentos correctos.
@@ -123,15 +123,15 @@ En dev `VITE_API_PROXY=http://api:3000` proxía `/api` y `/sitemap.xml`; fuera d
 - `FOOTER.servicesLinks` son `{label, href}` con las 9 rutas; `SERVICES[].slug` es la fuente. Los 4 enlaces de `FOOTER.legal` son internos: `/legal/sarlaft`, `/legal/codigo-de-etica`, `/legal/politica-de-tratamiento-de-datos` y `/denuncias`.
 - `nginx.conf` con `try_files` permite recargar rutas profundas sin 404.
 
-### Rotación temporal de logo (rebranding a SFT)
+### Rotación de logo (Serfletar / SFT)
 
-`Header.tsx` alterna `logo1.svg` (Serfletar) y `logo2.svg` (SFT) cada **3000 ms** con flip 3D. Estado **transitorio**; solo rota el header.
+`Header.tsx` alterna `logo1.svg` (Serfletar) y `logo2.svg` (SFT) cada **3000 ms** con flip 3D para dar visibilidad a SFT junto a Serfletar; solo rota el header.
 
 - `.header__logo-flip` tiene ancho fijo **230px** para que el header no salte.
 - `logo2.svg` es gris `#605C5B` y necesita el *pill* blanco de `.header__logo-img--new`. No usarlo sin ese respaldo sobre fondos oscuros.
 - `PREFERS_REDUCED_MOTION` detiene el intervalo; cleanup por `StrictMode`.
 - Accesibilidad: `aria-label` en el `<a>`, `alt=""` + `aria-hidden="true"` en ambas caras.
-- **Para cerrar el rebranding**: fijar `showNewLogo = true`, quitar el `setInterval`, migrar Footer y About y revisar nombres/JSON-LD/`MAIL_FROM`.
+- Serfletar sigue siendo la marca principal: no migrar Footer, About ni JSON-LD a SFT sin decisión expresa del cliente.
 
 ### Mapa de cobertura
 

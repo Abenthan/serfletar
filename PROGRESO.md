@@ -86,7 +86,7 @@
 
 Rediseño del sitio de **Serfletar S.A.S.** en monorepo de tres raíces: `Frontend/` (React 19 + Vite 8 + TS), `Backend/` (Node 22 + Express + TS), `DB/` (solo SQL). PostgreSQL 16 en Docker, repo git en la raíz.
 
-> **Rebranding**: `serfletar.com` y `sfttransportes.com` son **la misma empresa**; la marca Serfletar está siendo reemplazada por **SFT**. Explica el flip 3D del header (`logo1` viejo / `logo2` nuevo) y que el correo salga por `sfttransportes.com`. El sitio sigue publicándose como Serfletar hasta que se cierre el cambio de marca.
+> **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza. (Aclarado por el cliente el 2026-12-11.) El flip 3D del header alterna ambas marcas.
 
 ## Estado de fases
 
@@ -438,7 +438,7 @@ Backups programados con retención, decisión sobre prerender y contraste AA, y 
 3. **Revisión final de jurídica** del aviso antes de activar el canal en producción (recomendación del propio borrador aprobado).
 4. **Restaurar la BD dev si procede**: hay 1 seed eliminado y 1 artículo en borrador por la revisión local (ver «Reanudación»). No se tocó para no sobrescribir trabajo del cliente.
 5. **Redes sociales** del footer (4 enlaces `href="#"`).
-6. **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD, `MAIL_FROM` y el flip del logo.
+6. ~~Rebranding SFT~~: descartado. Serfletar es la marca principal; SFT figura como `alternateName` en el JSON-LD (2026-12-11).
 7. **F8 (lo que queda)**: smoke test final en `:8086`, decisión sobre prerender, contraste AA del token `--color-primary`, `lastmod`/`LocalBusiness`/Analytics (opcional) y confirmar con el cliente el texto de «Tecnología de rastreo» frente a Satrack retirado. **Ya hecho**: backup+restore con `blog_media` y `denuncia_adjuntos` probado, auditoría SEO/a11y, `npm audit` en 0, ortografía, limpieza de assets, `og:image` y documentación (ver sección «F8 técnico»).
 8. ✅ **Dependencias de desarrollo del frontend**: resuelto con `npm audit fix` (sin `--force`); `npm audit` completo y `--omit=dev` en **0 vulnerabilidades**. Si se cambian dependencias, reconstruir con `--renew-anon-volumes`.
 9. **Artículo DTA/OTM**: `DB/seeds/blog/03-modalidades-dta-y-otm.md` y `borradores/blog/03-modalidades-dta-y-otm.md` siguen en disco (en `draft` en la BD dev) pese a que esos servicios se retiraron del sitio. Decidir si se conserva, se reescribe o se retira; no se borró sin autorización.

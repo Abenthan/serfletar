@@ -97,7 +97,7 @@ docker compose -f docker-compose.prod.yml up --build -d --wait
 - **Correos**: `comercial@serfletar.com` (contacto) y `victor.vasquez@serfletar.com` (denuncias; responsable Víctor Vásquez, coordinador administrativo).
 - **WhatsApp**: `+57 301 385 06 85`; retirado el teléfono fijo.
 - **Cifras y textos**: confirmados y aprobados.
-- **Rebranding**: `serfletar.com` y `sfttransportes.com` son la **misma empresa**; Serfletar está siendo reemplazada por **SFT**. Explica el flip del logo y el dominio de envío.
+- **Marcas**: **Marca principal: Serfletar** (nombre histórico, dominio canónico `serfletar.com`). **SFT / `sfttransportes.com`** es un nombre secundario de la misma empresa que se quiere dar a conocer: `sfttransportes.com` redirige 301 a `serfletar.com` y se usa como dominio de envío de correo. No es un rebranding: Serfletar no se reemplaza.
 - **Envío de correo**: **Resend** con remitente `no-reply@sfttransportes.com` (el cliente controla su DNS). Un solo remitente para ambos formularios; los destinatarios no cambian.
 - **CAPTCHA**: Cloudflare Turnstile (sí).
 - **Canal de denuncias**: anonimato permitido, aviso redactado, retención sugerida y publicación autorizadas.
@@ -111,7 +111,6 @@ docker compose -f docker-compose.prod.yml up --build -d --wait
 - **Revisión final de jurídica** del aviso de confidencialidad antes de activar el canal de denuncias en producción.
 - **B5 (cliente)**: aportar imágenes reales WebP sin metadatos, `alt` y pies de foto, y re-subir los 5 artículos con portada desde `/admin/blog`. Hoy el diseño degrada a hero/tarjetas tipográficos; no se usan placeholders.
 - **Redes sociales** reales del footer (hoy `href="#"`).
-- **Rebranding SFT**: cuando se cierre, revisar nombres visibles, JSON-LD y `MAIL_FROM`.
 - **Dependencias de desarrollo**: resuelto en F8 con `npm audit fix` (sin `--force`); `npm audit` completo y `--omit=dev` están en **0 vulnerabilidades**.
 - **F8**: en curso. Backup+restore de la BD **y de los volúmenes** `blog_media*` / `denuncia_adjuntos*` probado en dev, deuda ortográfica corregida y centralizada en `siteData.ts`, limpieza de assets sin uso, `og:image` obsoleto, espaciado de `/nosotros`, navbar por ruta y 404 corregidos. Faltan prerender (decisión), contraste AA (decisión de diseño), claves externas, B5, revisión de jurídica y smoke test final en `:8086`.
 - **Artículo DTA/OTM**: `DB/seeds/blog/03-modalidades-dta-y-otm.md` sigue en los seeds (en `draft` en la BD dev). Referencia servicios ya retirados del sitio; decidir si se conserva, se reescribe o se retira.
